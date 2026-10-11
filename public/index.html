@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>SRM LEXA — CSE (ETECH) Admission Assistant | SRMIST Vadapalani</title>
-  <meta name="description" content="SRM LEXA is the AI admission assistant for the Department of Computer Science & Engineering (Emerging Technologies) at SRM Institute of Science and Technology, Vadapalani Campus.">
-  <meta property="og:title" content="SRM LEXA — CSE (ETECH) Admission Assistant | SRMIST Vadapalani">
-  <meta property="og:description" content="SRM LEXA is the AI admission assistant for the Department of Computer Science & Engineering (Emerging Technologies) at SRM Institute of Science and Technology, Vadapalani Campus.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%23b91c1c%22/><text y=%22.7em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2250%22 fill=%22%23ffffff%22>🎓</text></svg>">
+  <title>SRM LEXA — Language-Enabled eXchange Assistant | SRMIST Vadapalani CSE (ETECH)</title>
+  <meta name="description" content="SRM LEXA (Language-Enabled eXchange Assistant) — AI admission chatbot for SRMIST Vadapalani CSE (Emerging Technologies) department.">
+  <meta property="og:title" content="SRM LEXA — Language-Enabled eXchange Assistant">
+  <meta property="og:description" content="SRM LEXA (Language-Enabled eXchange Assistant) — AI admission chatbot for SRMIST Vadapalani CSE (Emerging Technologies) department.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2255%22 r=%2238%22 fill=%22%23ffffff%22/><polygon points=%2250,15 78,24 50,33 22,24%22 fill=%22%23b91c1c%22/><circle cx=%2236%22 cy=%2250%22 r=%2210%22 fill=%22%231e1b4b%22/><circle cx=%2264%22 cy=%2250%22 r=%2210%22 fill=%22%231e1b4b%22/><circle cx=%2233%22 cy=%2247%22 r=%223.5%22 fill=%22%23ffffff%22/><circle cx=%2261%22 cy=%2247%22 r=%223.5%22 fill=%22%23ffffff%22/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@
         <span></span><span></span><span></span><span></span><span></span>
       </div>
       <div class="loader-brand">SRM LEXA</div>
-      <div class="loader-sub">CSE (ETECH) Admission Assistant · SRMIST Vadapalani</div>
+      <div class="loader-sub">Language-Enabled eXchange Assistant · CSE (ETECH)</div>
     </div>
   </div>
 
@@ -47,33 +47,37 @@
       <div class="hero-content">
         <div class="hero-tag">
           <span class="pulse-indicator"></span>
-          SRMIST Vadapalani Campus · CSE (ETECH) Department Admission Chatbot
+          SRM Institute of Science and Technology · CSE (ETECH) Department Admission
         </div>
 
         <h1 class="hero-title">
-          Your Gateway to SRM ETECH Admissions.<br>
-          <span class="gradient-text">Any Indian Language In. Same Language Out.</span>
+          “Your Language. Your Campus. Your Future.”
         </h1>
 
         <p class="hero-description">
-          SRM LEXA is your intelligent AI admission guide for the Department of Computer Science & Engineering (Emerging Technologies) at SRM Institute of Science and Technology, Vadapalani. Ask about courses, infrastructure, faculty, student ratio, achievements, and admissions in any of the 23 official Indian languages — through text or voice — without manual language selection.
+          <strong>SRM LEXA (Language-Enabled eXchange Assistant)</strong> is your AI admission chatbot for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani. Ask about courses, infrastructure, faculty, and admissions in English or any of the 22 Indian regional languages natively.
         </p>
 
-        <!-- Aspirant Name Input Box before Starting (Mandatory Gate) -->
+        <!-- Aspirant Name Input Box before Starting (Mandatory or Guest Gate) -->
         <div class="hero-name-card" id="hero-name-card">
           <div class="name-input-header">
-            <label for="home-user-name" class="name-input-label">Enter your name / aspirant name to begin:</label>
-            <span class="required-pill">* Required to enter</span>
+            <label for="home-user-name" class="name-input-label">Enter your name to begin:</label>
+            <span class="required-pill">Personalized or Guest Entry</span>
           </div>
           <div class="name-input-row">
-            <input type="text" id="home-user-name" class="name-text-input" placeholder="Your name (e.g. Rahul, Sneha, Karthik)…" maxlength="50" autocomplete="name" required autofocus>
+            <input type="text" id="home-user-name" class="name-text-input" placeholder="Your name (e.g. Rahul, Sneha)…" maxlength="50" autocomplete="name" autofocus>
             <button id="launch-chat-btn" class="hero-main-cta" type="button">
               <span>Start Admission Chat</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
             </button>
           </div>
+          <div class="guest-enter-container">
+            <button id="guest-enter-home-btn" class="guest-enter-btn" type="button">
+              🚀 Continue as Guest
+            </button>
+          </div>
           <div id="home-name-error" class="home-name-error hidden">
-            ⚠️ Please enter your name to enter SRM LEXA.
+            ⚠️ Please enter your name or continue as guest.
           </div>
         </div>
 
@@ -81,22 +85,22 @@
           <div class="feature-item">
             <span class="feature-icon">✨</span>
             <div class="feature-text">
-              <strong>23 Indian Languages</strong>
-              <span>Communicate in your mother tongue natively</span>
+              <strong>23 Languages</strong>
+              <span>English + 22 Indian Regional Languages</span>
             </div>
           </div>
           <div class="feature-item">
             <span class="feature-icon">🎓</span>
             <div class="feature-text">
-              <strong>CSE (ETECH) Guidance</strong>
-              <span>Courses, labs, faculty & admission details</span>
+              <strong>CSE (ETECH) Admissions</strong>
+              <span>Courses, labs, faculty &amp; admission desk info</span>
             </div>
           </div>
           <div class="feature-item">
             <span class="feature-icon">🔊</span>
             <div class="feature-text">
-              <strong>Voice & Text AI</strong>
-              <span>Live speech recognition & neural voice output</span>
+              <strong>Voice &amp; Text AI</strong>
+              <span>Live microphone recognition &amp; neural speech output</span>
             </div>
           </div>
         </div>
@@ -120,7 +124,7 @@
             <span class="brand-logo-icon">🎓</span>
             <div class="brand-meta">
               <span class="brand-name">SRM LEXA</span>
-              <span class="brand-sub">CSE (ETECH) Admissions</span>
+              <span class="brand-sub">Language-Enabled eXchange Assistant</span>
             </div>
           </div>
 
@@ -199,7 +203,7 @@
               </div>
               <div class="session-badges">
                 <span id="detected-flag" class="lang-flag">🇮🇳</span>
-                <span id="detected-lang-label" class="lang-name">Ready · Auto-Detect (23 Indian Languages)</span>
+                <span id="detected-lang-label" class="lang-name">Ready · Auto-Detect (23 Languages)</span>
                 <span class="bullet-sep">·</span>
                 <span id="speech-code-badge" class="speech-code-badge">MULTI</span>
               </div>
@@ -216,11 +220,11 @@
 
           <div class="header-end">
 
-            <!-- Language / Accent Picker (23 Official Indian Languages) -->
+            <!-- Language / Accent Picker (23 Languages) -->
             <div class="voice-picker-container">
               <span class="picker-label">Language:</span>
               <select id="lang-picker" class="voice-select" aria-label="Language selection">
-                <option value="">✨ Auto-detect (23 Indian Languages)</option>
+                <option value="">✨ Auto-detect (23 Languages)</option>
                 <option value="en-US">🇬🇧 English</option>
                 <option value="as-IN">🇮🇳 Assamese (অসমীয়া)</option>
                 <option value="bn-IN">🇧🇩 Bengali (বাংলা)</option>
@@ -277,7 +281,8 @@
 
             <h3 class="hero-heading">Welcome, <span id="hero-greeting-name">Aspirant</span>!</h3>
             <p class="hero-body">
-              Ask me anything about our B.Tech CSE Emerging Technologies courses, department infrastructure, faculty, student ratio, achievements, or admissions in any of the 23 Indian languages!
+              “Your Language. Your Campus. Your Future.”<br>
+              Ask me anything about our B.Tech CSE Emerging Technologies courses, infrastructure, faculty, student ratio, achievements, or admissions in any of the 23 languages!
             </p>
 
             <div class="prompt-shelf">
@@ -365,11 +370,10 @@
                 <textarea
                   id="message-input"
                   class="dock-textarea"
-                  placeholder="Ask about courses, infrastructure, faculty, or admissions in any of the 23 Indian languages…"
+                  placeholder="Ask about courses, infrastructure, faculty, or admissions in any of the 23 languages…"
                   rows="1"
                   maxlength="4000"
                 ></textarea>
-                <span id="char-count" class="char-count">0 / 4000</span>
               </div>
 
               <button id="send-btn" class="dock-send-btn" type="submit" title="Send message (Enter)" disabled>
@@ -379,27 +383,39 @@
 
             </form>
           </div>
-          <div class="dock-subtext">
-            <span>SRM LEXA · CSE (ETECH) Admission Assistant</span>
-            <span>·</span>
-            <span>📞 044 4396 9956 / 9966 | 📱 +91 78239 41999 | ✉️ admissions.vdp@srmist.edu.in</span>
-          </div>
         </footer>
 
       </main>
     </div>
   </section>
 
-  <!-- Lexa Floating Mascot Widget -->
-  <div class="lexa-mascot-widget" id="lexa-mascot-widget" title="Lexa — Your AI Admission Assistant">
-    <div class="lexa-avatar-bubble">
-      🎓
-      <div class="lexa-boba-eyes">
-        <span></span>
-        <span></span>
-      </div>
-    </div>
-    <div class="lexa-tag-pill">Hi, I'm Lexa! 👋</div>
+  <!-- Lexa Floating Mascot Widget Matching image.png -->
+  <div class="lexa-mascot-widget" id="lexa-mascot-widget" title="Lexa — Language-Enabled eXchange Assistant">
+    <svg width="76" height="76" viewBox="0 0 100 100" class="lexa-svg-mascot">
+      <!-- Body -->
+      <circle cx="50" cy="55" r="38" fill="#ffffff" filter="drop-shadow(0 6px 16px rgba(185,28,28,0.4))"/>
+      <!-- Little side arms/ears -->
+      <ellipse cx="14" cy="55" rx="6" ry="10" fill="#ffffff"/>
+      <ellipse cx="86" cy="55" rx="6" ry="10" fill="#ffffff"/>
+      <!-- Graduation Cap -->
+      <polygon points="50,15 78,24 50,33 22,24" fill="#b91c1c"/>
+      <polygon points="50,15 78,24 50,33 22,24" fill="rgba(0,0,0,0.15)"/>
+      <rect x="46" y="29" width="8" height="6" fill="#991b1b"/>
+      <!-- Tassel -->
+      <path d="M50,24 L65,30 L67,38" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
+      <circle cx="67" cy="39" r="2.5" fill="#fbbf24"/>
+      <!-- Boba Eyes -->
+      <circle cx="36" cy="50" r="10" fill="#1e1b4b"/>
+      <circle cx="64" cy="50" r="10" fill="#1e1b4b"/>
+      <!-- Eye Highlights -->
+      <circle cx="33" cy="47" r="3.5" fill="#ffffff"/>
+      <circle cx="38" cy="53" r="1.5" fill="#ffffff"/>
+      <circle cx="61" cy="47" r="3.5" fill="#ffffff"/>
+      <circle cx="66" cy="53" r="1.5" fill="#ffffff"/>
+      <!-- Cute Smile -->
+      <path d="M46,65 Q50,70 54,65" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
+    </svg>
+    <div class="lexa-tag-pill">Lexa 👋</div>
   </div>
 
   <!-- MODALS & DIALOGS -->
@@ -409,12 +425,17 @@
     <div class="modal-card">
       <div class="modal-header">
         <h3>Welcome to SRM LEXA</h3>
-        <p>Please enter your name to start your admission consultation.</p>
+        <p>Language-Enabled eXchange Assistant · SRMIST Vadapalani</p>
       </div>
       <div class="modal-body">
-        <label for="modal-user-name-input" class="modal-label">Aspirant Name:</label>
+        <label for="modal-user-name-input" class="modal-label">Your Name / Aspirant Name:</label>
         <input type="text" id="modal-user-name-input" class="name-text-input" placeholder="Enter your name…" maxlength="50" autocomplete="name">
-        <div id="name-error-msg" class="home-name-error hidden">⚠️ Please enter your name to continue.</div>
+        <div class="guest-enter-container">
+          <button id="guest-enter-modal-btn" class="guest-enter-btn" type="button">
+            🚀 Continue as Guest
+          </button>
+        </div>
+        <div id="name-error-msg" class="home-name-error hidden">⚠️ Please enter your name or continue as guest.</div>
       </div>
       <div class="modal-footer">
         <button id="modal-name-submit-btn" class="nav-primary-btn" type="button">Start Chatting</button>

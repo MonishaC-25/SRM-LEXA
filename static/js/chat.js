@@ -243,6 +243,7 @@
   function showChatViewDirect() {
     homeView.classList.remove("active");
     chatView.classList.add("active");
+    playCuteEntrySound();
 
     // Always ensure entering the chat opens a fresh, clean New Chat interface
     const active = getActiveConversation();
@@ -258,6 +259,21 @@
   }
 
   if (launchChatBtn) launchChatBtn.addEventListener("click", showChatView);
+  const guestEnterHomeBtn = document.getElementById("guest-enter-home-btn");
+  if (guestEnterHomeBtn) {
+    guestEnterHomeBtn.addEventListener("click", () => {
+      updateCustomerName("Guest Aspirant");
+      showChatViewDirect();
+    });
+  }
+  const guestEnterModalBtn = document.getElementById("guest-enter-modal-btn");
+  if (guestEnterModalBtn) {
+    guestEnterModalBtn.addEventListener("click", () => {
+      updateCustomerName("Guest Aspirant");
+      closeNameModal();
+      showChatViewDirect();
+    });
+  }
   if (navStartChatBtn) {
     navStartChatBtn.addEventListener("click", () => {
       const fromInput = homeUserNameInput ? homeUserNameInput.value.trim() : "";
@@ -2253,6 +2269,62 @@
         appendMessageElement(ticketBotMsg);
         scrollToBottom();
       }
+    });
+  }
+
+  function playCuteEntrySound() {
+    try {
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContext) return;
+      const ctx = new AudioContext();
+      const notes = [523.25, 659.25, 783.99, 1046.50];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
+        gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.08);
+        gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + idx * 0.08 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.08);
+        osc.stop(ctx.currentTime + idx * 0.08 + 0.4);
+      });
+    } catch(err) {}
+  }
+
+  // Movable / Draggable Lexa Mascot
+  const lexaWidget = document.getElementById("lexa-mascot-widget");
+  if (lexaWidget) {
+    let isDragging = false;
+    let startX, startY, initialX, initialY;
+
+    lexaWidget.addEventListener("pointerdown", (e) => {
+      isDragging = true;
+      startX = e.clientX;
+      startY = e.clientY;
+      const rect = lexaWidget.getBoundingClientRect();
+      initialX = rect.left;
+      initialY = rect.top;
+      lexaWidget.style.right = "auto";
+      lexaWidget.style.bottom = "auto";
+      lexaWidget.style.left = initialX + "px";
+      lexaWidget.style.top = initialY + "px";
+      lexaWidget.setPointerCapture(e.pointerId);
+    });
+
+    lexaWidget.addEventListener("pointermove", (e) => {
+      if (!isDragging) return;
+      const dx = e.clientX - startX;
+      const dy = e.clientY - startY;
+      lexaWidget.style.left = (initialX + dx) + "px";
+      lexaWidget.style.top = (initialY + dy) + "px";
+    });
+
+    lexaWidget.addEventListener("pointerup", (e) => {
+      isDragging = false;
+      try { lexaWidget.releasePointerCapture(e.pointerId); } catch(err){}
     });
   }
 

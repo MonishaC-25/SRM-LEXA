@@ -1,89 +1,89 @@
-/* ===== VOXBRIDGE DESIGN SYSTEM — Cool, Professional, Blue & Slate (Zero Brown) ===== */
+/* ===== SRM LEXA DESIGN SYSTEM — Magical, Elegant Cosmic Purple & Amethyst (No Blue, No Brown) ===== */
 :root {
   color-scheme: dark;
-  --bg-core: #080c16;
-  --bg-sidebar: #0c111e;
-  --bg-workspace: #0a0e1a;
-  --bg-card: #131b2e;
-  --bg-card-hover: #1a253d;
-  --bg-card-elevated: #162035;
-  --bg-dock: rgba(15, 23, 42, 0.88);
+  --bg-core: #0c0918;
+  --bg-sidebar: #130f28;
+  --bg-workspace: #0f0b20;
+  --bg-card: #1a1436;
+  --bg-card-hover: #221a48;
+  --bg-card-elevated: #1e173f;
+  --bg-dock: rgba(19, 15, 40, 0.9);
   
-  --text-primary: #f8fafc;
-  --text-secondary: #94a3b8;
-  --text-muted: #64748b;
-  --text-faint: #475569;
+  --text-primary: #f5f3ff;
+  --text-secondary: #c4b5fd;
+  --text-muted: #a78bfa;
+  --text-faint: #7c3aed;
   
-  --accent-primary: #3b82f6;       /* Electric Blue */
-  --accent-primary-hover: #60a5fa;
-  --accent-primary-subtle: rgba(59, 130, 246, 0.14);
-  --accent-primary-glow: rgba(59, 130, 246, 0.28);
+  --accent-primary: #c084fc;       /* Cosmic Orchid / Violet */
+  --accent-primary-hover: #e879f9;
+  --accent-primary-subtle: rgba(192, 132, 252, 0.15);
+  --accent-primary-glow: rgba(192, 132, 252, 0.35);
   
-  --accent-cyan: #06b6d4;          /* Luminous Cyan */
-  --accent-cyan-subtle: rgba(6, 182, 212, 0.12);
-  --accent-green: #10b981;
-  --accent-danger: #f43f5e;
-  --accent-danger-subtle: rgba(244, 63, 94, 0.15);
+  --accent-cyan: #38bdf8;          /* Starlight Teal */
+  --accent-cyan-subtle: rgba(56, 189, 248, 0.12);
+  --accent-gold: #fbbf24;          /* Starlight Gold */
+  --accent-green: #34d399;
+  --accent-danger: #fb7185;
   
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-light: rgba(255, 255, 255, 0.14);
-  --border-active: rgba(59, 130, 246, 0.5);
+  --border-subtle: rgba(192, 132, 252, 0.12);
+  --border-light: rgba(192, 132, 252, 0.22);
+  --border-active: rgba(192, 132, 252, 0.6);
   
-  --user-bubble-bg: #1e293b;
-  --user-bubble-border: rgba(255, 255, 255, 0.12);
-  --user-bubble-text: #f8fafc;
+  --user-bubble-bg: #261e47;
+  --user-bubble-border: rgba(192, 132, 252, 0.2);
+  --user-bubble-text: #f5f3ff;
   
-  --bot-bubble-bg: #111827;
-  --bot-bubble-border: rgba(255, 255, 255, 0.09);
-  --bot-bubble-text: #f1f5f9;
+  --bot-bubble-bg: #15102d;
+  --bot-bubble-border: rgba(192, 132, 252, 0.15);
+  --bot-bubble-text: #f5f3ff;
   
   --sidebar-width: 270px;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  --shadow-dock: 0 16px 40px -10px rgba(0, 0, 0, 0.6);
-  --shadow-card: 0 4px 20px -2px rgba(0, 0, 0, 0.35);
+  --shadow-dock: 0 16px 40px -10px rgba(12, 9, 24, 0.8);
+  --shadow-card: 0 4px 20px -2px rgba(12, 9, 24, 0.5);
   --radius-dock: 22px;
 }
 
 html[data-theme="light"] {
   color-scheme: light;
-  --bg-core: #f8fafc;
-  --bg-sidebar: #f1f5f9;
-  --bg-workspace: #f8fafc;
+  --bg-core: #faf5ff;              /* Soft Pearlescent Lavender */
+  --bg-sidebar: #f3e8ff;
+  --bg-workspace: #faf5ff;
   --bg-card: #ffffff;
-  --bg-card-hover: #f1f5f9;
+  --bg-card-hover: #f5f3ff;
   --bg-card-elevated: #ffffff;
-  --bg-dock: rgba(255, 255, 255, 0.9);
+  --bg-dock: rgba(250, 245, 255, 0.92);
   
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #64748b;
-  --text-faint: #cbd5e1;
+  --text-primary: #3b0764;         /* Deep Royal Plum */
+  --text-secondary: #6b21a8;
+  --text-muted: #7e22ce;
+  --text-faint: #d8b4fe;
   
-  --accent-primary: #2563eb;
-  --accent-primary-hover: #1d4ed8;
-  --accent-primary-subtle: rgba(37, 99, 235, 0.1);
-  --accent-primary-glow: rgba(37, 99, 235, 0.2);
+  --accent-primary: #9333ea;       /* Rich Amethyst Violet */
+  --accent-primary-hover: #7e22ce;
+  --accent-primary-subtle: rgba(147, 51, 234, 0.1);
+  --accent-primary-glow: rgba(147, 51, 234, 0.2);
   
   --accent-cyan: #0284c7;
   --accent-cyan-subtle: rgba(2, 132, 199, 0.1);
+  --accent-gold: #d97706;
   --accent-green: #059669;
   --accent-danger: #e11d48;
-  --accent-danger-subtle: rgba(225, 29, 72, 0.12);
   
-  --border-subtle: rgba(0, 0, 0, 0.08);
-  --border-light: rgba(0, 0, 0, 0.12);
-  --border-active: rgba(37, 99, 235, 0.45);
+  --border-subtle: rgba(147, 51, 234, 0.12);
+  --border-light: rgba(147, 51, 234, 0.2);
+  --border-active: rgba(147, 51, 234, 0.5);
   
-  --user-bubble-bg: #0f172a;
+  --user-bubble-bg: #4c1d95;
   --user-bubble-border: transparent;
-  --user-bubble-text: #f8fafc;
+  --user-bubble-text: #ffffff;
   
   --bot-bubble-bg: #ffffff;
-  --bot-bubble-border: rgba(0, 0, 0, 0.09);
-  --bot-bubble-text: #0f172a;
+  --bot-bubble-border: rgba(147, 51, 234, 0.12);
+  --bot-bubble-text: #3b0764;
   
-  --shadow-dock: 0 16px 36px -8px rgba(0, 0, 0, 0.1);
-  --shadow-card: 0 4px 18px -2px rgba(0, 0, 0, 0.05);
+  --shadow-dock: 0 16px 36px -8px rgba(75, 0, 130, 0.12);
+  --shadow-card: 0 4px 18px -2px rgba(75, 0, 130, 0.06);
 }
 
 * {
@@ -3219,4 +3219,67 @@ kbd {
 @keyframes lexaBlink {
   0%, 90%, 100% { transform: scaleY(1); }
   95% { transform: scaleY(0.1); }
+}
+
+/* ===== SRM LEXA Mascot & Guest Entry Styles ===== */
+.lexa-mascot-widget {
+  position: fixed;
+  bottom: 24px;
+  right: 24px;
+  z-index: 999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  animation: lexaFloat 3s ease-in-out infinite;
+  cursor: pointer;
+  filter: drop-shadow(0 10px 25px rgba(185, 28, 28, 0.35));
+  transition: transform 0.2s var(--ease);
+}
+.lexa-mascot-widget:hover {
+  transform: scale(1.08) translateY(-4px);
+}
+.lexa-svg-mascot {
+  width: 72px;
+  height: 72px;
+  animation: lexaBlinkEyes 4s infinite;
+}
+.lexa-tag-pill {
+  margin-top: 6px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  color: var(--text-primary);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 12px;
+  border-radius: 14px;
+  box-shadow: 0 4px 15px rgba(0,0,0,0.25);
+  white-space: nowrap;
+}
+
+.guest-enter-container {
+  margin-top: 10px;
+  display: flex;
+  justify-content: center;
+}
+.guest-enter-btn {
+  background: transparent;
+  border: 1px dashed var(--border-light);
+  color: var(--text-secondary);
+  font-size: 13px;
+  font-weight: 600;
+  padding: 8px 16px;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+  width: 100%;
+}
+.guest-enter-btn:hover {
+  background: var(--accent-primary-subtle);
+  border-color: var(--accent-primary);
+  color: var(--text-primary);
+}
+
+@keyframes lexaFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
 }
