@@ -1,0 +1,5 @@
+{
+  "name": "SRM LEXA",
+  "description": "SRM LEXA — AI Admission Chatbot for SRMIST VDP CSE (ETECH) Department. Ask in any of the 23 official Indian languages and get answers in the same language.",
+  "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

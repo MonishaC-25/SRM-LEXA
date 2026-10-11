@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <title>SRM LEXA — CSE (ETECH) Admission Assistant | SRMIST Vadapalani</title>
+  <meta name="description" content="SRM LEXA is the AI admission assistant for the Department of Computer Science & Engineering (Emerging Technologies) at SRM Institute of Science and Technology, Vadapalani Campus.">
+  <meta property="og:title" content="SRM LEXA — CSE (ETECH) Admission Assistant | SRMIST Vadapalani">
+  <meta property="og:description" content="SRM LEXA is the AI admission assistant for the Department of Computer Science & Engineering (Emerging Technologies) at SRM Institute of Science and Technology, Vadapalani Campus.">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2244%22 fill=%22%23b91c1c%22/><text y=%22.7em%22 x=%2250%25%22 text-anchor=%22middle%22 font-size=%2250%22 fill=%22%23ffffff%22>🎓</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/style.css">
+</head>
+<body>
+
+  <!-- Loading veil -->
+  <div id="loading-screen" aria-live="polite">
+    <div class="loader-container">
+      <div class="sound-wave-loader">
+        <span></span><span></span><span></span><span></span><span></span>
+      </div>
+      <div class="loader-brand">SRM LEXA</div>
+      <div class="loader-sub">CSE (ETECH) Admission Assistant · SRMIST Vadapalani</div>
+    </div>
+  </div>
+
+  <!-- SCREEN 1: MINIMALIST HOME PAGE -->
+  <section id="home-view" class="app-view active">
+    <nav class="home-nav">
+      <div class="nav-brand">
+        <span class="nav-mic-icon">🎓</span>
+        <span class="nav-brand-title">SRM LEXA</span>
+      </div>
+      <div class="nav-actions">
+        <button id="home-theme-toggle" class="nav-ghost-btn" type="button" aria-label="Toggle Theme">
+          <span class="theme-icon">🌓</span> <span class="theme-label">Theme</span>
+        </button>
+        <button id="nav-start-chat-btn" class="nav-primary-btn" type="button">
+          Start Admission Chat ➔
+        </button>
+      </div>
+    </nav>
+
+    <main class="home-hero">
+      <div class="hero-content">
+        <div class="hero-tag">
+          <span class="pulse-indicator"></span>
+          SRMIST Vadapalani Campus · CSE (ETECH) Department Admission Chatbot
+        </div>
+
+        <h1 class="hero-title">
+          Your Gateway to SRM ETECH Admissions.<br>
+          <span class="gradient-text">Any Indian Language In. Same Language Out.</span>
+        </h1>
+
+        <p class="hero-description">
+          SRM LEXA is your intelligent AI admission guide for the Department of Computer Science & Engineering (Emerging Technologies) at SRM Institute of Science and Technology, Vadapalani. Ask about courses, infrastructure, faculty, student ratio, achievements, and admissions in any of the 23 official Indian languages — through text or voice — without manual language selection.
+        </p>
+
+        <!-- Aspirant Name Input Box before Starting (Mandatory Gate) -->
+        <div class="hero-name-card" id="hero-name-card">
+          <div class="name-input-header">
+            <label for="home-user-name" class="name-input-label">Enter your name / aspirant name to begin:</label>
+            <span class="required-pill">* Required to enter</span>
+          </div>
+          <div class="name-input-row">
+            <input type="text" id="home-user-name" class="name-text-input" placeholder="Your name (e.g. Rahul, Sneha, Karthik)…" maxlength="50" autocomplete="name" required autofocus>
+            <button id="launch-chat-btn" class="hero-main-cta" type="button">
+              <span>Start Admission Chat</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+            </button>
+          </div>
+          <div id="home-name-error" class="home-name-error hidden">
+            ⚠️ Please enter your name to enter SRM LEXA.
+          </div>
+        </div>
+
+        <div class="hero-features-strip">
+          <div class="feature-item">
+            <span class="feature-icon">✨</span>
+            <div class="feature-text">
+              <strong>23 Indian Languages</strong>
+              <span>Communicate in your mother tongue natively</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🎓</span>
+            <div class="feature-text">
+              <strong>CSE (ETECH) Guidance</strong>
+              <span>Courses, labs, faculty & admission details</span>
+            </div>
+          </div>
+          <div class="feature-item">
+            <span class="feature-icon">🔊</span>
+            <div class="feature-text">
+              <strong>Voice & Text AI</strong>
+              <span>Live speech recognition & neural voice output</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </section>
+
+  <!-- SCREEN 2: CHATBOT WORKSPACE -->
+  <section id="chat-view" class="app-view">
+    <div class="studio-wrapper">
+      
+      <!-- Mobile Drawer Backdrop -->
+      <div id="sidebar-backdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+      <!-- Control Sidebar -->
+      <aside id="chat-sidebar" class="studio-sidebar" aria-label="Sessions history">
+        
+        <!-- Sidebar Header -->
+        <div class="sidebar-top">
+          <div class="studio-brand">
+            <span class="brand-logo-icon">🎓</span>
+            <div class="brand-meta">
+              <span class="brand-name">SRM LEXA</span>
+              <span class="brand-sub">CSE (ETECH) Admissions</span>
+            </div>
+          </div>
+
+          <div class="sidebar-top-buttons">
+            <button id="back-to-home-btn" class="sidebar-icon-link" type="button" title="Return to home page">
+              🏠 Home
+            </button>
+            <button id="new-chat-btn" class="studio-action-btn" type="button" title="Start new conversation (Alt+N)">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
+              <span>New Chat</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Search in conversations -->
+        <div class="sidebar-search-box">
+          <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="history-search" class="search-input" placeholder="Search conversations…" autocomplete="off">
+        </div>
+
+        <!-- Admission Desk Quick Card -->
+        <div class="sidebar-admission-desk">
+          <div class="admission-desk-title">🎓 SRM ETECH Admission Desk</div>
+          <div class="admission-desk-detail">📞 044 4396 9956 / 9966</div>
+          <div class="admission-desk-detail">📱 +91 78239 41999</div>
+          <div class="admission-desk-detail">✉️ admissions.vdp@srmist.edu.in</div>
+        </div>
+
+        <!-- History List -->
+        <div class="sidebar-scrollable">
+          <div class="sidebar-category-label">Chat History</div>
+          <div id="history-list" class="history-list" role="list">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- Sidebar Footer -->
+        <div class="sidebar-bottom">
+          <div class="sidebar-button-row">
+            <button id="theme-toggle" class="sidebar-mini-btn" type="button" title="Toggle theme appearance">
+              <span id="theme-icon">🌓</span>
+              <span id="theme-text">Theme</span>
+            </button>
+            <button id="export-all-btn" class="sidebar-mini-btn" type="button" title="Export all chat logs">
+              📥 <span>Export</span>
+            </button>
+            <button id="settings-trigger-btn" class="sidebar-mini-btn" type="button" title="Audio & Voice settings">
+              ⚙️ <span>Config</span>
+            </button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Chat Area -->
+      <main class="studio-main">
+        
+        <!-- Header -->
+        <header class="studio-header">
+          <div class="header-start">
+            <button id="sidebar-toggle-btn" class="studio-icon-btn toggle-sidebar" type="button" aria-label="Toggle sidebar">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+            </button>
+
+            <button id="header-home-btn" class="studio-nav-pill" type="button" title="Go back to Home page">
+              ← Home
+            </button>
+
+            <div class="session-meta">
+              <div class="session-title-wrap">
+                <h2 id="current-chat-title" class="session-title" title="Double click to rename">
+                  CSE (ETECH) Admission Query
+                </h2>
+                <span id="user-display-chip" class="user-name-tag" title="Click to change your name">
+                  👤 <span id="current-user-name">Aspirant</span> ✎
+                </span>
+              </div>
+              <div class="session-badges">
+                <span id="detected-flag" class="lang-flag">🇮🇳</span>
+                <span id="detected-lang-label" class="lang-name">Ready · Auto-Detect (23 Indian Languages)</span>
+                <span class="bullet-sep">·</span>
+                <span id="speech-code-badge" class="speech-code-badge">MULTI</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-time Audio Visualizer Canvas -->
+          <div class="header-center">
+            <div class="visualizer-container" id="visualizer-container" title="Audio activity wave">
+              <canvas id="audio-visualizer-canvas" class="visualizer-canvas" width="200" height="28"></canvas>
+              <div id="visualizer-label" class="visualizer-label">VOICE READY</div>
+            </div>
+          </div>
+
+          <div class="header-end">
+
+            <!-- Language / Accent Picker (23 Official Indian Languages) -->
+            <div class="voice-picker-container">
+              <span class="picker-label">Language:</span>
+              <select id="lang-picker" class="voice-select" aria-label="Language selection">
+                <option value="">✨ Auto-detect (23 Indian Languages)</option>
+                <option value="en-US">🇬🇧 English</option>
+                <option value="as-IN">🇮🇳 Assamese (অসমীয়া)</option>
+                <option value="bn-IN">🇧🇩 Bengali (বাংলা)</option>
+                <option value="brx-IN">🇮🇳 Bodo (बड़ो)</option>
+                <option value="doi-IN">🇮🇳 Dogri (डोगरी)</option>
+                <option value="gu-IN">🇮🇳 Gujarati (ગુજરાતી)</option>
+                <option value="hi-IN">🇮🇳 Hindi (हिन्दी)</option>
+                <option value="kn-IN">🇮🇳 Kannada (ಕನ್ನಡ)</option>
+                <option value="ks-IN">🇮🇳 Kashmiri (कॉशुर)</option>
+                <option value="kok-IN">🇮🇳 Konkani (कोंकणी)</option>
+                <option value="mai-IN">🇮🇳 Maithili (मैथिली)</option>
+                <option value="ml-IN">🇮🇳 Malayalam (മലയാളം)</option>
+                <option value="mni-IN">🇮🇳 Manipuri (মৈতৈলোন্)</option>
+                <option value="mr-IN">🇮🇳 Marathi (मराठी)</option>
+                <option value="ne-NP">🇮🇳 Nepali (नेपाली)</option>
+                <option value="or-IN">🇮🇳 Odia (ଓଡ଼ିଆ)</option>
+                <option value="pa-IN">🇮🇳 Punjabi (ਪੰਜਾਬੀ)</option>
+                <option value="sa-IN">🇮🇳 Sanskrit (संस्कृतम्)</option>
+                <option value="sat-IN">🇮🇳 Santhali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+                <option value="sd-IN">🇮🇳 Sindhi (سنڌي)</option>
+                <option value="ta-IN">🇮🇳 Tamil (தமிழ்)</option>
+                <option value="te-IN">🇮🇳 Telugu (తెలుగు)</option>
+                <option value="ur-PK">🇵🇰 Urdu (اردو)</option>
+              </select>
+            </div>
+
+            <!-- Header Action Icons -->
+            <button id="shortcuts-btn" class="studio-icon-btn" type="button" title="Keyboard Shortcuts (Esc to close)">
+              <span style="font-weight: 700; font-size: 13px;">?</span>
+            </button>
+            <button id="export-chat-btn" class="studio-icon-btn" type="button" title="Download admission chat transcript">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            </button>
+            <button id="clear-btn" class="studio-icon-btn" type="button" title="Clear chat messages">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+            </button>
+            <button id="settings-btn" class="studio-icon-btn" type="button" title="Speech & UI Settings">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            </button>
+          </div>
+        </header>
+
+        <!-- Message Stream -->
+        <section id="chat-box" class="studio-canvas" aria-live="polite">
+          
+          <!-- Starter Prompt View -->
+          <div id="starter-view" class="studio-hero">
+            <div class="hero-crest">
+              <div class="crest-waveform">
+                <span></span><span></span><span></span><span></span><span></span>
+              </div>
+              <span class="crest-badge">SRMIST Vadapalani · CSE (ETECH) Admission Assistant</span>
+            </div>
+
+            <h3 class="hero-heading">Welcome, <span id="hero-greeting-name">Aspirant</span>!</h3>
+            <p class="hero-body">
+              Ask me anything about our B.Tech CSE Emerging Technologies courses, department infrastructure, faculty, student ratio, achievements, or admissions in any of the 23 Indian languages!
+            </p>
+
+            <div class="prompt-shelf">
+              <div class="prompts-matrix">
+                <button class="prompt-tile" type="button" data-text="What specializations are offered under B.Tech CSE (Emerging Technologies)?">
+                  <div class="tile-header">
+                    <span class="tile-lang">🇬🇧 Courses &amp; Specializations</span>
+                    <span class="tile-arrow">↗</span>
+                  </div>
+                  <div class="tile-text">"What specializations are offered under B.Tech CSE (Emerging Technologies)?"</div>
+                </button>
+
+                <button class="prompt-tile" type="button" data-text="department infrastructure மற்றும் labs வசதிகள் பற்றி கூறவும்.">
+                  <div class="tile-header">
+                    <span class="tile-lang">🇮🇳 Tamil (தமிழ்) · Infrastructure</span>
+                    <span class="tile-arrow">↗</span>
+                  </div>
+                  <div class="tile-text">"department infrastructure மற்றும் labs வசதிகள் பற்றி கூறவும்."</div>
+                </button>
+
+                <button class="prompt-tile" type="button" data-text="CSE ETECH department के faculty members और student-faculty ratio क्या है?">
+                  <div class="tile-header">
+                    <span class="tile-lang">🇮🇳 Hindi (हिन्दी) · Faculty</span>
+                    <span class="tile-arrow">↗</span>
+                  </div>
+                  <div class="tile-text">"CSE ETECH department के faculty members और student-faculty ratio क्या है?"</div>
+                </button>
+
+                <button class="prompt-tile" type="button" data-text="What are the admission eligibility criteria and contact details for admission desk?">
+                  <div class="tile-header">
+                    <span class="tile-lang">🇬🇧 Admissions &amp; Contacts</span>
+                    <span class="tile-arrow">↗</span>
+                  </div>
+                  <div class="tile-text">"What are the admission eligibility criteria and contact details for admission desk?"</div>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Voice Status Banner -->
+        <div id="voice-status-bar" class="studio-status-strip hidden" aria-live="polite">
+          <div class="strip-content">
+            <div class="live-wave-equalizer">
+              <span></span><span></span><span></span><span></span><span></span>
+            </div>
+            <span id="voice-status-text" class="strip-text">Listening for speech…</span>
+          </div>
+          <button id="stop-speech-audio-btn" class="strip-stop-btn" type="button" style="display: none;">⏹️ Stop Audio</button>
+        </div>
+
+        <!-- Admission Desk Quick Action Chips -->
+        <div class="business-care-dock-strip">
+          <span class="care-strip-badge">🎓 ETECH Quick Info:</span>
+          <div class="care-chips-carousel">
+            <button class="care-quick-chip" type="button" data-prompt="What courses and specializations are offered under CSE Emerging Technologies?">
+              📚 Courses &amp; Specializations
+            </button>
+            <button class="care-quick-chip" type="button" data-prompt="Tell me about the department infrastructure, computing labs, and facilities.">
+              🏛️ Department Infrastructure
+            </button>
+            <button class="care-quick-chip" type="button" data-prompt="What is the faculty expertise and student-faculty ratio in CSE ETECH?">
+              👩‍🏫 Faculty &amp; Ratio
+            </button>
+            <button class="care-quick-chip" type="button" data-prompt="What are the student achievements, hackathon wins, and placement records?">
+              🏆 Achievements &amp; Placements
+            </button>
+            <button class="care-quick-chip" type="button" data-prompt="How can I contact the admission desk and what is the admission process?">
+              📞 Admission Desk Contact
+            </button>
+          </div>
+        </div>
+
+        <!-- Input Dock -->
+        <footer class="studio-dock">
+          <div class="dock-container">
+            <form id="chat-form" class="dock-form" onsubmit="return false;">
+              
+              <button id="mic-btn" class="dock-mic-btn" type="button" title="Speak message (Alt+M or click)">
+                <svg class="mic-svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+                <span class="mic-btn-text">Voice</span>
+              </button>
+
+              <div class="dock-input-wrapper">
+                <textarea
+                  id="message-input"
+                  class="dock-textarea"
+                  placeholder="Ask about courses, infrastructure, faculty, or admissions in any of the 23 Indian languages…"
+                  rows="1"
+                  maxlength="4000"
+                ></textarea>
+                <span id="char-count" class="char-count">0 / 4000</span>
+              </div>
+
+              <button id="send-btn" class="dock-send-btn" type="submit" title="Send message (Enter)" disabled>
+                <span>Send</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/></svg>
+              </button>
+
+            </form>
+          </div>
+          <div class="dock-subtext">
+            <span>SRM LEXA · CSE (ETECH) Admission Assistant</span>
+            <span>·</span>
+            <span>📞 044 4396 9956 / 9966 | 📱 +91 78239 41999 | ✉️ admissions.vdp@srmist.edu.in</span>
+          </div>
+        </footer>
+
+      </main>
+    </div>
+  </section>
+
+  <!-- Lexa Floating Mascot Widget -->
+  <div class="lexa-mascot-widget" id="lexa-mascot-widget" title="Lexa — Your AI Admission Assistant">
+    <div class="lexa-avatar-bubble">
+      🎓
+      <div class="lexa-boba-eyes">
+        <span></span>
+        <span></span>
+      </div>
+    </div>
+    <div class="lexa-tag-pill">Hi, I'm Lexa! 👋</div>
+  </div>
+
+  <!-- MODALS & DIALOGS -->
+
+  <!-- Name Entry Modal -->
+  <div id="name-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Welcome to SRM LEXA</h3>
+        <p>Please enter your name to start your admission consultation.</p>
+      </div>
+      <div class="modal-body">
+        <label for="modal-user-name-input" class="modal-label">Aspirant Name:</label>
+        <input type="text" id="modal-user-name-input" class="name-text-input" placeholder="Enter your name…" maxlength="50" autocomplete="name">
+        <div id="name-error-msg" class="home-name-error hidden">⚠️ Please enter your name to continue.</div>
+      </div>
+      <div class="modal-footer">
+        <button id="modal-name-submit-btn" class="nav-primary-btn" type="button">Start Chatting</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings Modal -->
+  <div id="settings-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card settings-modal-card">
+      <div class="modal-header">
+        <h3>SRM LEXA Configuration</h3>
+        <button id="settings-close" class="studio-icon-btn" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        
+        <div class="settings-group">
+          <label class="setting-label" for="settings-user-name">Your Name / Aspirant Name:</label>
+          <input type="text" id="settings-user-name" class="setting-text-input" placeholder="Enter your name…">
+        </div>
+
+        <div class="settings-group">
+          <label class="setting-label">Voice Tone Persona:</label>
+          <div class="gender-picker-row" id="modal-gender-selector">
+            <button type="button" class="gender-chip active" id="modal-gender-female" data-gender="female">👩 Female Voice</button>
+            <button type="button" class="gender-chip" id="modal-gender-male" data-gender="male">👨 Male Voice</button>
+          </div>
+          <button type="button" id="test-voice-btn" class="test-voice-btn">🔊 Test Voice Tone</button>
+        </div>
+
+        <div class="settings-group row-toggle">
+          <div>
+            <strong>Auto-Speak Response</strong>
+            <p>Automatically voice out Lexa's replies in native accent.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autospeak-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group row-toggle">
+          <div>
+            <strong>Hands-Free Continuous Voice</strong>
+            <p>Automatically listen for your next question after speaking.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="handsfree-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group row-toggle">
+          <div>
+            <strong>Show English Translations</strong>
+            <p>Display English translations alongside native script responses.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="show-translations-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group">
+          <div class="download-spec-box">
+            <div>
+              <strong>CSE (ETECH) Admission PDF Brochure</strong>
+              <p>Download complete course, infrastructure, and admission brochure.</p>
+            </div>
+            <a href="/api/download-documentation-pdf" class="download-pdf-btn" download>📥 Download PDF</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- Clear History Confirmation Modal -->
+  <div id="clear-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card confirm-modal">
+      <div class="modal-header">
+        <h3>Clear Conversation</h3>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to clear this conversation? All messages in this chat session will be removed.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="clear-cancel" class="nav-ghost-btn" type="button">Cancel</button>
+        <button id="clear-confirm" class="danger-btn" type="button">Clear Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/voice.js"></script>
+  <script src="/static/js/chat.js"></script>
+</body>
+</html>
