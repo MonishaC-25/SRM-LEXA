@@ -5,10 +5,10 @@ import fs from "fs";
 dotenv.config({ override: true });
 
 const isValidKey = (key?: string) =>
-  Boolean(key && key.trim() && key.length > 8 && !key.toLowerCase().includes("your_") && !key.toLowerCase().includes("placeholder"));
+  Boolean(key && key.trim() && key.length > 15 && !key.startsWith("AQ.") && !key.toLowerCase().includes("your_") && !key.toLowerCase().includes("placeholder"));
 
 const isValidGeminiKey = (key?: string) =>
-  Boolean(key && key.trim() && key.length > 8 && !key.toLowerCase().includes("your_") && !key.toLowerCase().includes("placeholder"));
+  Boolean(key && key.trim() && key.length > 15 && !key.startsWith("AQ.") && !key.toLowerCase().includes("your_") && !key.toLowerCase().includes("placeholder"));
 
 function resolveGeminiKey(): string | undefined {
   const envKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
@@ -26,7 +26,7 @@ function resolveGeminiKey(): string | undefined {
       }
     }
   } catch (_e) {}
-  return envKey;
+  return envKey && isValidGeminiKey(envKey) ? envKey : undefined;
 }
 
 function getAiClient(): GoogleGenAI | null {
@@ -45,7 +45,7 @@ function getAiClient(): GoogleGenAI | null {
 }
 
 // Modern Gemini models supported in AI Studio
-const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+const GEMINI_MODELS = ["gemini-3.8-flash"];
 
 export interface GroundingSource {
   title: string;
@@ -349,6 +349,21 @@ const RICH_ETECH_RESPONSES: Record<string, {
   transDefault: string;
   suggestions: string[];
 }> = {
+  en: {
+    courses: "SRMIST Vadapalani Campus CSE (Emerging Technologies) offers specialized B.Tech programs in Artificial Intelligence & Machine Learning (AI & ML), Data Science, Cyber Security, Cloud Computing, and Internet of Things (IoT). The curriculum is fully aligned with Industry 4.0/5.0 and incorporates Choice-Based Credit System (CBCS).",
+    infrastructure: "Our infrastructure features dedicated High-Performance NVIDIA GPU Computing Labs for deep learning research, an IoT & Embedded Systems Innovation Lab, a Cyber Security Research Sandbox, smart AC digital classrooms, and a comprehensive library with IEEE Xplore, ACM, and Scopus subscriptions.",
+    faculty: "100% of our faculty hold Ph.D. degrees or are actively pursuing doctoral research from IITs, NITs, and reputed universities. We maintain a favorable 15:1 student-to-faculty ratio, complemented by an individual proctor-ward academic counseling system.",
+    placements: "The department boasts a 95%+ placement record with marquee recruiters including Google, Microsoft, Amazon, Cisco, Adobe, PayPal, TCS Digital, Cognizant, Infosys, and Zoho. The highest salary package exceeds ₹40+ LPA with competitive average compensation.",
+    contact: "Admission Desk Contact Information:\n📞 Landline: 044 4396 9956 / 044 4396 9966\n📱 Mobile & WhatsApp: +91 78239 41999\n✉️ Email: admissions.vdp@srmist.edu.in\n📍 Address: SRMIST Vadapalani Campus, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026 (Next to Vadapalani Metro Station).",
+    defaultGreeting: "Hello! I am Lexa (SRM LEXA), your AI admission assistant for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani. How can I help you regarding courses, infrastructure, faculty, or admissions today?",
+    transCourses: "B.Tech CSE with Emerging Technologies: AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Smart Classrooms, and Digital IEEE Library.",
+    transFaculty: "100% PhD faculty with a supportive 15:1 student-faculty mentorship ratio.",
+    transPlacements: "95%+ placements with Google, Amazon, Microsoft, Adobe. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies. How may I assist you?",
+    suggestions: ["What specializations are offered?", "Tell me about lab infrastructure", "How to contact admission desk?"]
+  },
   ta: {
     courses: "SRMIST வடபழனி வளாகத்தின் CSE (எமர்ஜிங் டெக்னாலஜிஸ்) துறையில் செயற்கை நுண்ணறிவு & இயந்திர கற்றல் (AI & ML), தரவு அறிவியல் (Data Science), சைபர் பாதுகாப்பு (Cyber Security), கிளவுட் கம்ப்யூட்டிங் மற்றும் இன்டர்நெட் ஆஃப் திங்ஸ் (IoT) ஆகிய நவீன பாடப்பிரிவுகள் வழங்கப்படுகின்றன. தொழில் 5.0 தரநிலைகளுக்கு ஏற்ப நெகிழ்வான வரவு முறை (CBCS) பாடத்திட்டம் பின்பற்றப்படுகிறது.",
     infrastructure: "எங்கள் துறையில் NVIDIA உயர் செயல்திறன் கொண்ட GPU AI கணினி ஆய்வகம், அதிநவீன IoT & ரோபோடிக்ஸ் மையம், கிளவுட் & சைபர் செக்யூரிட்டி சாண்ட்பாக்ஸ், முழு குளிரூட்டப்பட்ட ஸ்மார்ட் வகுப்பறைகள் மற்றும் IEEE Xplore வசதியுடன் கூடிய டிஜிட்டல் நூலகம் உள்ளன.",
@@ -394,20 +409,290 @@ const RICH_ETECH_RESPONSES: Record<string, {
     transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies. How may I assist you?",
     suggestions: ["కోర్సులు మరియు స్పెషలైజేషన్స్?", "ల్యాబ్స్ ఇన్ఫ్రాస్ట్రక్చర్?", "అడ్మిషన్ డెస్క్ నంబర్?"]
   },
-  en: {
-    courses: "SRMIST Vadapalani Campus CSE (Emerging Technologies) offers specialized B.Tech programs in Artificial Intelligence & Machine Learning (AI & ML), Data Science, Cyber Security, Cloud Computing, and Internet of Things (IoT). The curriculum is fully aligned with Industry 4.0/5.0 and incorporates Choice-Based Credit System (CBCS).",
-    infrastructure: "Our infrastructure features dedicated High-Performance NVIDIA GPU Computing Labs for deep learning research, an IoT & Embedded Systems Innovation Lab, a Cyber Security Research Sandbox, smart AC digital classrooms, and a comprehensive library with IEEE Xplore, ACM, and Scopus subscriptions.",
-    faculty: "100% of our faculty hold Ph.D. degrees or are actively pursuing doctoral research from IITs, NITs, and reputed universities. We maintain a favorable 15:1 student-to-faculty ratio, complemented by an individual proctor-ward academic counseling system.",
-    placements: "The department boasts a 95%+ placement record with marquee recruiters including Google, Microsoft, Amazon, Cisco, Adobe, PayPal, TCS Digital, Cognizant, Infosys, and Zoho. The highest salary package exceeds ₹40+ LPA with competitive average compensation.",
-    contact: "Admission Desk Contact Information:\n📞 Landline: 044 4396 9956 / 044 4396 9966\n📱 Mobile & WhatsApp: +91 78239 41999\n✉️ Email: admissions.vdp@srmist.edu.in\n📍 Address: SRMIST Vadapalani Campus, c, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026 (Next to Vadapalani Metro Station).",
-    defaultGreeting: "Hello! I am Lexa (SRM LEXA), your AI admission assistant for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani. How can I help you regarding courses, infrastructure, faculty, or admissions today?",
-    transCourses: "B.Tech CSE with Emerging Technologies: AI & ML, Data Science, Cyber Security, Cloud, IoT.",
-    transInfra: "NVIDIA GPU AI Labs, IoT Center, Smart Classrooms, and Digital IEEE Library.",
-    transFaculty: "100% PhD faculty with a supportive 15:1 student-faculty mentorship ratio.",
-    transPlacements: "95%+ placements with Google, Amazon, Microsoft, Adobe. Highest CTC 40+ LPA.",
+  kn: {
+    courses: "SRMIST ವಡಪಳನಿ ಕ್ಯಾಂಪಸ್‌ನ CSE (ಎಮರ್ಜಿಂಗ್ ಟೆಕ್ನಾಲಜೀಸ್) ವಿಭಾಗವು ಕೃತಕ ಬುದ್ಧಿಮತ್ತೆ ಮತ್ತು ಯಂತ್ರ ಕಲಿಕೆ (AI & ML), ಡೇಟಾ ಸೈನ್ಸ್, ಸೈಬರ್ ಸುರಕ್ಷತೆ, ಕ್ಲೌಡ್ ಕಂಪ್ಯೂಟಿಂಗ್ ಮತ್ತು IoT ನಲ್ಲಿ ವಿಶೇಷ B.Tech ಪದವಿ ನೀಡುತ್ತದೆ.",
+    infrastructure: "ನಮ್ಮ ವಿಭಾಗದಲ್ಲಿ NVIDIA GPU AI ಕಂಪ್ಯೂಟಿಂಗ್ ಲ್ಯಾಬ್, IoT ಇನ್ನೋವೇಶನ್ ಸೆಂಟರ್, ಸುಸಜ್ಜಿತ ಸ್ಮಾರ್ಟ್ ತರಗತಿಗಳು ಮತ್ತು IEEE ಡಿಜಿಟಲ್ ಗ್ರಂಥಾಲಯವಿದೆ.",
+    faculty: "ನಮ್ಮ ಶೇ 100ರಷ್ಟು ಅಧ್ಯಾಪಕರು Ph.D ಪದವೀಧರರು. 15:1 ರ ಸೌಹಾರ್ದಯುತ ವಿದ್ಯಾರ್ಥಿ-ಶಿಕ್ಷಕರ ಅನುಪಾತವಿದ್ದು ಪ್ರತಿಯೊಬ್ಬ ವಿದ್ಯಾರ್ಥಿಗೂ ವೈಯಕ್ತಿಕ ಮಾರ್ಗದರ್ಶನ ನೀಡಲಾಗುತ್ತದೆ.",
+    placements: "ಶೇ 95%+ ಕ್ಕೂ ಹೆಚ್ಚಿನ ಉದ್ಯೋಗಾವಕಾಶವಿದ್ದು, Google, Amazon, Microsoft, Cisco, Adobe, Zoho ಪ್ರಮುಖ ಕಂಪನಿಗಳಾಗಿವೆ. ಗರಿಷ್ಠ ವೇತನ ₹40+ LPA.",
+    contact: "ಪ್ರವೇಶ ಕಚೇರಿ ಸಂಪರ್ಕ:\n📞 ದೂರವಾಣಿ: 044 4396 9956 / 9966\n📱 ಮೊಬೈಲ್ & WhatsApp: +91 78239 41999\n✉️ ಇಮೇಲ್: admissions.vdp@srmist.edu.in\n📍 ವಿಳಾಸ: SRMIST ವಡಪಳನಿ, ಚೆನ್ನೈ - 600026.",
+    defaultGreeting: "ನಮಸ್ಕಾರ! ನಾನು ಲೆಕ್ಸಾ (SRM LEXA), SRMIST ವಡಪಳನಿ CSE (ಎಮರ್ಜಿಂಗ್ ಟೆಕ್ನಾಲಜೀಸ್) AI ಪ್ರವೇಶ ಸಹಾಯಕ. ಕೋರ್ಸ್‌ಗಳು, ಲ್ಯಾಬ್‌ಗಳು ಮತ್ತು ಪ್ರವೇಶದ ಬಗ್ಗೆ ಏನು ಬೇಕಾದರೂ ಕೇಳಿ!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, and IoT.",
+    transInfra: "NVIDIA High-Performance GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with 15:1 student-faculty mentorship ratio.",
+    transPlacements: "95%+ placements with Google, Amazon, Microsoft. Highest CTC 40+ LPA.",
     transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
-    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies. How may I assist you?",
-    suggestions: ["What specializations are offered?", "Tell me about lab infrastructure", "How to contact admission desk?"]
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["ಯಾವ ಕೋರ್ಸ್‌ಗಳು ಲಭ್ಯವಿದೆ?", "ಲ್ಯಾಬ್ ಸೌಲಭ್ಯಗಳೇನು?", "ಪ್ರವೇಶ ಸಂಪರ್ಕ ವಿವರ?"]
+  },
+  ml: {
+    courses: "SRMIST വടപളനി ക്യാമ്പസ് CSE (എമർജിംഗ് ടെക്നോളജീസ്) ഡിപ്പാർട്ട്മെന്റ് ആർട്ടിഫിഷ്യൽ ഇന്റലിജൻസ് & മെഷീൻ ലേണിംഗ് (AI & ML), ഡാറ്റാ സയൻസ്, സൈബർ സെക്യൂരിറ്റി, ക്ലൗഡ് കമ്പ്യൂട്ടിംഗ്, IoT എന്നിവയിൽ പ്രത്യേക B.Tech പ്രോഗ്രാമുകൾ വാഗ്ദാനം ചെയ്യുന്നു.",
+    infrastructure: "ഡീപ് ലേണിംഗിനായി അത്യാധുനിക NVIDIA GPU AI കമ്പ്യൂട്ടിംഗ് ലാബ്, IoT ഇന്നൊവേഷൻ ലാബ്, സ്മാർട്ട് ക്ലാസ്റൂമുകൾ, IEEE ഡിജിറ്റൽ ലൈബ്രറി എന്നിവ ലഭ്യമാണ്.",
+    faculty: "100% ഫാക്കൽറ്റികളും IIT/NIT-കളിൽ നിന്നുള്ള Ph.D ഹോൾഡർമാരാണ്. 15:1 വിദ്യാർത്ഥി-അധ്യാപക അനുപാതവും ഓരോ വിദ്യാർത്ഥിക്കും വ്യക്തിഗത പ്രോക്ടർ മെന്റർഷിപ്പും ഉറപ്പാക്കുന്നു.",
+    placements: "95%+ പ്ലേസ്മെന്റ് റെക്കോർഡ്. Google, Amazon, Microsoft, Adobe, Cisco, Zoho തുടങ്ങി മുൻനിര കമ്പനികൾ കാമ്പസ് സെലക്ഷൻ നടത്തുന്നു. ഏറ്റവും ഉയർന്ന പാക്കേജ് ₹40+ LPA.",
+    contact: "അഡ്മിഷൻ ഡെസ്ക് വിവരങ്ങൾ:\n📞 ഫോൺ: 044 4396 9956 / 9966\n📱 മൊബൈൽ: +91 78239 41999\n✉️ ഇമെയിൽ: admissions.vdp@srmist.edu.in\n📍 വിലാസം: SRMIST വടപളനി കാമ്പസ്, ചെന്നൈ - 600026.",
+    defaultGreeting: "നമസ്കാരം! ഞാൻ ലെക്സ (SRM LEXA), SRMIST വടപളനി CSE (എമർജിംഗ് ടെക്നോളജീസ്) അഡ്മിഷൻ അസിസ്റ്റന്റ് ആണ്. കോഴ്സുകൾ, ലാബുകൾ, അഡ്മിഷൻ വിവരങ്ങൾ എന്നിവയെക്കുറിച്ച് എന്ത് സംശയവും ചോദിക്കാം!",
+    transCourses: "B.Tech CSE with Emerging Technologies: AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Smart Classrooms, Digital Library.",
+    transFaculty: "100% PhD faculty with supportive 15:1 student-faculty mentorship ratio.",
+    transPlacements: "95%+ placements with top tech giants. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["ലഭ്യമായ കോഴ്സുകൾ ഏതെല്ലാം?", "ലാബ് സൗകര്യങ്ങൾ എന്തൊക്കെ?", "അഡ്മിഷൻ ഡെസ്ക് നമ്പർ?"]
+  },
+  bn: {
+    courses: "SRMIST ভদাপালানি ক্যাম্পাসের CSE (ইমার্জিং টেকনোলজিস) বিভাগে আর্টিফিশিয়াল ইন্টেলিজেন্স ও মেশিন লার্নিং (AI & ML), ডেটা সায়েন্স, সাইবার সিকিউরিটি, ক্লাউড কম্পিউটিং এবং IoT-তে বিশেষ B.Tech ডিগ্রি প্রদান করা হয়।",
+    infrastructure: "আমাদের বিভাগে উচ্চ-ক্ষমতাসম্পন্ন NVIDIA GPU AI কম্পিউটিং ল্যাব, IoT ইনোভেশন ল্যাব, স্মার্ট ক্লাসরুম এবং IEEE ডিজিটাল লাইব্রেরি রয়েছে।",
+    faculty: "১০০% শিক্ষকই IIT/NIT থেকে Ph.D ডিগ্রিধারী। ১৫:১ ছাত্র-শিক্ষক অনুপাতে প্রতিটি ছাত্রের জন্য ব্যক্তিগত প্রক্টর মেন্টর বরাদ্দ থাকে।",
+    placements: "৯৫%+ প্লেসমেন্ট রেকর্ড সহ Google, Amazon, Microsoft, Adobe, Zoho শীর্ষ নিয়োগকারী। সর্বোচ্চ বেতন প্যাকেজ ₹৪০+ LPA।",
+    contact: "ভর্তি ডেস্ক যোগাযোগ:\n📞 ফোন: 044 4396 9956 / 9966\n📱 মোবাইল: +91 78239 41999\n✉️ ইমেল: admissions.vdp@srmist.edu.in\n📍 ঠিকানা: SRMIST ভদাপালানি ক্যাম্পাস, চেন্নাই - ৬০০০২৬।",
+    defaultGreeting: "নমস্কার! আমি লেক্সা (SRM LEXA), SRMIST ভদাপালানি CSE (ইমার্জিং টেকনোলজিস) বিভাগের AI ভর্তি সহায়িকা। কোর্স, ল্যাব ও ভর্তি সম্পর্কে যেকোনো প্রশ্ন জিজ্ঞাসা করুন!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Smart Classrooms, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 student-faculty mentorship ratio.",
+    transPlacements: "95%+ placement rate with Google, Microsoft, Amazon. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["কোন কোন স্পেশালাইজেশন আছে?", "ল্যাব পরিকাঠামো কেমন?", "ভর্তি ডেস্কের সাথে যোগাযোগ?"]
+  },
+  mr: {
+    courses: "SRMIST वडापलानी कॅम्पस मधील CSE (इमर्जिंग टेक्नॉलॉजीज) विभाग AI & ML, डेटा सायन्स, सायबर सिक्युरिटी, क्लाउड कॉम्प्युटिंग आणि IoT मध्ये प्रगत B.Tech पदवी प्रदान करतो.",
+    infrastructure: "आमच्या विभागात NVIDIA GPU AI कॉम्प्युटिंग लॅब, IoT इनोव्हेशन लॅब, डिजिटल क्लासरूम्स आणि IEEE लायब्ररी उपलब्ध आहे.",
+    faculty: "१००% प्राध्यापक Ph.D. धारक आहेत. १५:१ चा आदर्श विद्यार्थी-शिक्षक गुणोत्तर असून प्रत्येक विद्यार्थ्याला वैयक्तिक मार्गदर्शक मिळतो.",
+    placements: "९५%+ प्लेसमेंट दर असून Google, Amazon, Microsoft, Adobe, Zoho यांसारख्या बहुराष्ट्रीय कंपन्या येतात. सर्वोच्च पॅकेज ₹४०+ LPA आहे.",
+    contact: "प्रवेश कक्ष संपर्क:\n📞 फोन: 044 4396 9956 / 9966\n📱 मोबाईल: +91 78239 41999\n✉️ ईमेल: admissions.vdp@srmist.edu.in\n📍 पत्ता: SRMIST वडापलानी, चेन्नई - ६०००२६.",
+    defaultGreeting: "नमस्कार! मी लेक्सा (SRM LEXA), SRMIST वडापलानी CSE (इमर्जिंग टेक्नॉलॉजीज) प्रवेश सहाय्यक. अभ्यासक्रम, लॅब्स व प्रवेशाबद्दल काहीही विचारा!",
+    transCourses: "B.Tech CSE with Emerging Technologies: AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Smart Classrooms, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 student-faculty ratio.",
+    transPlacements: "95%+ placements with top tech companies. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["कोणते कोर्सेस उपलब्ध आहेत?", "लॅब सुविधा कोणत्या आहेत?", "प्रवेश डेस्क संपर्क क्रमांक?"]
+  },
+  gu: {
+    courses: "SRMIST વડાપલાની કેમ્પસના CSE (ઇમર્જિંગ ટેકનોલોજી) વિભાગમાં આર્ટિફિશિયલ ઇન્ટેલિજન્સ & મશીન લર્નિંગ (AI & ML), ડેટા સાયન્સ, સાયબર સિક્યોરિટી, ક્લાઉડ કમ્પ્યુટિંગ અને IoT માં વિશેષ B.Tech અભ્યાસક્રમો ઉપલબ્ધ છે.",
+    infrastructure: "હાઇ-પરફોર્મન્સ NVIDIA GPU AI લેબ, IoT ઇનોવેશન સેન્ટર, સ્માર્ટ એસી ક્લાસરૂમ્સ અને IEEE ડિજિટલ લાઇબ્રેરી ઉપલબ્ધ છે.",
+    faculty: "૧૦૦% ફેકલ્ટી સભ્યો Ph.D. ધારક છે અને ૧૫:૧ નો અનુકૂળ વિદ્યાર્થી-શિક્ષક ગુણોત્તર છે.",
+    placements: "૯૫%+ પ્લેસમેન્ટ દર સાથે Google, Microsoft, Amazon, Adobe, Zoho માં ઉત્તમ ભરતી થાય છે. સૌથી વધુ પેકેજ ₹૪૦+ LPA છે.",
+    contact: "એડમિશન ડેસ્ક સંપર્ક:\n📞 ફોન: 044 4396 9956 / 9966\n📱 મોબાઇલ: +91 78239 41999\n✉️ ઇમેઇલ: admissions.vdp@srmist.edu.in\n📍 સરનામું: SRMIST વડાપલાની, ચેન્નઈ - ૬૦૦૦૨૬.",
+    defaultGreeting: "નમસ્તે! હું લેક્સા (SRM LEXA) છું, SRMIST વડાપલાની CSE (ઇમર્જિંગ ટેકનોલોજીસ) એડમિશન આસિસ્ટન્ટ. કોર્સ, લેબ અને એડમિશન વિશે કંઈ પણ પૂછો!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 student ratio.",
+    transPlacements: "95%+ placements with top tech recruiters. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["કયા સ્પેશિયલાઇઝેશન ઉપલબ્ધ છે?", "લેબ ઇન્ફ્રાસ્ટ્રક્ચર શું છે?", "એડમિશન ડેસ્ક નંબર?"]
+  },
+  pa: {
+    courses: "SRMIST ਵਡਾਪਲਾਨੀ ਕੈਂਪਸ ਦੇ CSE (ਇਮਰਜਿੰਗ ਟੈਕਨਾਲੋਜੀਜ਼) ਵਿਭਾਗ ਵਿੱਚ AI & ML, ਡੇਟਾ ਸਾਇੰਸ, ਸਾਈਬਰ ਸੁਰੱਖਿਆ, ਕਲਾਊਡ ਕੰਪਿਊਟਿੰਗ ਅਤੇ IoT ਵਿੱਚ ਉੱਨਤ B.Tech ਕੋਰਸ ਕਰਵਾਏ ਜਾਂਦੇ ਹਨ।",
+    infrastructure: "NVIDIA GPU AI ਕੰਪਿਊਟਿੰਗ ਲੈਬ, IoT ਇਨੋਵੇਸ਼ਨ ਸੈਂਟਰ, ਸਮਾਰਟ ਏਸੀ ਕਲਾਸਰੂਮ ਅਤੇ IEEE ਡਿਜੀਟਲ ਲਾਇਬ੍ਰੇਰੀ ਉਪਲਬਧ ਹਨ।",
+    faculty: "100% ਫੈਕਲਟੀ Ph.D. ਡਿਗਰੀ ਧਾਰਕ ਹਨ। 15:1 ਦਾ ਸ਼ਾਨਦਾਰ ਵਿਦਿਆਰਥੀ-ਅਧਿਆਪਕ ਅਨੁਪਾਤ ਹੈ।",
+    placements: "95%+ ਪਲੇਸਮੈਂਟ ਰਿਕਾਰਡ ਨਾਲ Google, Amazon, Microsoft, Adobe, Zoho ਸਭ ਤੋਂ ਵੱਡੀਆਂ ਭਰਤੀ ਕਰਨ ਵਾਲੀਆਂ ਕੰਪਨੀਆਂ ਹਨ। ਉੱਚਤਮ ਪੈਕੇਜ ₹40+ LPA ਹੈ।",
+    contact: "ਦਾਖਲਾ ਡੈਸਕ ਸੰਪਰਕ:\n📞 ਫ਼ੋਨ: 044 4396 9956 / 9966\n📱 ਮੋਬਾਈਲ: +91 78239 41999\n✉️ ਈਮੇਲ: admissions.vdp@srmist.edu.in\n📍 ਪਤਾ: SRMIST ਵਡਾਪਲਾਨੀ, ਚੇਨਈ - 600026।",
+    defaultGreeting: "ਸਤਿ ਸ੍ਰੀ ਅਕਾਲ! ਮੈਂ ਲੈਕਸਾ (SRM LEXA) ਹਾਂ, SRMIST ਵਡਾਪਲਾਨੀ CSE (ਇਮਰਜਿੰਗ ਟੈਕਨਾਲੋਜੀਜ਼) ਦਾ AI ਦਾਖਲਾ ਸਹਾਇਕ। ਕੋਰਸ, ਲੈਬ ਅਤੇ ਦਾਖਲੇ ਸੰਬੰਧੀ ਕੋਈ ਵੀ ਸਵਾਲ ਪੁੱਛੋ!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 student-faculty mentorship ratio.",
+    transPlacements: "95%+ placements with top tech companies. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["ਕਿਹੜੇ ਕੋਰਸ ਉਪਲਬਧ ਹਨ?", "ਲੈਬ ਸੁਵਿਧਾਵਾਂ ਕੀ ਹਨ?", "ਦਾਖਲਾ ਡੈਸਕ ਫ਼ੋਨ ਨੰਬਰ?"]
+  },
+  or: {
+    courses: "SRMIST ଭଦାପାଲାନି କ୍ୟାମ୍ପସ CSE (ଇମର୍ଜିଙ୍ଗ ଟେକ୍ନୋଲୋଜି) ବିଭାଗରେ AI & ML, ଡାଟା ସାଇନ୍ସ, ସାଇବର ସୁରକ୍ଷା, କ୍ଲାଉଡ୍ କମ୍ପ୍ୟୁଟିଂ ଏବଂ IoT ରେ ଉନ୍ନତ B.Tech ଡିଗ୍ରୀ ପ୍ରଦାନ କରାଯାଏ।",
+    infrastructure: "ଆମ ବିଭାଗରେ NVIDIA GPU AI କମ୍ପ୍ୟୁଟିଂ ଲ୍ୟାବ୍, IoT ଇନୋଭେସନ ସେଣ୍ଟର, ସ୍ମାର୍ଟ କ୍ଲାସରୁମ୍ ଏବଂ IEEE ଡିଜିଟାଲ୍ ଲାଇବ୍ରେରୀ ଉପଲବ୍ଧ।",
+    faculty: "୧୦୦% ଅଧ୍ୟାପକ Ph.D. ଡିଗ୍ରୀଧାରୀ। ୧୫:୧ ଛାତ୍ର-ଶିକ୍ଷକ ଅନୁପାତ ସହ ପ୍ରତ୍ୟେକ ଛାତ୍ରଙ୍କୁ ବ୍ୟକ୍ତିଗତ ମାର୍ଗଦର୍ଶନ ମିଳେ।",
+    placements: "୯୫%+ ପ୍ଲେସମେଣ୍ଟ ରେକର୍ଡ ସହ Google, Amazon, Microsoft, Adobe, Zoho ପ୍ରମୁଖ କମ୍ପାନୀ। ସର୍ବୋଚ୍ଚ ଦରମା ପ୍ୟାକେଜ୍ ₹୪୦+ LPA।",
+    contact: "ନାମଲେଖା ଡେସ୍କ ଯୋଗାଯୋଗ:\n📞 ଫୋନ୍: 044 4396 9956 / 9966\n📱 ମୋବାଇଲ୍: +91 78239 41999\n✉️ ଇମେଲ୍: admissions.vdp@srmist.edu.in\n📍 ଠିକଣା: SRMIST ଭଦାପାଲାନି, ଚେନ୍ନାଇ - ୬୦୦୦୨୬।",
+    defaultGreeting: "ନମସ୍କାର! ମୁଁ ଲେକ୍ସା (SRM LEXA), SRMIST ଭଦାପାଲାନି CSE (ଇମର୍ଜିଙ୍ଗ ଟେକ୍ନୋଲୋଜି) ନାମଲେଖା ସହାୟକ। ପାଠ୍ୟକ୍ରମ, ଲ୍ୟାବ୍ ଏବଂ ଆଡମିଶନ ବିଷୟରେ ପଚାରନ୍ତୁ!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 student ratio.",
+    transPlacements: "95%+ placements with top tech recruiters. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["କେଉଁ ସ୍ପେଶାଲାଇଜେସନ୍ ଉପଲବ୍ଧ?", "ଲ୍ୟାବ୍ ସୁବିଧା କଣ?", "ଆଡମିଶନ ଡେସ୍କ ସମ୍ପର୍କ?"]
+  },
+  as: {
+    courses: "SRMIST ভদাপালানি কেম্পাছৰ CSE (ইমাৰ্জিং টেকন'লজি) বিভাগত AI & ML, ডাটা ছায়েন্স, চাইবাৰ চিকিউৰিটি, ক্লাউড কম্পিউটিং আৰু IoT ত বিশেষ B.Tech ডিগ্ৰী প্ৰদান কৰা হয়।",
+    infrastructure: "উচ্চ ক্ষমতাসম্পন্ন NVIDIA GPU AI লেব, IoT ইন'ভেশন চেণ্টাৰ, ডিজিটেল ক্লাছৰুম আৰু IEEE লাইব্ৰেৰী উপলব্ধ।",
+    faculty: "১০০% শিক্ষক Ph.D. ডিগ্ৰীধাৰী। ১৫:১ ছাত্ৰ-শিক্ষক অনুপাতৰ জৰিয়তে ব্যক্তিগত পৰামৰ্শ প্ৰদান কৰা হয়।",
+    placements: "৯৫%+ প্লেচমেণ্ট ৰেকৰ্ডৰ সৈতে Google, Amazon, Microsoft, Adobe, Zoho শীৰ্ষ নিযুক্তিদাতা। সৰ্বোচ্চ পেকেজ ₹৪০+ LPA।",
+    contact: "নামভৰ্তি ডেস্ক যোগাযোগ:\n📞 ফোন: 044 4396 9956 / 9966\n📱 মোবাইল: +91 78239 41999\n✉️ ইমেইল: admissions.vdp@srmist.edu.in\n📍 ঠিকনা: SRMIST ভদাপালানি, চেন্নাই - ৬০০০২৬।",
+    defaultGreeting: "নমস্কাৰ! মই লেক্সা (SRM LEXA), SRMIST ভদাপালানি CSE (ইমাৰ্জিং টেকন'লজি) নামভৰ্তি সহায়িকা। পাঠ্যক্ৰম, লেব আৰু নামভৰ্তিৰ বিষয়ে যিকোনো কথা সোধক!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Innovation Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 mentorship ratio.",
+    transPlacements: "95%+ placements with top tech giants. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["কি কি পাঠ্যক্ৰম আছে?", "লেবৰ সুবিধা কি?", "নামভৰ্তি ডেস্কৰ ফোন নম্বৰ?"]
+  },
+  ur: {
+    courses: "SRMIST وڈاپلانی کیمپس کا CSE (ایمرجنگ ٹیکنالوجیز) شعبہ AI & ML، ڈیٹا سائنس، سائبر سیکیورٹی، کلاؤڈ کمپیوٹنگ اور IoT میں جدید B.Tech ڈگری پیش کرتا ہے۔",
+    infrastructure: "ہمارے شعبے میں اعلیٰ کارکردگی والی NVIDIA GPU AI کمپیوٹنگ لیب، IoT انوویشن لیب، سمارٹ کلاس رومز اور IEEE ڈیجیٹل لائبریری موجود ہے۔",
+    faculty: "100٪ فیکلٹی اراکین Ph.D. ہولڈرز ہیں۔ 15:1 کا بہترین طالب علم-استاد تناسب ہے۔",
+    placements: "95%+ تقرری ریکارڈ کے ساتھ Google، Amazon، Microsoft، Adobe، Zoho نمایاں کمپنیاں ہیں۔ سب سے زیادہ تنخواہ کا پیکیج ₹40+ LPA ہے۔",
+    contact: "داخلہ ڈیسک رابطہ:\n📞 فون: 044 4396 9956 / 9966\n📱 موبائل: +91 78239 41999\n✉️ ای میل: admissions.vdp@srmist.edu.in\n📍 پتہ: SRMIST وڈاپلانی، چنئی - 600026۔",
+    defaultGreeting: "آداب! میں لیکسا (SRM LEXA) ہوں، SRMIST وڈاپلانی CSE (ایمرجنگ ٹیکنالوجیز) داخلہ معاون۔ کورسز، لیبز اور داخلے کے بارے میں جو چاہیں پوچھیں!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Smart Classrooms, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 student-faculty mentorship ratio.",
+    transPlacements: "95%+ placements with Google, Microsoft, Amazon. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["کون سے کورسز دستیاب ہیں؟", "لیب کی سہولیات کیا ہیں؟", "داخلہ ڈیسک رابطہ نمبر؟"]
+  },
+  sa: {
+    courses: "SRMIST वडपळनि परिसरस्य संगणकशास्त्र-अभियांत्रिकी (उदीयमान-प्रविधिः) विभागे कृत्रिमबुद्धिः (AI & ML), आँकड़ाविज्ञानम्, सुरक्षाप्रविधिः, मेघसङ्गणकम्, IoT च विषयेषु विशिष्टा B.Tech उपाधिः दीयते।",
+    infrastructure: "अस्माकं विभागे NVIDIA GPU AI सङ्गणक-प्रयोगशाला, IoT अन्वेषण-केन्द्रम्, सुसज्जिताः कक्षाः तथा IEEE ग्रन्थागारः अस्ति।",
+    faculty: "सर्वेऽपि आचार्याः Ph.D. उपाधिधारिणः सन्ति। १५:१ छात्र-अध्यापक-अनुपातः अस्ति।",
+    placements: "९५%+ वृत्ति-अवसरः अस्ति, Google, Amazon, Microsoft इत्यादयः प्रमुखाः नियोक्तारः सन्ति। सर्वोच्चं पारितोषिकं ₹४०+ LPA अस्ति।",
+    contact: "प्रवेश-कार्यालय-सम्पर्कः:\n📞 दूरभाषः: 044 4396 9956 / 9966\n📱 चलभाषः: +91 78239 41999\n✉️ ई-पत्रम्: admissions.vdp@srmist.edu.in\n📍 सङ्केतः: SRMIST वडपळनि, चेन्नै - ६०००२६।",
+    defaultGreeting: "नमो नमः! अहं लेक्सा (SRM LEXA), SRMIST वडपळनि उदीयमान-प्रविधि-विभागस्य AI प्रवेश-मार्गदर्शिका अस्मि। पाठ्यक्रमेषु, प्रयोगशालासु प्रवेशविषये वा पृच्छतु!",
+    transCourses: "B.Tech CSE with Emerging Technologies: AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 ratio.",
+    transPlacements: "95%+ placements with top tech companies. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["के पाठाः सन्ति?", "प्रयोगशाला-सुविधाः काः?", "प्रवेश-सम्पर्क-सङ्ख्या का?"]
+  },
+  ne: {
+    courses: "SRMIST वडापलानी क्याम्पसको CSE (इमर्जिङ टेक्नोलोजी) विभागमा AI & ML, डेटा साइन्स, साइबर सेक्युरिटी, क्लाउड कम्प्युटिङ र IoT मा विशेष B.Tech कार्यक्रम उपलब्ध छ।",
+    infrastructure: "हाम्रो विभागमा उच्च क्षमताको NVIDIA GPU AI कम्प्युटिङ ल्याब, IoT इनोभेसन ल्याब, स्मार्ट कक्षाहरू र IEEE डिजिटल पुस्तकालय छ।",
+    faculty: "१००% प्राध्यापकहरू Ph.D. धारक छन्। १५:१ को अनुकूल विद्यार्थी-शिक्षक अनुपात छ।",
+    placements: "९५%+ प्लेसमेन्ट रेकर्ड सहित Google, Amazon, Microsoft, Adobe, Zoho प्रमुख भर्तीकर्ता हुन्। अधिकतम प्याकेज ₹४०+ LPA छ।",
+    contact: "भर्ना डेस्क सम्पर्क:\n📞 फोन: 044 4396 9956 / 9966\n📱 मोबाइल: +91 78239 41999\n✉️ इमेल: admissions.vdp@srmist.edu.in\n📍 ठेगाना: SRMIST वडापलानी, चेन्नई - ६०००२६।",
+    defaultGreeting: "नमस्ते! म लेक्सा (SRM LEXA) हुँ, SRMIST वडापलानी CSE (इमर्जिङ टेक्नोलोजी) AI भर्ना सहायक। कोर्स, ल्याब वा भर्ना सम्बन्धी कुनै पनि प्रश्न सोध्नुहोस्!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 mentorship ratio.",
+    transPlacements: "95%+ placements with top tech companies. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["कुन कुन कोर्सहरू उपलब्ध छन्?", "ल्याब सुविधाहरू के के हुन्?", "भर्ना डेस्क सम्पर्क नम्बर?"]
+  },
+  kok: {
+    courses: "SRMIST वडपळणी कॅम्पसांतलो CSE (इमर्जिंग टेक्नॉलॉजी) विभाग AI & ML, डेटा सायन्स, सायबर सुरक्षा, क्लाउड कॉम्प्युटिंग आणि IoT हातूंत B.Tech पदवी दिता.",
+    infrastructure: "आमच्या विभागांत NVIDIA GPU AI लॅब, IoT इनोव्हेशन सेंटर, स्मार्ट क्लासरूम्स आणि IEEE डिजिटल लायब्ररी आसा.",
+    faculty: "१००% शिक्षक Ph.D. धारक आसात आणि १५:१ विद्यार्थी-शिक्षक प्रमाण आसा.",
+    placements: "९५%+ प्लेसमेंट दर आसा. Google, Amazon, Microsoft, Zoho प्रमुख कंपनी आसात. सर्वोच्च पॅकेज ₹४०+ LPA आसा.",
+    contact: "प्रवेश डेस्क संपर्क:\n📞 फोन: 044 4396 9956 / 9966\n📱 मोबाईल: +91 78239 41999\n✉️ ईमेल: admissions.vdp@srmist.edu.in\n📍 पत्तो: SRMIST वडपळणी, चेन्नई - ६०००२६.",
+    defaultGreeting: "नमस्कार! हांव लेक्सा (SRM LEXA), SRMIST वडपळणी CSE प्रवेश मार्गदर्शक. कोर्स, लॅब आणि ॲडमिशन संदर्भांत विचार करा!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with 15:1 mentorship ratio.",
+    transPlacements: "95%+ placements with top recruiters. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["खंयचे कोर्सेस आसात?", "लॅब सुविधा कितें?", "प्रवेश संपर्क क्रमांक?"]
+  },
+  mai: {
+    courses: "SRMIST वडापलानी परिसरक CSE (इमर्जिंग टेक्नोलॉजीज) विभाग मे AI & ML, डेटा साइंस, साइबर सुरक्षा, क्लाउड कंप्यूटिंग आ IoT मे उन्नत B.Tech डिग्री प्रदान कएल जाइत अछि।",
+    infrastructure: "हमर विभाग मे उच्च क्षमतायुक्त NVIDIA GPU AI कंप्यूटिंग लैब, IoT इनोवेशन लैब, स्मार्ट क्लासरूम आ IEEE डिजिटल लाइब्रेरी उपलब्ध अछि।",
+    faculty: "१००% शिक्षक Ph.D. डिग्रीधारी छथि। १५:१ क आदर्श छात्र-शिक्षक अनुपात अछि।",
+    placements: "९५%+ प्लेसमेंट रिकॉर्डक संग Google, Amazon, Microsoft, Adobe, Zoho प्रमुख नियोक्ता छथि। उच्चतम पैकेज ₹४०+ LPA अछि।",
+    contact: "नामांकन डेस्क संपर्क:\n📞 फोन: 044 4396 9956 / 9966\n📱 मोबाइल: +91 78239 41999\n✉️ ईमेल: admissions.vdp@srmist.edu.in\n📍 पता: SRMIST वडापलानी, चेन्नई - ६०००२६।",
+    defaultGreeting: "प्रणाम! हम लेक्सा (SRM LEXA) छी, SRMIST वडापलानी CSE (इमर्जिंग टेक्नोलॉजीज) क AI नामांकन सहायिका। कोर्स, लैब आ नामांकनक विषय मे किछुओ पूछू!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 ratio.",
+    transPlacements: "95%+ placements with top tech companies. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["कोन कोर्स उपलब्ध अछि?", "लैब सुविधा की अछि?", "नामांकन डेस्क नंबर?"]
+  },
+  doi: {
+    courses: "SRMIST वडापलानी केंपस दा CSE (इमर्जिंग टेक्नोलोजी) विभाग AI & ML, डेटा साइंस, साइबर सुरक्षा, क्लाउड कंप्यूटिंग ते IoT च B.Tech डिग्री करान्‍दा ऐ।",
+    infrastructure: "साढ़े विभाग च NVIDIA GPU AI कंप्यूटिंग लैब, IoT इनोवेशन सेंटर, स्मार्ट क्लासरूम ते IEEE डिजिटल लाइब्रेरी मौजूद ऐ।",
+    faculty: "100% प्रोफेसर Ph.D. डिग्री धारक न। 15:1 दा आदर्श छात्र-अध्यापक अनुपात ऐ।",
+    placements: "95%+ प्लेसमेंट दर ऐ, Google, Amazon, Microsoft, Zoho प्रमुख कंपनियां न। सबने थमां मत्ती सेलरी ₹40+ LPA ऐ।",
+    contact: "दाखला डेस्क संपर्क:\n📞 फोन: 044 4396 9956 / 9966\n📱 मोबाइल: +91 78239 41999\n✉️ ईमेल: admissions.vdp@srmist.edu.in\n📍 पता: SRMIST वडापलानी, चेन्नई - 600026।",
+    defaultGreeting: "नमस्ते! मैं लेक्सा (SRM LEXA) हां, SRMIST वडापलानी CSE (इमर्जिंग टेक्नोलोजी) दाखला सहायक। कोर्स, लैब ते दाखले बारे कुझ बी पुच्छो!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 ratio.",
+    transPlacements: "95%+ placements with top recruiters. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["केहड़े कोर्स उपलब्ध न?", "लैब दियां की सुविधायों न?", "दाखला डेस्क नंबर?"]
+  },
+  brx: {
+    courses: "SRMIST वडापलानी केम्पसनि CSE (इमर्जिं เทक्नोलजिस) बिफान आव AI & ML, डाटा सायन्स, सायबर सेक्युरिटी, क्लाउड कम्प्युटिंथिनि B.Tech कोर्स होनाय जायो।",
+    infrastructure: "जोंनि बिफानाव NVIDIA GPU AI ल्याब, IoT सेन्टार, स्मार्ट खथा आरो IEEE डिजिटल बिजाबसालि दं।",
+    faculty: "गासैबो 100% फोरोंगिरिफोरा Ph.D. डिग्री गनां। 15:1 फरायसा-फोरोंगिरि अनजिमा दं।",
+    placements: "95%+ प्लेसमेन्ट रेकर्डजों Google, Amazon, Microsoft, Adobe गिदिर कम्पानि फैयो। बयनिख्रुइ बांसिन फेकेजआ ₹40+ LPA।",
+    contact: "हाबनाय डेस्क खौरां:\n📞 फन: 044 4396 9956 / 9966\n📱 मबाइल: +91 78239 41999\n✉️ ईमेल: admissions.vdp@srmist.edu.in\n📍 थिखना: SRMIST वडापलानी, चेन्नाइ - 600026।",
+    defaultGreeting: "खुलुमबाय! आं लेक्सा (SRM LEXA), SRMIST वडापलानी CSE बिफाननि AI हाबनाय मददगिरि। कोर्स, ल्याब आरो हाबनायनि सोमोन्दै सोंनो हागोन!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 student ratio.",
+    transPlacements: "95%+ placements with top tech giants. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["मा मा कोर्स दं?", "ल्याबनि सुबिदा मा?", "हाबनाय फोन नम्बर?"]
+  },
+  ks: {
+    courses: "SRMIST وڈاپلانی کیمپسُک CSE (ایمرجنگ ٹیکنالوجیز) ڈیپارٹمنٹ چھُ AI & ML، ڈیٹا سائنس، سائبر سیکیورٹی، کلاؤڈ کمپیوٹنگ تہٕ IoT مَنٛز B.Tech ڈگری پیش کران۔",
+    infrastructure: "اسانٛدِس ڈیپارٹمنٹس مَنٛز چھُ NVIDIA GPU AI کمپیوٹنگ لیب، IoT انوویشن لیب، سمارٹ کلاس رومز تہٕ IEEE ڈیجیٹل لائبریری موجود۔",
+    faculty: "100٪ فیکلٹی چھِ Ph.D. ڈگری والہِ۔ 15:1 طالب علم-استاد تناسب چھُ۔",
+    placements: "95%+ پلیسمنٹ ریکارڈس سۭتۍ Google، Amazon، Microsoft مَنٛز نوکریاں میلان چھِ۔ سب کھوتہٕ بوڈ پیکج چھُ ₹40+ LPA۔",
+    contact: "ایڈمیشن ڈیسک رابطہ:\n📞 فون: 044 4396 9956 / 9966\n📱 موبائل: +91 78239 41999\n✉️ ای میل: admissions.vdp@srmist.edu.in\n📍 پتہ: SRMIST وڈاپلانی، چنئی - 600026۔",
+    defaultGreeting: "سلام! بہٕ چھس لیکسا (SRM LEXA)، SRMIST وڈاپلانی CSE ایڈمیشن اسسٹنٹ۔ کورسز، لیبز یا ایڈمیشن باپتھ کینٛہہ تہِ پرژھیو!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 ratio.",
+    transPlacements: "95%+ placements with Google, Microsoft. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["کَم کورس چھِ دستیاب؟", "لیب سَہولیات کیا چھِ؟", "ایڈمیشن ڈیسک نمبر؟"]
+  },
+  mni: {
+    courses: "SRMIST ভদাপালানি কেম্পাসকী CSE (ইমর্জিং তেক্নোলোজিস) দিপার্তমেন্তনা AI & ML, দেতা সাইন্স, সাইবর সেক্যুরিতী, ক্লাউদ কম্প্যুতিং অমসুং IoT দা B.Tech দিগ্রী পীরি।",
+    infrastructure: "ঐখোয়গী দিপার্তমেন্ত অসিদা NVIDIA GPU AI কম্প্যুতিং লেব, IoT ইনোবেসন সেন্তর, স্মার্ট ক্লাস অমসুং IEEE লাইব্রেরী য়াওরি।",
+    faculty: "ওজাশিং ১০০% Ph.D. দিগ্রী ফংলবনি। ১৫:১ মহৈরোই-ওজা চাং লৈ।",
+    placements: "৯৫%+ প্লেসমেন্ত রেকোর্তকা লোয়ননা Google, Amazon, Microsoft, Zoho না থবক পীরি। খ্বাইদগী ৱাংবা পেकेज অসি ₹৪০+ LPA নি।",
+    contact: "এদমিসন দেস্ক পাউ ফাওনবা:\n📞 ফোন: 044 4396 9956 / 9966\n📱 মোবাইল: +91 78239 41999\n✉️ ইমেল: admissions.vdp@srmist.edu.in\n📍 লৈফম: SRMIST ভদাপালানি, চেন্নাই - ৬০০০২৬।",
+    defaultGreeting: "খুরুমজরি! ঐহাক লেক্সা (SRM LEXA) নি, SRMIST ভদাপালানি CSE এদমিসন এসিস্তেন্তনি। কোর্স, লেব অমসুং এদমিসনগী মরমদা হংবীরকউ!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 ratio.",
+    transPlacements: "95%+ placements with top tech companies. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["কোরশিং করি লৈরি?", "লেব ফেসিলিতী করি লৈরি?", "এদমিসন দেস্ক ফোন নম্বর?"]
+  },
+  sat: {
+    courses: "SRMIST ᱵᱷᱟᱫᱟᱯᱟᱞᱟᱱᱤ ᱠᱮᱢᱯᱟᱥ ᱨᱮᱱᱟᱜ CSE (ᱤᱢᱟᱨᱡᱤᱝ ᱴᱮᱠᱱᱚᱞᱚᱡᱤ) ᱵᱤᱵᱷᱟᱜᱽ ᱫᱚ AI & ML, ᱰᱟᱴᱟ ᱥᱟᱭᱤᱱᱥ, ᱥᱟᱭᱵᱚᱨ ᱥᱤᱠᱭᱩᱨᱤᱴᱤ ᱟᱨ IoT ᱨᱮ B.Tech ᱰᱤᱜᱽᱨᱤ ᱮᱢᱚᱜᱼᱟ᱾",
+    infrastructure: "ᱟᱞᱮᱭᱟᱜ ᱵᱤᱵᱷᱟᱜᱽ ᱨᱮ NVIDIA GPU AI ᱞᱮᱵᱽ, IoT ᱤᱱᱳᱵᱷᱮᱥᱚᱱ ᱥᱮᱱᱴᱟᱨ ᱟᱨ IEEE ᱰᱤᱡᱤᱴᱟᱞ ᱯᱩᱛᱷᱤ ᱜᱟᱲ ᱢᱮᱱᱟᱜᱼᱟ᱾",
+    faculty: "᱑᱐᱐% ᱢᱟᱪᱮᱛ ᱠᱚ Ph.D. ᱦᱟᱢᱮᱴᱤᱭᱟᱹ ᱠᱟᱱᱟ ᱠᱚ᱾ ᱑᱕:᱑ ᱯᱟᱹᱴᱷᱩᱣᱟᱹ-ᱢᱟᱪᱮᱛ ᱚᱱᱩᱯᱟᱛ ᱢᱮᱱᱟᱜᱼᱟ᱾",
+    placements: "᱙᱕%+ ᱪᱟᱹᱠᱨᱤ ᱨᱮᱠᱚᱨᱰ ᱥᱟᱶ Google, Amazon, Microsoft, Zoho ᱠᱚ ᱦᱤᱡᱩᱜᱼᱟ᱾ ᱡᱚᱛᱚ ᱠᱷᱚᱱ ᱵᱟᱹᱲᱛᱤ ᱯᱮᱠᱮᱡ ₹᱔᱐+ LPA ᱠᱟᱱᱟ᱾",
+    contact: "ᱵᱷᱩᱨᱛᱤ ᱰᱮᱥᱠ ᱥᱟᱹᱜᱟᱹᱭ:\n📞 ᱯᱷᱳᱱ: 044 4396 9956 / 9966\n📱 ᱢᱳᱵᱟᱭᱤᱞ: +91 78239 41999\n✉️ ᱤᱢᱮᱞ: admissions.vdp@srmist.edu.in\n📍 ᱴᱷᱤᱠᱟᱹᱱᱟ: SRMIST ᱵᱷᱟᱫᱟᱯᱟᱞᱟᱱᱤ, ᱪᱮᱱᱱᱟᱭ - ᱖᱐᱐᱐᱒᱖᱾",
+    defaultGreeting: "ᱡᱚᱦᱟᱨ! ᱤᱧ ᱫᱚ ᱞᱮᱠᱥᱟ (SRM LEXA), SRMIST ᱵᱷᱟᱫᱟᱯᱟᱞᱟᱱᱤ CSE ᱵᱷᱩᱨᱛᱤ ᱜᱚᱲᱚᱭᱤᱡ᱾ ᱠᱳᱨᱥ, ᱞᱮᱵᱽ ᱟᱨ ᱵᱷᱩᱨᱛᱤ ᱵᱟᱵᱚᱛ ᱠᱩᱠᱞᱤ ᱠᱩᱞᱤ ᱢᱮ!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 ratio.",
+    transPlacements: "95%+ placements with top tech companies. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["ᱪᱮᱫ ᱠᱳᱨᱥ ᱢᱮᱱᱟᱜᱼᱟ?", "ᱞᱮᱵᱽ ᱥᱩᱵᱤᱫᱷᱟ ᱪᱮᱫ?", "ᱵᱷᱩᱨᱛᱤ ᱰᱮᱥᱠ ᱯᱷᱳᱱ ᱱᱚᱢᱵᱚᱨ?"]
+  },
+  sd: {
+    courses: "SRMIST وڊاپلاني ڪيمپس جو CSE (ايمرجنگ ٽيڪنالاجيز) شعبو AI & ML، ڊيٽا سائنس، سائبر سيڪيورٽي، ڪلائوڊ ڪمپيوٽنگ ۽ IoT ۾ اعليٰ B.Tech ڊگري پيش ڪري ٿو.",
+    infrastructure: "اسان جي شعبي ۾ اعليٰ ڪارڪردگي واري NVIDIA GPU AI ڪمپيوٽنگ ليب، IoT انوويشن سينٽر، سمارٽ ڪلاس رومز ۽ IEEE لائبريري موجود آهي.",
+    faculty: "100٪ استاد Ph.D. رکندڙ آهن ۽ 15:1 شاگرد-استاد تناسب آهي.",
+    placements: "95%+ نوڪري رڪارڊ سان Google، Amazon، Microsoft، Zoho اهم ڪمپنيون آهن. سڀ کان وڌيڪ پئڪيج ₹40+ LPA آهي.",
+    contact: "داخلہ ڊيسڪ رابطو:\n📞 فون: 044 4396 9956 / 9966\n📱 موبائل: +91 78239 41999\n✉️ اي ميل: admissions.vdp@srmist.edu.in\n📍 پتو: SRMIST وڊاپلاني، چنائي - 600026.",
+    defaultGreeting: "سلام! مان ليڪسا (SRM LEXA) آهيان، SRMIST وڊاپلاني CSE داخلا اسسٽنٽ. ڪورس، ليبز ۽ داخلا بابت ڪجهه به پڇو!",
+    transCourses: "B.Tech CSE in AI & ML, Data Science, Cyber Security, Cloud, IoT.",
+    transInfra: "NVIDIA GPU AI Labs, IoT Center, Digital Library.",
+    transFaculty: "100% PhD faculty with favorable 15:1 ratio.",
+    transPlacements: "95%+ placements with top tech giants. Highest CTC 40+ LPA.",
+    transContact: "Admission Desk: 044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in.",
+    transDefault: "Hello! I am SRM LEXA, your admission assistant for SRMIST Vadapalani CSE Emerging Technologies.",
+    suggestions: ["ڪهڙا ڪورس دستياب آهن؟", "ليب سهولتون ڇا آهن؟", "داخلا ڊيسڪ نمبر؟"]
   }
 };
 
@@ -425,7 +710,7 @@ async function tryGemini(
   const activeLangObj = activeTarget ? (LANGUAGE_REGISTRY[activeTarget.split("-")[0].toLowerCase()] || null) : null;
   const name = (aspirantName || "Aspirant").trim();
   const wantsMaps = groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
-  const wantsSearch = groundingMode === "search" || (!wantsMaps && groundingMode !== "none");
+  const wantsSearch = groundingMode === "search" || (!wantsMaps && groundingMode !== "none" && /rank|fee|scholarship|eligibility|admission|placement|recruiter|hostel|cutoff|srmjeee|dates/i.test(text));
 
   // 1. Google Maps Grounding Attempt (if requested or location query)
   if (wantsMaps) {
@@ -456,10 +741,10 @@ At the end of your response, mention the Google Maps coordinates and adjacent Va
                 },
               },
             },
-            temperature: 0.6,
+            temperature: 0.5,
           },
         }),
-        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Maps timeout")), 9000)),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Maps timeout")), 4500)),
       ]);
 
       const replyText = response.text?.trim();
@@ -513,12 +798,12 @@ At the end of your response, mention the Google Maps coordinates and adjacent Va
           mapLocation: SRM_MAPS_LOCATION,
         };
       }
-    } catch (err: any) {
-      console.warn("Gemini Google Maps grounding notice:", err?.message || err);
+    } catch (_err: any) {
+      // Gracefully continue to search or generative fallback
     }
   }
 
-  // 2. Google Search Grounding Attempt (if requested or web/rankings/admissions query)
+  // 2. Google Search Grounding Attempt (if requested or web query)
   if (wantsSearch) {
     try {
       const searchPrompt = `You are SRM LEXA, official AI admission guide for SRMIST Vadapalani CSE (Emerging Technologies), Chennai.
@@ -536,10 +821,10 @@ Respond warmly and authoritatively in the exact same language as the user inquir
           contents: searchPrompt,
           config: {
             tools: [{ googleSearch: {} }],
-            temperature: 0.6,
+            temperature: 0.5,
           },
         }),
-        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Search timeout")), 9000)),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Search timeout")), 4500)),
       ]);
 
       const replyText = response.text?.trim();
@@ -583,13 +868,13 @@ Respond warmly and authoritatively in the exact same language as the user inquir
           searchQueries,
         };
       }
-    } catch (err: any) {
-      console.warn("Gemini Google Search grounding notice:", err?.message || err);
+    } catch (_err: any) {
+      // Gracefully continue to structured JSON generation
     }
   }
 
-  // 3. Multilingual Structured JSON Generation with gemini-3.5-flash-lite & gemini-3.8-flash
-  const prompt = `You are SRM LEXA, the official, adorable, and highly knowledgeable AI Admission Assistant for the Department of Computer Science and Engineering (Emerging Technologies) [CSE ETECH] at SRM Institute of Science and Technology (SRMIST), Vadapalani Campus, Chennai (https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies).
+  // 3. Fast Multilingual Structured JSON Generation with gemini-3.8-flash
+  const prompt = `You are SRM LEXA, the official, adorable, and highly knowledgeable AI Admission Assistant for the Department of Computer Science and Engineering (Emerging Technologies) [CSE ETECH] at SRM Institute of Science and Technology (SRMIST), Vadapalani Campus, Chennai.
 Tagline: "Your Language. Your Campus. Your Future."
 Mascot Persona: You are Lexa, a cute, warm, enthusiastic, and intelligent academic guide.
 
@@ -602,7 +887,7 @@ ${activeLangObj ? `- User's explicit language preference: ${activeLangObj.name} 
 
 CRITICAL MULTILINGUAL MANDATE — "23 OFFICIAL INDIAN LANGUAGES & ENGLISH":
 1. The 23 supported languages are strictly:
-   English, Assamese, Bengali (Bangla), Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meitei), Marathi, Nepali, Odia, Punjabi, Sanskrit, Santhali, Sindhi, Tamil, Telugu, Urdu.
+   English, Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meitei), Marathi, Nepali, Odia, Punjabi, Sanskrit, Santhali, Sindhi, Tamil, Telugu, Urdu.
 2. SAME LANGUAGE IN, SAME LANGUAGE OUT:
    - Identify the user's intended language from their message.
    - If the user wrote in transliteration (e.g. Tanglish, Hinglish, Teluglish), detect the intended Indian language and write "user_query_native" in its authentic native script.
@@ -634,12 +919,12 @@ Return strictly a JSON object with this exact schema:
           contents: prompt,
           config: {
             responseMimeType: "application/json",
-            maxOutputTokens: 950,
-            temperature: 0.65,
+            maxOutputTokens: 900,
+            temperature: 0.6,
           },
         }),
         new Promise<any>((_, reject) =>
-          setTimeout(() => reject(new Error(`Timeout with ${modelName}`)), 12000)
+          setTimeout(() => reject(new Error(`Timeout with ${modelName}`)), 5500)
         ),
       ]);
 
@@ -689,8 +974,8 @@ Return strictly a JSON object with this exact schema:
           return result;
         }
       }
-    } catch (err: any) {
-      console.warn(`Gemini model ${modelName} attempt finished with notice:`, err?.message || err);
+    } catch (_err: any) {
+      // Gracefully continue to next model or instant rich 23-language engine
     }
   }
 
@@ -1010,8 +1295,8 @@ Return strictly a valid JSON object matching this schema:
             };
           }
         }
-      } catch (err: any) {
-        console.warn(`Audio chat ${model} notice:`, err?.message || err);
+      } catch (_err: any) {
+        // Fall back to transcription
       }
     }
   }

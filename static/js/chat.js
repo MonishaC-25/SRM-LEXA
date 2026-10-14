@@ -94,6 +94,7 @@
 
   let conversations = [];
   let activeConvId = null;
+  let currentSpeakingButton = null;
   let customerName = localStorage.getItem(CUSTOMER_NAME_KEY) || "Aspirant";
   if (!customerName || customerName === "Guest Aspirant" || customerName === "Customer") {
     customerName = "Aspirant";
@@ -210,26 +211,7 @@
   function showChatView() {
     const fromInput = homeUserNameInput ? homeUserNameInput.value.trim() : "";
     const savedName = (customerName && customerName !== "Customer") ? customerName : "";
-    const activeName = fromInput || savedName;
-
-    if (!activeName) {
-      // User cannot enter without entering their name!
-      const heroCard = document.getElementById("hero-name-card");
-      const homeNameError = document.getElementById("home-name-error");
-      if (heroCard) {
-        heroCard.classList.remove("shake");
-        void heroCard.offsetWidth; // Force reflow
-        heroCard.classList.add("shake");
-      }
-      if (homeNameError) {
-        homeNameError.classList.remove("hidden");
-      }
-      if (homeUserNameInput) {
-        homeUserNameInput.focus();
-      }
-      showToast("⚠️ Please enter your name or click Continue as Guest!");
-      return;
-    }
+    const activeName = fromInput || savedName || "Aspirant";
 
     updateCustomerName(activeName);
 
@@ -247,6 +229,9 @@
     chatView.classList.add("active");
     playCuteEntrySound();
 
+    // Ensure send button is active and ready
+    if (sendBtn) sendBtn.disabled = false;
+
     // Always ensure entering the chat opens a fresh, clean New Chat interface
     const active = getActiveConversation();
     if (!active || (active.messages && active.messages.length > 0)) {
@@ -256,7 +241,7 @@
     }
 
     setTimeout(() => {
-      messageInput.focus();
+      if (messageInput) messageInput.focus();
     }, 200);
   }
 
@@ -264,14 +249,7 @@
 
   if (navStartChatBtn) {
     navStartChatBtn.addEventListener("click", () => {
-      const fromInput = homeUserNameInput ? homeUserNameInput.value.trim() : "";
-      const savedName = (customerName && customerName !== "Customer") ? customerName : "";
-      const activeName = fromInput || savedName;
-      if (!activeName) {
-        openNameModal();
-      } else {
-        showChatView();
-      }
+      showChatView();
     });
   }
   if (homeUserNameInput) {
@@ -840,7 +818,7 @@
 
       const origin = document.createElement("span");
       origin.className = "meta-origin";
-      origin.textContent = `${msg.flag || "🌐"} ${msg.language || "VoxBridge Support"}`;
+      origin.textContent = `${msg.flag || "🎓"} ${msg.language || "SRM LEXA · CSE (ETECH)"}`;
 
       const time = document.createElement("span");
       time.className = "meta-timestamp";
@@ -864,7 +842,7 @@
 
       const origin = document.createElement("span");
       origin.className = "meta-origin";
-      origin.textContent = `👤 ${customerName || "Customer"}`;
+      origin.textContent = `👤 ${customerName || "Aspirant"}`;
 
       const time = document.createElement("span");
       time.className = "meta-timestamp";
@@ -881,6 +859,19 @@
     textP.className = "message-text";
     textP.textContent = msg.text;
     card.appendChild(textP);
+
+    // If bot reply has English translation differing from native text, render translation box
+    if (msg.who === "bot" && msg.translation && msg.translation.trim() && msg.translation.trim() !== msg.text.trim()) {
+      const transDiv = document.createElement("div");
+      transDiv.className = "custom-translation-box bot-translation-box";
+      transDiv.innerHTML = `
+        <div class="translation-header-row">
+          <span class="trans-tag">🇬🇧 English Translation</span>
+        </div>
+        <div class="trans-body">${escapeHtml(msg.translation)}</div>
+      `;
+      card.appendChild(transDiv);
+    }
 
     // Message actions bar: Listen, Copy, Translate to ANY language for both bot and user messages
     const audioDeck = document.createElement("div");
@@ -1163,17 +1154,26 @@
     }
   }
 
+  let isSending = false;
+
   /* ================= SENDING MESSAGES ================= */
   async function sendQuery(rawText, preprocessedData) {
-    const text = (rawText || messageInput.value || "").trim();
-    if (!text || sendBtn.disabled) return;
+    const text = (rawText || (messageInput ? messageInput.value : "") || "").trim();
+    if (!text || isSending) return;
 
-    messageInput.value = "";
-    messageInput.style.height = "auto";
-    sendBtn.disabled = true;
+    isSending = true;
+    if (messageInput) {
+      messageInput.value = "";
+      messageInput.style.height = "auto";
+    }
+    if (sendBtn) sendBtn.disabled = true;
 
     const conv = getActiveConversation();
-    if (!conv) return;
+    if (!conv) {
+      isSending = false;
+      if (sendBtn) sendBtn.disabled = false;
+      return;
+    }
 
     const userMsg = {
       id: "u_" + Date.now(),
@@ -1239,7 +1239,7 @@
         language: data.language,
         lang_code: data.lang_code,
         detected_language: data.detected_language,
-        intent: data.intent || "Customer Support",
+        intent: data.intent || "CSE ETECH Admissions",
         sentiment: data.sentiment || "Neutral",
         suggestions: data.suggestions || [],
         latencyMs: data.latencyMs,
@@ -1273,7 +1273,7 @@
       const errMsg = {
         id: "err_" + Date.now(),
         who: "bot",
-        text: "Could not connect to the VoxBridge service. Please check connection and try again.",
+        text: "Could not connect to SRM LEXA assistant. Please check your connection and try again.",
         timestamp: formatTime(),
       };
       conv.messages.push(errMsg);
@@ -1281,8 +1281,9 @@
       appendMessageElement(errMsg);
       scrollToBottom();
     } finally {
-      sendBtn.disabled = false;
-      messageInput.focus();
+      isSending = false;
+      if (sendBtn) sendBtn.disabled = false;
+      if (messageInput) messageInput.focus();
     }
   }
 
@@ -1658,8 +1659,8 @@
     testVoiceBtn.addEventListener("click", () => {
       const g = window.voiceGender === "male" ? "male" : "female";
       const sample = g === "male"
-        ? "Hello! This is the male voice persona for VoxBridge. How may I assist your business today?"
-        : "Hello! This is the female voice persona for VoxBridge. How can I help you today?";
+        ? "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies. How can I help you today?"
+        : "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies. How can I help you today?";
       const currentAccent = langPicker ? langPicker.value || "en-US" : "en-US";
       window.speak(sample, currentAccent);
     });
@@ -1672,8 +1673,8 @@
   function playSampleVoice(gender) {
     const g = gender || window.voiceGender || "female";
     const sample = g === "male"
-      ? "Hello! This is the male voice persona for VoxBridge. Crisp, clear, and executive."
-      : "Hello! This is the female voice persona for VoxBridge. Warm, expressive, and natural.";
+      ? "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies."
+      : "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies.";
     const currentAccent = langPicker ? langPicker.value || "en-US" : "en-US";
     window.speak(sample, currentAccent);
   }
@@ -1765,16 +1766,16 @@
         showToast("No messages to save");
         return;
       }
-      let txt = `VOXBRIDGE MULTILINGUAL TRANSCRIPT\nCustomer: ${conv.customerName || customerName}\nSession: ${conv.title}\nPrimary Language: ${conv.primaryLanguage || "Auto-detect"}\nDate: ${new Date(conv.createdAt).toLocaleString()}\n${"-".repeat(50)}\n\n`;
+      let txt = `SRM LEXA ADMISSION CHAT TRANSCRIPT\nDepartment: CSE (Emerging Technologies), SRMIST Vadapalani\nAspirant: ${conv.customerName || customerName}\nSession: ${conv.title}\nPrimary Language: ${conv.primaryLanguage || "Auto-detect"}\nDate: ${new Date(conv.createdAt).toLocaleString()}\n${"-".repeat(60)}\n\n`;
       conv.messages.forEach((m) => {
-        const who = m.who === "user" ? (conv.customerName || customerName) : "VoxBridge Assistant";
+        const who = m.who === "user" ? (conv.customerName || customerName) : "SRM LEXA";
         txt += `[${m.timestamp}] ${who}:\n${m.text}\n`;
         if (m.translation && m.translation !== m.text) {
           txt += `(English Translation: ${m.translation})\n`;
         }
         txt += "\n";
       });
-      downloadFile(`voxbridge-${conv.id || "chat"}.txt`, txt, "text/plain");
+      downloadFile(`srm-lexa-${conv.id || "chat"}.txt`, txt, "text/plain");
     });
   }
 
@@ -1859,7 +1860,7 @@
           closeNameModal();
           handled = true;
         } else {
-          showToast("⚠️ Name required to enter VoxBridge.");
+          showToast("⚠️ Enter your name or continue as Aspirant.");
           if (modalUserNameInput) modalUserNameInput.focus();
           handled = true;
         }
@@ -2184,9 +2185,11 @@
   applySettings(savedSettings);
   updateCustomerName(customerName);
   loadConversations();
-    renderSidebarHistory();
+  renderSidebarHistory();
   renderActiveConversation();
   startVisualizer();
+
+  if (sendBtn) sendBtn.disabled = false;
 
   window.addEventListener("online", () => {
     showToast("🟢 Connected: Internet access restored.");
@@ -2195,9 +2198,21 @@
     showToast("⚠️ Network disconnected: You are currently offline.");
   });
 
-  window.addEventListener("load", () => {
-    setTimeout(() => {
-      if (loadingScreen) loadingScreen.classList.add("hidden");
-    }, 380);
-  });
+  function dismissLoadingScreen() {
+    if (loadingScreen && !loadingScreen.classList.contains("hidden")) {
+      loadingScreen.classList.add("hidden");
+      setTimeout(() => {
+        try { loadingScreen.style.display = "none"; } catch (_e) {}
+      }, 500);
+    }
+  }
+
+  if (document.readyState === "complete" || document.readyState === "interactive") {
+    setTimeout(dismissLoadingScreen, 120);
+  } else {
+    window.addEventListener("load", () => setTimeout(dismissLoadingScreen, 150));
+    document.addEventListener("DOMContentLoaded", () => setTimeout(dismissLoadingScreen, 150));
+  }
+  // Safety watchdog fallback
+  setTimeout(dismissLoadingScreen, 1200);
 })();

@@ -28,17 +28,21 @@ app.use((_req, res, next) => {
   next();
 });
 
-// Lightweight In-Memory Rate Limiter for Public Endpoints (60 requests/min per IP)
+// Lightweight In-Memory Rate Limiter for Public Endpoints (generous limit for smooth testing)
 interface RateLimitBucket {
   count: number;
   resetAt: number;
 }
 const rateLimitStore = new Map<string, RateLimitBucket>();
 
-function apiRateLimiter(maxRequests = 60, windowMs = 60000) {
+function apiRateLimiter(maxRequests = 240, windowMs = 60000) {
   return (req: Request, res: Response, next: () => void) => {
-    const ip = req.ip || req.headers["x-forwarded-for"] || "127.0.0.1";
-    const key = String(ip);
+    const rawIp = req.ip || req.headers["x-forwarded-for"] || "127.0.0.1";
+    const ip = Array.isArray(rawIp) ? rawIp[0] : String(rawIp).split(",")[0].trim();
+    if (ip === "127.0.0.1" || ip === "::1" || ip === "localhost") {
+      return next();
+    }
+    const key = ip;
     const now = Date.now();
 
     let bucket = rateLimitStore.get(key);
