@@ -25,6 +25,7 @@
   const historyList = document.getElementById("history-list");
   const exportAllBtn = document.getElementById("export-all-btn");
   const themeToggle = document.getElementById("theme-toggle");
+  const headerThemeToggle = document.getElementById("header-theme-toggle");
   const themeText = document.getElementById("theme-text");
   const themeIcon = document.getElementById("theme-icon");
 
@@ -150,12 +151,11 @@
       return;
     }
 
-    // Read selected voice gender from modal
-    const activeGenderBtn = document.querySelector("#name-modal .gender-segment-btn.active");
-    const chosenGender = activeGenderBtn ? activeGenderBtn.dataset.gender : "female";
-    if (window.setVoiceGender) {
+    // Read selected voice gender from modal if present
+    const activeGenderBtn = document.querySelector("#name-modal .gender-segment-btn.active") || document.querySelector("#name-modal .gender-chip.active");
+    const chosenGender = activeGenderBtn && activeGenderBtn.dataset ? activeGenderBtn.dataset.gender : (window.voiceGender || "female");
+    if (window.setVoiceGender && typeof window.setVoiceGender === "function") {
       window.setVoiceGender(chosenGender);
-      handleGenderChange(chosenGender);
     }
 
     updateCustomerName(val);
@@ -1606,6 +1606,9 @@
   }
   if (homeThemeToggle) {
     homeThemeToggle.addEventListener("click", toggleTheme);
+  }
+  if (headerThemeToggle) {
+    headerThemeToggle.addEventListener("click", toggleTheme);
   }
 
   if (autospeakToggle) autospeakToggle.addEventListener("change", persistCurrentSettings);

@@ -39,8 +39,9 @@
         </div>
       </div>
       <div class="nav-actions">
-        <button id="home-theme-toggle" class="nav-ghost-btn" type="button" aria-label="Toggle Theme">
-          <span class="theme-icon">🌓</span> <span class="theme-label">Theme</span>
+        <button id="home-theme-toggle" class="nav-ghost-btn" type="button" title="Toggle Light/Dark Mode">
+          <span class="theme-icon">☀️</span>
+          <span class="theme-label">Light</span>
         </button>
       </div>
     </nav>
@@ -81,9 +82,6 @@
           <div class="guest-enter-container">
             <button id="guest-enter-home-btn" class="guest-enter-btn" type="button">
               🚀 Continue as Guest
-            </button>
-            <button id="hero-voice-conversation-btn" class="hero-voice-cta" type="button" title="Start Interactive Voice Conversation with Lexa">
-              🎙️ Voice Conversation
             </button>
           </div>
           <div id="home-name-error" class="home-name-error hidden">
@@ -184,10 +182,6 @@
         <!-- Sidebar Footer -->
         <div class="sidebar-bottom">
           <div class="sidebar-button-row">
-            <button id="theme-toggle" class="sidebar-mini-btn" type="button" title="Toggle theme appearance">
-              <span id="theme-icon">🌓</span>
-              <span id="theme-text">Theme</span>
-            </button>
             <button id="export-all-btn" class="sidebar-mini-btn" type="button" title="Export all chat logs">
               📥 <span>Export</span>
             </button>
@@ -271,11 +265,8 @@
             </div>
 
             <!-- Header Action Icons -->
-            <button id="header-voice-mode-btn" class="studio-pill-cta voice-mode-pill" type="button" title="Start Live Voice Conversation">
-              <span class="pill-pulse"></span>🎙️ Voice Mode
-            </button>
-            <button id="header-theme-toggle" class="studio-icon-btn" type="button" title="Toggle Light/Dark Theme (Alt+T)">
-              <span class="header-theme-icon">🌓</span>
+            <button id="header-theme-toggle" class="studio-icon-btn" type="button" title="Toggle Light/Dark Mode">
+              <span class="header-theme-icon">☀️</span>
             </button>
             <button id="shortcuts-btn" class="studio-icon-btn" type="button" title="Keyboard Shortcuts (Esc to close)">
               <span style="font-weight: 700; font-size: 13px;">?</span>
@@ -376,24 +367,6 @@
         <!-- Input Dock with Grounding Controls -->
         <footer class="studio-dock">
           <div class="dock-container">
-            <!-- Grounding Tools Selector Strip -->
-            <div class="dock-grounding-bar">
-              <span class="grounding-bar-label">Grounding:</span>
-              <button id="toggle-search-grounding" class="grounding-chip active" type="button" title="Live Google Search verified data (Enabled)">
-                <span class="grounding-dot"></span>
-                <span class="grounding-icon">🌐</span>
-                <span class="grounding-text">Google Search</span>
-              </button>
-              <button id="toggle-maps-grounding" class="grounding-chip" type="button" title="Google Maps campus location &amp; transit directions">
-                <span class="grounding-dot"></span>
-                <span class="grounding-icon">🗺️</span>
-                <span class="grounding-text">Google Maps</span>
-              </button>
-              <button id="dock-voice-conversation-btn" class="grounding-chip voice-chip" type="button" title="Start Interactive Voice Conversation">
-                <span class="grounding-icon">🎙️</span>
-                <span class="grounding-text">Voice Mode</span>
-              </button>
-            </div>
 
             <form id="chat-form" class="dock-form" onsubmit="return false;">
               
