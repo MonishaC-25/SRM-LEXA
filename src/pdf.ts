@@ -21,11 +21,11 @@ export function generateProjectPdf(res: Response) {
 
   doc.pipe(res);
 
-  const PRIMARY_COLOR = "#b91c1c"; // SRM Crimson Red
-  const DARK_TEXT = "#0f172a";
-  const MUTED_TEXT = "#475569";
-  const LIGHT_BG = "#fef2f2";
-  const BORDER_COLOR = "#fca5a5";
+  const PRIMARY_COLOR = "#6b21a8"; // Royal Amethyst
+  const DARK_TEXT = "#2e1065";
+  const MUTED_TEXT = "#581c87";
+  const LIGHT_BG = "#faf5ff";
+  const BORDER_COLOR = "#d8b4fe";
 
   // Header Banner
   doc.rect(0, 0, doc.page.width, 110).fill(PRIMARY_COLOR);

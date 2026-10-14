@@ -8,11 +8,14 @@
   let activeUtterance = null;
   let cachedVoices = [];
 
-  // Default voice gender: locked to female voice only
-  window.voiceGender = "female";
+  // Voice gender persona setting
+  window.voiceGender = localStorage.getItem("srm_lexa_voice_gender") || "female";
 
   window.setVoiceGender = function (gender) {
-    window.voiceGender = "female";
+    window.voiceGender = (gender === "male" ? "male" : "female");
+    try {
+      localStorage.setItem("srm_lexa_voice_gender", window.voiceGender);
+    } catch (_e) {}
   };
 
   const FEMALE_VOICE_NAMES = [
@@ -20,13 +23,17 @@
     "tessa", "alice", "veena", "lekha", "amelie", "hortense", "monica", "helena",
     "laura", "anna", "kyoko", "tingting", "yuna", "milena", "yelena", "alva",
     "klara", "joana", "luciana", "miren", "sin-ji", "mei-jia", "kanya", "damayanti",
-    "paulina", "marta", "sara", "clara", "elsa", "katja", "charlotte", "ava", "allison"
+    "paulina", "marta", "sara", "clara", "elsa", "katja", "charlotte", "ava", "allison",
+    "swara", "kalpana", "chitra", "latha", "vani", "ananya", "sapna", "aarohi", "dhwani",
+    "uzma", "tanishaa", "shreya", "aditi", "priya", "deepa"
   ];
 
   const MALE_VOICE_NAMES = [
     "male", "man", "david", "mark", "george", "alex", "fred", "daniel", "oliver",
     "rishi", "thomas", "nicolas", "diego", "jorge", "juan", "stefan", "yuri",
-    "dmitri", "oto", "tarik", "carlos", "magnus", "henrik", "arthur"
+    "dmitri", "oto", "tarik", "carlos", "magnus", "henrik", "arthur",
+    "madhur", "hemant", "mohan", "valluvar", "midhun", "gagan", "manohar", "niranjan",
+    "gurpreet", "asad", "bashkar", "karthik", "arjun", "rahul"
   ];
 
   // Populate browser voices
@@ -41,42 +48,31 @@
     }
   }
 
-  // Mapping language short codes to common voice name keywords across OS/browsers
+  // Mapping language short codes to common voice name keywords for all 23 languages
   const LANG_VOICE_NAME_HINTS = {
-    ko: ["korean", "한국어", "ko-kr", "ko_kr", "yuna", "sun-hi", "injoon", "seoyeon", "hyhyun"],
-    ja: ["japanese", "日本語", "ja-jp", "kyoko", "otoya", "naoki"],
-    te: ["telugu", "తెలుగు", "te-in", "te_in", "mohan", "chitra", "geetha", "shruti"],
-    ta: ["tamil", "தமிழ்", "ta-in", "ta_in", "valluvar", "latha", "vani"],
-    ml: ["malayalam", "മലയാളം", "ml-in", "ml_in", "midhun", "ananya", "lekha", "sobana"],
-    kn: ["kannada", "ಕನ್ನಡ", "kn-in", "kn_in", "sapna", "gagan"],
-    hi: ["hindi", "हिन्दी", "hi-in", "hi_in", "swara", "madhur", "kalpana", "hemant", "veena", "lekha"],
-    bn: ["bengali", "বাংলা", "bn-in", "bn_in", "bn-bd", "tanishaa", "bashkar"],
-    mr: ["marathi", "मराठी", "mr-in", "mr_in", "aarohi", "manohar"],
-    gu: ["gujarati", "ગુજરાતી", "gu-in", "gu_in", "dhwani", "niranjan"],
-    pa: ["punjabi", "ਪੰਜਾਬੀ", "pa-in", "pa_in", "gurpreet", "harpreet"],
-    ur: ["urdu", "اردو", "ur-pk", "ur_pk", "ur-in", "uzma", "asad"],
-    ne: ["nepali", "नेपाली", "ne-np"],
-    si: ["sinhala", "සිංහල", "si-lk"],
-    es: ["spanish", "español", "castellano", "es-es", "es-mx"],
-    fr: ["french", "français", "fr-fr", "fr-ca"],
-    de: ["german", "deutsch", "de-de"],
-    zh: ["chinese", "mandarin", "中文", "zh-cn", "zh-tw", "tingting"],
-    ar: ["arabic", "العربية", "ar-sa", "ar-ae", "ar-eg", "maged", "tarik"],
-    pt: ["portuguese", "português", "pt-br", "pt-pt"],
-    ru: ["russian", "русский", "ru-ru"],
-    it: ["italian", "italiano", "it-it"],
-    nl: ["dutch", "nederlands", "nl-nl"],
-    tr: ["turkish", "türkçe", "tr-tr"],
-    vi: ["vietnamese", "tiếng việt", "vi-vn"],
-    th: ["thai", "ไทย", "th-th"],
-    id: ["indonesian", "bahasa", "id-id"],
-    ms: ["malay", "bahasa melayu", "ms-my"],
-    fil: ["filipino", "tagalog", "fil-ph"],
-    sw: ["swahili", "kiswahili", "sw-ke"],
-    pl: ["polish", "polski", "pl-pl"],
-    uk: ["ukrainian", "українська", "uk-ua"],
-    el: ["greek", "ελληνικά", "el-gr"],
-    en: ["english", "en-us", "en-gb", "en-in"],
+    en: ["english", "en-us", "en-in", "en-gb", "rishi", "samantha"],
+    as: ["assamese", "as-in", "অসমীয়া"],
+    bn: ["bengali", "বাংলা", "bn-in", "bn-bd", "tanishaa", "bashkar"],
+    brx: ["bodo", "brx-in", "बड़ो"],
+    doi: ["dogri", "doi-in", "डोगरी"],
+    gu: ["gujarati", "ગુજરાતી", "gu-in", "dhwani", "niranjan"],
+    hi: ["hindi", "हिन्दी", "hi-in", "swara", "madhur", "kalpana", "hemant", "veena", "lekha"],
+    kn: ["kannada", "ಕನ್ನಡ", "kn-in", "sapna", "gagan"],
+    ks: ["kashmiri", "ks-in", "कॉशुर"],
+    kok: ["konkani", "kok-in", "कोंकणी"],
+    mai: ["maithili", "mai-in", "मैथिली"],
+    ml: ["malayalam", "മലയാളം", "ml-in", "midhun", "ananya", "lekha", "sobana"],
+    mni: ["manipuri", "mni-in", "মৈতৈলোন্"],
+    mr: ["marathi", "मराठी", "mr-in", "aarohi", "manohar"],
+    ne: ["nepali", "नेपाली", "ne-np", "ne-in"],
+    or: ["odia", "oriya", "ଓଡ଼ିଆ", "or-in"],
+    pa: ["punjabi", "ਪੰਜਾਬੀ", "pa-in", "gurpreet", "harpreet"],
+    sa: ["sanskrit", "संस्कृतम्", "sa-in"],
+    sat: ["santhali", "santali", "sat-in", "ᱥᱟᱱᱛᱟᱲᱤ"],
+    sd: ["sindhi", "sd-in", "سنڌي"],
+    ta: ["tamil", "தமிழ்", "ta-in", "valluvar", "latha", "vani"],
+    te: ["telugu", "తెలుగు", "te-in", "mohan", "chitra", "geetha", "shruti"],
+    ur: ["urdu", "اردو", "ur-pk", "ur-in", "uzma", "asad"],
   };
 
   // Find best matching voice for BCP-47 and preferred gender

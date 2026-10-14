@@ -79,7 +79,7 @@ app.get(["/health", "/api/health"], (_req: Request, res: Response) => {
     status: "healthy",
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
-    service: "voxbridge-multilingual-core",
+    service: "srm-lexa-admissions-core",
     memoryUsageMB: Math.round(process.memoryUsage().heapUsed / 1024 / 1024),
   });
 });
@@ -299,41 +299,41 @@ interface CompanySessionRecord {
 const companySessionsStore: CompanySessionRecord[] = [
   {
     id: "sess_demo_1",
-    customerName: "Elena Rostova",
+    customerName: "Sneha Ramanathan",
     timestamp: new Date(Date.now() - 3600000 * 2).toISOString(),
-    detectedLanguage: "Russian",
-    langCode: "ru-RU",
-    intent: "API Integration",
+    detectedLanguage: "Tamil",
+    langCode: "ta-IN",
+    intent: "Infrastructure & Labs",
     sentiment: "Positive",
-    userMessage: "Здравствуйте! Как подключить VoxBridge к нашей CRM-системе?",
-    botReply: "Здравствуйте, Elena! VoxBridge предоставляет вебхуки в реальном времени и REST API для интеграции с Salesforce, Zendesk и HubSpot.",
-    englishTranslation: "Hello, Elena! VoxBridge provides real-time webhooks and REST APIs to sync directly into Salesforce, Zendesk, and HubSpot.",
+    userMessage: "SRMIST CSE ETECH துறையில் GPU AI ஆய்வகங்கள் உள்ளனவா?",
+    botReply: "வணக்கம் Sneha! ஆம், எங்கள் துறையில் ஆழ்ந்த கற்றல் மற்றும் செயற்கை நுண்ணறிவு ஆராய்ச்சிக்காக பிரத்யேக உயர் செயல்திறன் கொண்ட NVIDIA GPU AI ஆய்வகம் மற்றும் IoT மையங்கள் உள்ளன.",
+    englishTranslation: "Hello Sneha! Yes, our department houses dedicated high-performance NVIDIA GPU AI labs and IoT innovation centers for deep learning and AI research.",
     turns: 4,
   },
   {
     id: "sess_demo_2",
-    customerName: "Carlos Mendez",
+    customerName: "Aarav Sharma",
     timestamp: new Date(Date.now() - 3600000 * 4).toISOString(),
-    detectedLanguage: "Spanish",
-    langCode: "es-ES",
-    intent: "Enterprise Pricing",
-    sentiment: "Neutral",
-    userMessage: "¿Cuál es el costo del servicio para atención en múltiples idiomas?",
-    botReply: "¡Hola Carlos! Nuestros planes empresariales incluyen soporte multilingüe ilimitado en texto y voz con analíticas automáticas.",
-    englishTranslation: "Hello Carlos! Our enterprise plans include unlimited multilingual voice and text support with automated business analytics.",
+    detectedLanguage: "Hindi",
+    langCode: "hi-IN",
+    intent: "Faculty & Ratio",
+    sentiment: "Inquiring",
+    userMessage: "CSE ETECH विभाग में छात्र-शिक्षक अनुपात क्या है?",
+    botReply: "नमस्ते Aarav! SRMIST वडापलानी CSE ETECH विभाग में 15:1 का आदर्श छात्र-शिक्षक अनुपात है। प्रत्येक छात्र को व्यक्तिगत मार्गदर्शन के लिए समर्पित प्रॉक्टर मेंटर मिलता है।",
+    englishTranslation: "Hello Aarav! SRMIST Vadapalani CSE ETECH maintains a favorable 15:1 student-faculty ratio with dedicated proctor mentorship for each student.",
     turns: 3,
   },
   {
     id: "sess_demo_3",
-    customerName: "Priya Sharma",
+    customerName: "Kavya Reddy",
     timestamp: new Date(Date.now() - 3600000 * 6).toISOString(),
-    detectedLanguage: "Tamil",
-    langCode: "ta-IN",
-    intent: "Order Tracking",
-    sentiment: "Urgent",
-    userMessage: "என் ஆர்டர் நிலை என்ன? இன்னும் வரவில்லை.",
-    botReply: "வணக்கம் Priya! உங்கள் ஆர்டர் விபரங்களை உடனடியாக சரிபார்த்து வாடிக்கையாளர் ஆதரவு குழுவிடம் சமர்ப்பிக்கிறேன்.",
-    englishTranslation: "Hello Priya! I am verifying your order details immediately and submitting the request to our customer dispatch team.",
+    detectedLanguage: "Telugu",
+    langCode: "te-IN",
+    intent: "Admission Desk Contact",
+    sentiment: "Positive",
+    userMessage: "అడ్మిషన్ డెస్క్ ఫోన్ నంబర్ మరియు సంప్రదింపు వివరాలు చెప్పండి?",
+    botReply: "నమస్కారం Kavya! మీరు అడ్మిషన్ డెస్క్‌ను 044 4396 9956 / 9966 లేదా +91 78239 41999 లో సంప్రదించవచ్చు. ఇమెయిల్: admissions.vdp@srmist.edu.in.",
+    englishTranslation: "Hello Kavya! You can reach the admission desk at 044 4396 9956 / 9966 or +91 78239 41999. Email: admissions.vdp@srmist.edu.in.",
     turns: 5,
   }
 ];
@@ -507,7 +507,7 @@ app.post("/api/company/webhook-test", async (req: Request, res: Response) => {
 
 if (process.env.VERCEL !== "1") {
   app.listen(PORT, HOST, () => {
-    console.log(`VoxBridge server running at http://${HOST}:${PORT}`);
+    console.log(`SRM LEXA server running at http://${HOST}:${PORT}`);
   });
 }
 

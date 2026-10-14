@@ -4,13 +4,13 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>SRM LEXA — Language-Enabled eXchange Assistant | SRMIST Vadapalani CSE (ETECH)</title>
-  <meta name="description" content="SRM LEXA (Language-Enabled eXchange Assistant) — AI admission chatbot for SRMIST Vadapalani CSE (Emerging Technologies) department.">
+  <meta name="description" content="SRM LEXA (Language-Enabled eXchange Assistant) — AI admission chatbot for SRMIST Vadapalani CSE (Emerging Technologies) department. Ask questions in English and all 22 Indian regional languages natively.">
   <meta property="og:title" content="SRM LEXA — Language-Enabled eXchange Assistant">
   <meta property="og:description" content="SRM LEXA (Language-Enabled eXchange Assistant) — AI admission chatbot for SRMIST Vadapalani CSE (Emerging Technologies) department.">
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2255%22 r=%2238%22 fill=%22%23ffffff%22/><polygon points=%2250,15 78,24 50,33 22,24%22 fill=%22%23b91c1c%22/><circle cx=%2236%22 cy=%2250%22 r=%2210%22 fill=%22%231e1b4b%22/><circle cx=%2264%22 cy=%2250%22 r=%2210%22 fill=%22%231e1b4b%22/><circle cx=%2233%22 cy=%2247%22 r=%223.5%22 fill=%22%23ffffff%22/><circle cx=%2261%22 cy=%2247%22 r=%223.5%22 fill=%22%23ffffff%22/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><circle cx=%2250%22 cy=%2250%22 r=%2246%22 fill=%22%237c3aed%22/><polygon points=%2250,22 84,36 50,50 16,36%22 fill=%22%23f5f3ff%22/><circle cx=%2238%22 cy=%2266%22 r=%228%22 fill=%22%23ffffff%22/><circle cx=%2262%22 cy=%2266%22 r=%228%22 fill=%22%23ffffff%22/><circle cx=%2236%22 cy=%2264%22 r=%223.5%22 fill=%22%23090614%22/><circle cx=%2260%22 cy=%2264%22 r=%223.5%22 fill=%22%23090614%22/><circle cx=%2274%22 cy=%2242%22 r=%223%22 fill=%22%23fbbf24%22/></svg>">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Sora:wght@400;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
 </head>
 <body>
@@ -21,7 +21,9 @@
       <div class="sound-wave-loader">
         <span></span><span></span><span></span><span></span><span></span>
       </div>
-      <div class="loader-brand">SRM LEXA</div>
+      <div class="loader-brand">
+        <span class="loader-crest">🎓</span> SRM LEXA
+      </div>
       <div class="loader-sub">Language-Enabled eXchange Assistant · CSE (ETECH)</div>
     </div>
   </div>
@@ -31,14 +33,17 @@
     <nav class="home-nav">
       <div class="nav-brand">
         <span class="nav-mic-icon">🎓</span>
-        <span class="nav-brand-title">SRM LEXA</span>
+        <div class="nav-brand-text-col">
+          <span class="nav-brand-title">SRM LEXA</span>
+          <span class="nav-brand-sub">SRMIST Vadapalani · CSE (ETECH)</span>
+        </div>
       </div>
       <div class="nav-actions">
+        <button id="open-admission-modal-home-btn" class="nav-ghost-btn admission-desk-link" type="button" aria-label="Admission Desk Contacts">
+          📞 <span class="desk-btn-label">Admission Desk</span>
+        </button>
         <button id="home-theme-toggle" class="nav-ghost-btn" type="button" aria-label="Toggle Theme">
           <span class="theme-icon">🌓</span> <span class="theme-label">Theme</span>
-        </button>
-        <button id="nav-start-chat-btn" class="nav-primary-btn" type="button">
-          Start Admission Chat ➔
         </button>
       </div>
     </nav>
@@ -47,15 +52,20 @@
       <div class="hero-content">
         <div class="hero-tag">
           <span class="pulse-indicator"></span>
-          SRM Institute of Science and Technology · CSE (ETECH) Department Admission
+          SRM Institute of Science and Technology · CSE (Emerging Technologies) Department
         </div>
 
         <h1 class="hero-title">
-          “Your Language. Your Campus. Your Future.”
+          “Your Language.<br>
+          <span class="gradient-text">Your Campus. Your Future.”</span>
         </h1>
 
+        <div class="hero-lexa-meaning-pill">
+          <span class="lexa-acronym"><strong>L</strong>anguage-<strong>E</strong>nabled e<strong>X</strong>change <strong>A</strong>ssistant</span>
+        </div>
+
         <p class="hero-description">
-          <strong>SRM LEXA (Language-Enabled eXchange Assistant)</strong> is your AI admission chatbot for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani. Ask about courses, infrastructure, faculty, and admissions in English or any of the 22 Indian regional languages natively.
+          Welcome to <strong>SRM LEXA</strong>, your AI admission assistant for the Department of Computer Science &amp; Engineering (Emerging Technologies) at SRMIST Vadapalani Campus. Explore courses, GPU AI computing labs, distinguished faculty, 15:1 student ratio, achievements, and 95%+ placements — in English or any of the 22 Indian regional languages natively!
         </p>
 
         <!-- Aspirant Name Input Box before Starting (Mandatory or Guest Gate) -->
@@ -65,7 +75,7 @@
             <span class="required-pill">Personalized or Guest Entry</span>
           </div>
           <div class="name-input-row">
-            <input type="text" id="home-user-name" class="name-text-input" placeholder="Your name (e.g. Rahul, Sneha)…" maxlength="50" autocomplete="name" autofocus>
+            <input type="text" id="home-user-name" class="name-text-input" placeholder="Your name (e.g. Rahul, Sneha, Ananya)…" maxlength="50" autocomplete="name" autofocus>
             <button id="launch-chat-btn" class="hero-main-cta" type="button">
               <span>Start Admission Chat</span>
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
@@ -77,7 +87,7 @@
             </button>
           </div>
           <div id="home-name-error" class="home-name-error hidden">
-            ⚠️ Please enter your name or continue as guest.
+            ⚠️ Please enter your name or click "Continue as Guest" to enter.
           </div>
         </div>
 
@@ -86,23 +96,33 @@
             <span class="feature-icon">✨</span>
             <div class="feature-text">
               <strong>23 Languages</strong>
-              <span>English + 22 Indian Regional Languages</span>
+              <span>English + 22 Indian Official Languages</span>
             </div>
           </div>
           <div class="feature-item">
             <span class="feature-icon">🎓</span>
             <div class="feature-text">
               <strong>CSE (ETECH) Admissions</strong>
-              <span>Courses, labs, faculty &amp; admission desk info</span>
+              <span>Specializations, GPU Labs &amp; Faculty Ratio</span>
             </div>
           </div>
           <div class="feature-item">
             <span class="feature-icon">🔊</span>
             <div class="feature-text">
               <strong>Voice &amp; Text AI</strong>
-              <span>Live microphone recognition &amp; neural speech output</span>
+              <span>Live microphone recognition &amp; native speech</span>
             </div>
           </div>
+        </div>
+
+        <!-- Hero Direct Admission Desk Quick Banner -->
+        <div class="hero-admission-contacts-banner">
+          <span class="desk-badge">📞 Admission Desk:</span>
+          <a href="tel:04443969956" class="desk-link">044 4396 9956 / 9966</a>
+          <span class="desk-sep">·</span>
+          <a href="tel:+917823941999" class="desk-link bold-link">+91 78239 41999</a>
+          <span class="desk-sep">·</span>
+          <a href="mailto:admissions.vdp@srmist.edu.in" class="desk-link">admissions.vdp@srmist.edu.in</a>
         </div>
       </div>
     </main>
@@ -146,11 +166,12 @@
         </div>
 
         <!-- Admission Desk Quick Card -->
-        <div class="sidebar-admission-desk">
-          <div class="admission-desk-title">🎓 SRM ETECH Admission Desk</div>
-          <div class="admission-desk-detail">📞 044 4396 9956 / 9966</div>
-          <div class="admission-desk-detail">📱 +91 78239 41999</div>
-          <div class="admission-desk-detail">✉️ admissions.vdp@srmist.edu.in</div>
+        <div class="sidebar-admission-desk" id="sidebar-admission-desk">
+          <div class="admission-desk-title">🎓 CSE (ETECH) Admission Desk</div>
+          <div class="admission-desk-detail">📞 <a href="tel:04443969956">044 4396 9956</a> / <a href="tel:04443969966">9966</a></div>
+          <div class="admission-desk-detail">📱 <a href="tel:+917823941999">+91 78239 41999</a></div>
+          <div class="admission-desk-detail">✉️ <a href="mailto:admissions.vdp@srmist.edu.in">admissions.vdp@srmist.edu.in</a></div>
+          <button type="button" id="sidebar-open-desk-btn" class="sidebar-desk-cta-btn">View Full Desk Info ➔</button>
         </div>
 
         <!-- History List -->
@@ -219,15 +240,14 @@
           </div>
 
           <div class="header-end">
-
-            <!-- Language / Accent Picker (23 Languages) -->
+            <!-- Language Picker (Strictly 23 Languages) -->
             <div class="voice-picker-container">
               <span class="picker-label">Language:</span>
               <select id="lang-picker" class="voice-select" aria-label="Language selection">
                 <option value="">✨ Auto-detect (23 Languages)</option>
                 <option value="en-US">🇬🇧 English</option>
                 <option value="as-IN">🇮🇳 Assamese (অসমীয়া)</option>
-                <option value="bn-IN">🇧🇩 Bengali (বাংলা)</option>
+                <option value="bn-IN">🇮🇳 Bengali (বাংলা)</option>
                 <option value="brx-IN">🇮🇳 Bodo (बड़ो)</option>
                 <option value="doi-IN">🇮🇳 Dogri (डोगरी)</option>
                 <option value="gu-IN">🇮🇳 Gujarati (ગુજરાતી)</option>
@@ -250,6 +270,11 @@
                 <option value="ur-PK">🇵🇰 Urdu (اردو)</option>
               </select>
             </div>
+
+            <!-- Admission Desk Modal Opener -->
+            <button id="open-admission-modal-btn" class="studio-pill-cta" type="button" title="View Admission Desk Contacts">
+              📞 <span>Admission Desk</span>
+            </button>
 
             <!-- Header Action Icons -->
             <button id="shortcuts-btn" class="studio-icon-btn" type="button" title="Keyboard Shortcuts (Esc to close)">
@@ -282,7 +307,7 @@
             <h3 class="hero-heading">Welcome, <span id="hero-greeting-name">Aspirant</span>!</h3>
             <p class="hero-body">
               “Your Language. Your Campus. Your Future.”<br>
-              Ask me anything about our B.Tech CSE Emerging Technologies courses, infrastructure, faculty, student ratio, achievements, or admissions in any of the 23 languages!
+              Ask me anything about our B.Tech CSE Emerging Technologies courses, GPU computing labs, faculty, student ratio, achievements, or admissions in any of the 23 languages!
             </p>
 
             <div class="prompt-shelf">
@@ -295,12 +320,12 @@
                   <div class="tile-text">"What specializations are offered under B.Tech CSE (Emerging Technologies)?"</div>
                 </button>
 
-                <button class="prompt-tile" type="button" data-text="department infrastructure மற்றும் labs வசதிகள் பற்றி கூறவும்.">
+                <button class="prompt-tile" type="button" data-text="department infrastructure மற்றும் GPU labs வசதிகள் பற்றி கூறவும்.">
                   <div class="tile-header">
-                    <span class="tile-lang">🇮🇳 Tamil (தமிழ்) · Infrastructure</span>
+                    <span class="tile-lang">🇮🇳 Tamil (தமிழ்) · Labs</span>
                     <span class="tile-arrow">↗</span>
                   </div>
-                  <div class="tile-text">"department infrastructure மற்றும் labs வசதிகள் பற்றி கூறவும்."</div>
+                  <div class="tile-text">"department infrastructure மற்றும் GPU labs வசதிகள் பற்றி கூறவும்."</div>
                 </button>
 
                 <button class="prompt-tile" type="button" data-text="CSE ETECH department के faculty members और student-faculty ratio क्या है?">
@@ -311,12 +336,12 @@
                   <div class="tile-text">"CSE ETECH department के faculty members और student-faculty ratio क्या है?"</div>
                 </button>
 
-                <button class="prompt-tile" type="button" data-text="What are the admission eligibility criteria and contact details for admission desk?">
+                <button class="prompt-tile" type="button" data-text="How can I contact the admission desk and what are the contact numbers?">
                   <div class="tile-header">
-                    <span class="tile-lang">🇬🇧 Admissions &amp; Contacts</span>
+                    <span class="tile-lang">🇬🇧 Admissions Desk Contact</span>
                     <span class="tile-arrow">↗</span>
                   </div>
-                  <div class="tile-text">"What are the admission eligibility criteria and contact details for admission desk?"</div>
+                  <div class="tile-text">"How can I contact the admission desk and what are the contact numbers?"</div>
                 </button>
               </div>
             </div>
@@ -334,29 +359,7 @@
           <button id="stop-speech-audio-btn" class="strip-stop-btn" type="button" style="display: none;">⏹️ Stop Audio</button>
         </div>
 
-        <!-- Admission Desk Quick Action Chips -->
-        <div class="business-care-dock-strip">
-          <span class="care-strip-badge">🎓 ETECH Quick Info:</span>
-          <div class="care-chips-carousel">
-            <button class="care-quick-chip" type="button" data-prompt="What courses and specializations are offered under CSE Emerging Technologies?">
-              📚 Courses &amp; Specializations
-            </button>
-            <button class="care-quick-chip" type="button" data-prompt="Tell me about the department infrastructure, computing labs, and facilities.">
-              🏛️ Department Infrastructure
-            </button>
-            <button class="care-quick-chip" type="button" data-prompt="What is the faculty expertise and student-faculty ratio in CSE ETECH?">
-              👩‍🏫 Faculty &amp; Ratio
-            </button>
-            <button class="care-quick-chip" type="button" data-prompt="What are the student achievements, hackathon wins, and placement records?">
-              🏆 Achievements &amp; Placements
-            </button>
-            <button class="care-quick-chip" type="button" data-prompt="How can I contact the admission desk and what is the admission process?">
-              📞 Admission Desk Contact
-            </button>
-          </div>
-        </div>
-
-        <!-- Input Dock -->
+        <!-- Input Dock (Clean & Minimal: NO 0/400000 words counter, NO bottom help desk banner) -->
         <footer class="studio-dock">
           <div class="dock-container">
             <form id="chat-form" class="dock-form" onsubmit="return false;">
@@ -389,36 +392,190 @@
     </div>
   </section>
 
-  <!-- Lexa Floating Mascot Widget Matching image.png -->
-  <div class="lexa-mascot-widget" id="lexa-mascot-widget" title="Lexa — Language-Enabled eXchange Assistant">
-    <svg width="76" height="76" viewBox="0 0 100 100" class="lexa-svg-mascot">
-      <!-- Body -->
-      <circle cx="50" cy="55" r="38" fill="#ffffff" filter="drop-shadow(0 6px 16px rgba(185,28,28,0.4))"/>
-      <!-- Little side arms/ears -->
-      <ellipse cx="14" cy="55" rx="6" ry="10" fill="#ffffff"/>
-      <ellipse cx="86" cy="55" rx="6" ry="10" fill="#ffffff"/>
-      <!-- Graduation Cap -->
-      <polygon points="50,15 78,24 50,33 22,24" fill="#b91c1c"/>
-      <polygon points="50,15 78,24 50,33 22,24" fill="rgba(0,0,0,0.15)"/>
-      <rect x="46" y="29" width="8" height="6" fill="#991b1b"/>
-      <!-- Tassel -->
-      <path d="M50,24 L65,30 L67,38" stroke="#fbbf24" stroke-width="2.5" fill="none"/>
-      <circle cx="67" cy="39" r="2.5" fill="#fbbf24"/>
-      <!-- Boba Eyes -->
-      <circle cx="36" cy="50" r="10" fill="#1e1b4b"/>
-      <circle cx="64" cy="50" r="10" fill="#1e1b4b"/>
-      <!-- Eye Highlights -->
-      <circle cx="33" cy="47" r="3.5" fill="#ffffff"/>
-      <circle cx="38" cy="53" r="1.5" fill="#ffffff"/>
-      <circle cx="61" cy="47" r="3.5" fill="#ffffff"/>
-      <circle cx="66" cy="53" r="1.5" fill="#ffffff"/>
-      <!-- Cute Smile -->
-      <path d="M46,65 Q50,70 54,65" stroke="#1e1b4b" stroke-width="2.5" stroke-linecap="round" fill="none"/>
-    </svg>
-    <div class="lexa-tag-pill">Lexa 👋</div>
+  <!-- THE CUTEST BOBA-EYED LEXA MASCOT (Floating, Movable Anywhere, Makes Sound on Enter) -->
+  <div class="lexa-mascot-widget" id="lexa-mascot-widget" title="Lexa — Language-Enabled eXchange Assistant (Drag me anywhere!)" role="button" tabindex="0" aria-label="Lexa Mascot">
+    <div class="lexa-speech-bubble" id="lexa-speech-bubble">
+      <span id="lexa-bubble-text">Hi! I'm Lexa 🎓✨ Ask me anything!</span>
+    </div>
+    <div class="lexa-mascot-inner">
+      <svg width="92" height="92" viewBox="0 0 120 120" class="lexa-svg-mascot">
+        <defs>
+          <radialGradient id="lexaBodyGrad" cx="38%" cy="32%" r="68%">
+            <stop offset="0%" stop-color="#ffffff"/>
+            <stop offset="65%" stop-color="#f5f0ff"/>
+            <stop offset="100%" stop-color="#e9d5ff"/>
+          </radialGradient>
+          <radialGradient id="lexaEyeGrad" cx="35%" cy="30%" r="70%">
+            <stop offset="0%" stop-color="#4c1d95"/>
+            <stop offset="60%" stop-color="#1e1035"/>
+            <stop offset="100%" stop-color="#090412"/>
+          </radialGradient>
+          <linearGradient id="lexaCapGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stop-color="#8b5cf6"/>
+            <stop offset="50%" stop-color="#6b21a8"/>
+            <stop offset="100%" stop-color="#4c1d95"/>
+          </linearGradient>
+          <filter id="lexaGlow" x="-20%" y="-20%" width="140%" height="140%">
+            <feDropShadow dx="0" dy="8" stdDeviation="10" flood-color="#c084fc" flood-opacity="0.45"/>
+          </filter>
+        </defs>
+
+        <!-- Cute Floating Ambient Shadow -->
+        <ellipse cx="60" cy="112" rx="28" ry="5.5" fill="rgba(147, 51, 234, 0.3)" class="lexa-ground-shadow"/>
+
+        <!-- Main Body Group -->
+        <g class="lexa-animated-body" filter="url(#lexaGlow)">
+          <!-- Little Cute Waving Left Paw -->
+          <ellipse cx="22" cy="74" rx="8.5" ry="12" fill="#ffffff" transform="rotate(-15 22 74)" stroke="#d8b4fe" stroke-width="1.5" class="lexa-paw-left"/>
+          <!-- Right Paw -->
+          <ellipse cx="98" cy="74" rx="8.5" ry="12" fill="#ffffff" transform="rotate(15 98 74)" stroke="#d8b4fe" stroke-width="1.5" class="lexa-paw-right"/>
+
+          <!-- Adorable Round Plump Body -->
+          <ellipse cx="60" cy="70" rx="42" ry="38" fill="url(#lexaBodyGrad)" stroke="#d8b4fe" stroke-width="2"/>
+          <ellipse cx="60" cy="76" rx="26" ry="22" fill="#ffffff" opacity="0.65"/>
+
+          <!-- Sweet Rosy Cheeks -->
+          <ellipse cx="32" cy="74" rx="7.5" ry="4.5" fill="#f472b6" opacity="0.6" class="lexa-cheek"/>
+          <ellipse cx="88" cy="74" rx="7.5" ry="4.5" fill="#f472b6" opacity="0.6" class="lexa-cheek"/>
+
+          <!-- Cute Boba Eyes Group with Rich Depth & Twinkles -->
+          <g class="lexa-boba-eyes" id="lexa-boba-eyes">
+            <!-- Left Boba Eye -->
+            <g class="lexa-eye lexa-eye-left">
+              <ellipse cx="42" cy="62" rx="12" ry="13.5" fill="url(#lexaEyeGrad)"/>
+              <!-- Iris rim -->
+              <ellipse cx="42" cy="62" rx="10.5" ry="12" fill="none" stroke="#a855f7" stroke-width="1.2" opacity="0.7"/>
+              <!-- Large glossy bubble highlight -->
+              <circle cx="38" cy="57" r="4.8" fill="#ffffff"/>
+              <!-- Secondary twinkle highlight -->
+              <circle cx="45" cy="66" r="2.2" fill="#ffffff"/>
+              <!-- Tiny starlet speck -->
+              <circle cx="40" cy="68" r="1.2" fill="#ffffff"/>
+            </g>
+
+            <!-- Right Boba Eye -->
+            <g class="lexa-eye lexa-eye-right">
+              <ellipse cx="78" cy="62" rx="12" ry="13.5" fill="url(#lexaEyeGrad)"/>
+              <!-- Iris rim -->
+              <ellipse cx="78" cy="62" rx="10.5" ry="12" fill="none" stroke="#a855f7" stroke-width="1.2" opacity="0.7"/>
+              <!-- Large glossy bubble highlight -->
+              <circle cx="74" cy="57" r="4.8" fill="#ffffff"/>
+              <!-- Secondary twinkle highlight -->
+              <circle cx="81" cy="66" r="2.2" fill="#ffffff"/>
+              <!-- Tiny starlet speck -->
+              <circle cx="76" cy="68" r="1.2" fill="#ffffff"/>
+            </g>
+          </g>
+
+          <!-- Cute Sweet Smile -->
+          <path d="M54,74 Q60,80 66,74" stroke="#3b0764" stroke-width="2.6" stroke-linecap="round" fill="none" class="lexa-smile"/>
+
+          <!-- Graduation Cap (Mortarboard) -->
+          <g class="lexa-grad-cap" transform="rotate(-6 60 30)">
+            <!-- Cap Skull Base -->
+            <ellipse cx="60" cy="34" rx="18" ry="7" fill="#3b0764"/>
+            <!-- Cap Diamond Board -->
+            <polygon points="60,14 96,25 60,36 24,25" fill="url(#lexaCapGrad)" stroke="#c084fc" stroke-width="1.5"/>
+            <!-- Cap Top Button -->
+            <ellipse cx="60" cy="25" rx="3.5" ry="2.5" fill="#fbbf24"/>
+            <!-- Golden Tassel dangling down playfully -->
+            <path d="M60,25 Q78,28 80,42" stroke="#fbbf24" stroke-width="2.4" stroke-linecap="round" fill="none" class="lexa-tassel-string"/>
+            <circle cx="80" cy="43" r="3.2" fill="#f59e0b" class="lexa-tassel-ball"/>
+            <!-- Starlet charm on tassel -->
+            <polygon points="80,41 81,43 83,43 81.5,44.5 82,46.5 80,45 78,46.5 78.5,44.5 77,43 79,43" fill="#fef08a"/>
+          </g>
+        </g>
+      </svg>
+    </div>
+    <div class="lexa-tag-pill">
+      <span class="lexa-sparkle">✨</span>
+      <span>Lexa</span>
+      <span class="drag-hint-icon" title="Drag me anywhere">✥</span>
+    </div>
   </div>
 
   <!-- MODALS & DIALOGS -->
+
+  <!-- Admission Desk Dedicated Modal -->
+  <div id="admission-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card admission-modal-card">
+      <div class="modal-header">
+        <div class="admission-modal-title-row">
+          <span class="modal-crest-icon">🎓</span>
+          <div>
+            <h3>SRMIST Vadapalani — CSE (ETECH)</h3>
+            <p>Admission Desk &amp; Aspirant Counseling Office</p>
+          </div>
+        </div>
+        <button id="admission-close-btn" class="studio-icon-btn" type="button" aria-label="Close Admission Desk">✕</button>
+      </div>
+      <div class="modal-body admission-modal-body">
+        <div class="admission-contacts-grid">
+          
+          <div class="contact-card">
+            <span class="contact-icon">📞</span>
+            <div class="contact-info">
+              <strong>Landline Admission Desk</strong>
+              <div class="contact-numbers">
+                <a href="tel:04443969956" class="contact-link">044 4396 9956</a>
+                <span class="bullet-sep">/</span>
+                <a href="tel:04443969966" class="contact-link">044 4396 9966</a>
+              </div>
+              <span class="contact-sub">Available Mon–Sat: 9:00 AM – 5:00 PM IST</span>
+            </div>
+          </div>
+
+          <div class="contact-card highlight-card">
+            <span class="contact-icon">📱</span>
+            <div class="contact-info">
+              <strong>Mobile &amp; WhatsApp Admission Support</strong>
+              <div class="contact-numbers">
+                <a href="tel:+917823941999" class="contact-link bold-phone">+91 78239 41999</a>
+              </div>
+              <div class="contact-actions-row">
+                <a href="tel:+917823941999" class="contact-action-btn">📞 Call Now</a>
+                <a href="https://wa.me/917823941999?text=Hello%20SRM%20Admission%20Desk,%20I%20am%20inquiring%20about%20B.Tech%20CSE%20Emerging%20Technologies%20admission." target="_blank" rel="noopener noreferrer" class="contact-action-btn whatsapp-btn">💬 WhatsApp</a>
+              </div>
+            </div>
+          </div>
+
+          <div class="contact-card">
+            <span class="contact-icon">✉️</span>
+            <div class="contact-info">
+              <strong>Official Admission Email</strong>
+              <div class="contact-numbers">
+                <a href="mailto:admissions.vdp@srmist.edu.in" class="contact-link">admissions.vdp@srmist.edu.in</a>
+              </div>
+              <span class="contact-sub">Send applications, eligibility documents &amp; queries</span>
+            </div>
+          </div>
+
+          <div class="contact-card">
+            <span class="contact-icon">📍</span>
+            <div class="contact-info">
+              <strong>Campus Location</strong>
+              <p class="campus-address-text">
+                SRM Institute of Science and Technology, Vadapalani Campus,<br>
+                c, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026.<br>
+                <em>(Centrally located in Chennai, directly next to Vadapalani Metro Station)</em>
+              </p>
+            </div>
+          </div>
+
+        </div>
+
+        <div class="admission-modal-brochure-box">
+          <div class="brochure-meta">
+            <strong>Download CSE (ETECH) Admission Guide</strong>
+            <span>Complete course specializations, GPU labs, faculty ratio &amp; scholarship info.</span>
+          </div>
+          <a href="/api/download-documentation-pdf" class="nav-primary-btn download-brochure-cta" download>
+            📥 Download PDF Brochure
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Name Entry Modal -->
   <div id="name-modal" class="modal-backdrop" aria-hidden="true">
@@ -435,7 +592,7 @@
             🚀 Continue as Guest
           </button>
         </div>
-        <div id="name-error-msg" class="home-name-error hidden">⚠️ Please enter your name or continue as guest.</div>
+        <div id="name-error-msg" class="home-name-error hidden">⚠️ Please enter your name or click "Continue as Guest".</div>
       </div>
       <div class="modal-footer">
         <button id="modal-name-submit-btn" class="nav-primary-btn" type="button">Start Chatting</button>

@@ -52,7 +52,6 @@
   const messageInput = document.getElementById("message-input");
   const micBtn = document.getElementById("mic-btn");
   const sendBtn = document.getElementById("send-btn");
-  const charCount = document.getElementById("char-count");
   const handsFreeDot = document.getElementById("handsfree-dot");
   const handsFreeLabel = document.getElementById("handsfree-label");
   const quickHandsfreeToggle = document.getElementById("quick-handsfree-toggle");
@@ -259,21 +258,7 @@
   }
 
   if (launchChatBtn) launchChatBtn.addEventListener("click", showChatView);
-  const guestEnterHomeBtn = document.getElementById("guest-enter-home-btn");
-  if (guestEnterHomeBtn) {
-    guestEnterHomeBtn.addEventListener("click", () => {
-      updateCustomerName("Guest Aspirant");
-      showChatViewDirect();
-    });
-  }
-  const guestEnterModalBtn = document.getElementById("guest-enter-modal-btn");
-  if (guestEnterModalBtn) {
-    guestEnterModalBtn.addEventListener("click", () => {
-      updateCustomerName("Guest Aspirant");
-      closeNameModal();
-      showChatViewDirect();
-    });
-  }
+
   if (navStartChatBtn) {
     navStartChatBtn.addEventListener("click", () => {
       const fromInput = homeUserNameInput ? homeUserNameInput.value.trim() : "";
@@ -1142,7 +1127,6 @@
     if (!text || sendBtn.disabled) return;
 
     messageInput.value = "";
-    charCount.textContent = "0 / 1000";
     messageInput.style.height = "auto";
     sendBtn.disabled = true;
 
@@ -1451,7 +1435,6 @@
     messageInput.addEventListener("input", () => {
       messageInput.style.height = "auto";
       messageInput.style.height = Math.min(messageInput.scrollHeight, 110) + "px";
-      if (charCount) charCount.textContent = `${messageInput.value.length} / 1000`;
     });
 
     messageInput.addEventListener("keydown", (e) => {
@@ -1809,11 +1792,11 @@
         handled = true;
       }
 
-      // 4.5 Close Ticket Modal
-      const ticketModal = document.getElementById("ticket-modal");
-      if (ticketModal && ticketModal.classList.contains("open")) {
-        ticketModal.classList.remove("open");
-        ticketModal.setAttribute("aria-hidden", "true");
+      // 4.5 Close Admission Modal
+      const admModal = document.getElementById("admission-modal");
+      if (admModal && admModal.classList.contains("open")) {
+        admModal.classList.remove("open");
+        admModal.setAttribute("aria-hidden", "true");
         handled = true;
       }
 
@@ -1915,416 +1898,209 @@
     });
   });
 
-  /* ================= SUPPORT TICKET & TICKET HISTORY CENTER ================= */
-  const TICKETS_STORAGE_KEY = "voxbridge_support_tickets";
-  let supportTickets = [];
-  let currentTicketFilter = "all";
-  let currentTicketSearch = "";
+  /* ================= SRM CSE (ETECH) ADMISSION DESK MODAL ================= */
+  const admissionModal = document.getElementById("admission-modal");
+  const openAdmissionModalBtn = document.getElementById("open-admission-modal-btn");
+  const openAdmissionModalHomeBtn = document.getElementById("open-admission-modal-home-btn");
+  const sidebarOpenDeskBtn = document.getElementById("sidebar-open-desk-btn");
+  const admissionCloseBtn = document.getElementById("admission-close-btn");
 
-  const sidebarTicketsBtn = document.getElementById("sidebar-tickets-btn");
-  const dockTicketBtn = document.getElementById("dock-ticket-btn");
-  const ticketModal = document.getElementById("ticket-modal");
-  const ticketCloseXBtn = document.getElementById("ticket-close-x-btn");
-  const ticketCancelBtn = document.getElementById("ticket-cancel-btn");
-  const ticketSubmitBtn = document.getElementById("ticket-submit-btn");
-
-  const tabTicketHistoryBtn = document.getElementById("tab-ticket-history-btn");
-  const tabTicketCreateBtn = document.getElementById("tab-ticket-create-btn");
-  const ticketHistoryPanel = document.getElementById("ticket-history-panel");
-  const ticketCreatePanel = document.getElementById("ticket-create-panel");
-  const ticketCardsList = document.getElementById("ticket-cards-list");
-  const ticketHistorySearch = document.getElementById("ticket-history-search");
-
-  const ticketCountBadge = document.getElementById("ticket-count-badge");
-  const sidebarTicketBadge = document.getElementById("sidebar-ticket-badge");
-  const ticketTabCount = document.getElementById("ticket-tab-count");
-
-  const ticketCustomerName = document.getElementById("ticket-customer-name");
-  const ticketPriority = document.getElementById("ticket-priority");
-  const ticketCategory = document.getElementById("ticket-category");
-  const ticketSummary = document.getElementById("ticket-summary");
-  const generatedTicketId = document.getElementById("generated-ticket-id");
-
-  function loadTickets() {
-    try {
-      const data = localStorage.getItem(TICKETS_STORAGE_KEY);
-      if (data) {
-        supportTickets = JSON.parse(data);
-      }
-    } catch (e) {
-      supportTickets = [];
-    }
-    if (!Array.isArray(supportTickets)) supportTickets = [];
-    updateTicketBadges();
-  }
-
-  function saveTickets() {
-    try {
-      localStorage.setItem(TICKETS_STORAGE_KEY, JSON.stringify(supportTickets));
-    } catch (e) {}
-    updateTicketBadges();
-  }
-
-  function updateTicketBadges() {
-    const total = supportTickets.length;
-    const openCount = supportTickets.filter((t) => t.status !== "Resolved").length;
-
-    if (ticketCountBadge) {
-      ticketCountBadge.textContent = String(openCount);
-      ticketCountBadge.style.display = openCount > 0 ? "inline-block" : "none";
-    }
-    if (sidebarTicketBadge) {
-      sidebarTicketBadge.textContent = String(total);
-    }
-    if (ticketTabCount) {
-      ticketTabCount.textContent = String(total);
+  function openAdmissionModal() {
+    if (admissionModal) {
+      admissionModal.classList.add("open");
+      admissionModal.setAttribute("aria-hidden", "false");
     }
   }
 
-  function renderTicketCards() {
-    if (!ticketCardsList) return;
-    ticketCardsList.innerHTML = "";
-
-    const filtered = supportTickets.filter((t) => {
-      // Status filter
-      if (currentTicketFilter !== "all" && t.status !== currentTicketFilter) {
-        return false;
-      }
-      // Search query filter
-      if (currentTicketSearch.trim()) {
-        const query = currentTicketSearch.toLowerCase();
-        const matchesId = (t.id || "").toLowerCase().includes(query);
-        const matchesCat = (t.category || "").toLowerCase().includes(query);
-        const matchesSummary = (t.summary || "").toLowerCase().includes(query);
-        return matchesId || matchesCat || matchesSummary;
-      }
-      return true;
-    });
-
-    if (filtered.length === 0) {
-      const emptyDiv = document.createElement("div");
-      emptyDiv.className = "ticket-empty-state";
-      emptyDiv.innerHTML = `
-        <div class="ticket-empty-icon">🎫</div>
-        <strong>No Support Tickets Found</strong>
-        <p>${supportTickets.length === 0 ? "You haven't submitted any support tickets yet." : "No tickets matching your current filter."}</p>
-        <button type="button" class="dialog-btn primary-confirm" style="margin: 0 auto; display: inline-flex;" onclick="window.switchTicketTab('create')">
-          ➕ Raise a New Ticket
-        </button>
-      `;
-      ticketCardsList.appendChild(emptyDiv);
-      return;
-    }
-
-    filtered.forEach((ticket) => {
-      const card = document.createElement("div");
-      card.className = "ticket-card-item";
-
-      const statusClass =
-        ticket.status === "Resolved"
-          ? "status-resolved"
-          : ticket.status === "In Review"
-          ? "status-in-review"
-          : "status-open";
-
-      const priorityClass =
-        ticket.priority === "Urgent"
-          ? "priority-urgent"
-          : ticket.priority === "High"
-          ? "priority-high"
-          : "priority-normal";
-
-      card.innerHTML = `
-        <div class="ticket-card-top">
-          <div class="ticket-badges-group">
-            <span class="ticket-id-badge">${escapeHtml(ticket.id)}</span>
-            <span class="ticket-status-tag ${statusClass}">${escapeHtml(ticket.status || "Open")}</span>
-            <span class="ticket-priority-tag ${priorityClass}">⚡ ${escapeHtml(ticket.priority || "Normal")}</span>
-          </div>
-          <span class="ticket-card-category">${escapeHtml(ticket.category)}</span>
-        </div>
-        <div class="ticket-card-body">
-          ${escapeHtml(ticket.summary || "Customer support inquiry")}
-        </div>
-        <div class="ticket-card-footer">
-          <span>🕒 Created: ${escapeHtml(ticket.createdAt || "")}</span>
-          <div class="ticket-card-actions">
-            <button type="button" class="ticket-mini-action-btn copy-ticket-id-btn" title="Copy Ticket Reference">
-              📋 Copy ID
-            </button>
-            ${
-              ticket.status !== "Resolved"
-                ? `<button type="button" class="ticket-mini-action-btn resolve-ticket-btn" style="color:#10b981;">
-                    ✓ Mark Resolved
-                  </button>`
-                : `<button type="button" class="ticket-mini-action-btn reopen-ticket-btn">
-                    🔄 Reopen
-                  </button>`
-            }
-            <button type="button" class="ticket-mini-action-btn delete-ticket-btn" style="color:#ef4444;" title="Delete this support ticket">
-              🗑️ Delete
-            </button>
-          </div>
-        </div>
-      `;
-
-      // Copy Ticket ID
-      const copyBtn = card.querySelector(".copy-ticket-id-btn");
-      if (copyBtn) {
-        copyBtn.onclick = () => {
-          navigator.clipboard.writeText(ticket.id).then(() => {
-            showToast(`Copied ${ticket.id} to clipboard!`);
-          });
-        };
-      }
-
-      // Mark Resolved
-      const resolveBtn = card.querySelector(".resolve-ticket-btn");
-      if (resolveBtn) {
-        resolveBtn.onclick = () => {
-          ticket.status = "Resolved";
-          ticket.resolvedAt = formatTime();
-          saveTickets();
-          renderTicketCards();
-          showToast(`Ticket ${ticket.id} marked as Resolved.`);
-        };
-      }
-
-      // Reopen Ticket
-      const reopenBtn = card.querySelector(".reopen-ticket-btn");
-      if (reopenBtn) {
-        reopenBtn.onclick = () => {
-          ticket.status = "Open";
-          saveTickets();
-          renderTicketCards();
-          showToast(`Ticket ${ticket.id} reopened.`);
-        };
-      }
-
-      // Delete Ticket
-      const deleteBtn = card.querySelector(".delete-ticket-btn");
-      if (deleteBtn) {
-        deleteBtn.onclick = () => {
-          if (confirm(`Are you sure you want to delete support ticket ${ticket.id}?`)) {
-            supportTickets = supportTickets.filter((t) => t.id !== ticket.id);
-            saveTickets();
-            renderTicketCards();
-            showToast(`Ticket ${ticket.id} deleted successfully.`);
-          }
-        };
-      }
-
-      ticketCardsList.appendChild(card);
-    });
-  }
-
-  function switchTicketTab(tabName) {
-    if (tabName === "history") {
-      if (tabTicketHistoryBtn) tabTicketHistoryBtn.classList.add("active");
-      if (tabTicketCreateBtn) tabTicketCreateBtn.classList.remove("active");
-      if (ticketHistoryPanel) ticketHistoryPanel.classList.add("active");
-      if (ticketCreatePanel) ticketCreatePanel.classList.remove("active");
-      renderTicketCards();
-    } else {
-      if (tabTicketCreateBtn) tabTicketCreateBtn.classList.add("active");
-      if (tabTicketHistoryBtn) tabTicketHistoryBtn.classList.remove("active");
-      if (ticketCreatePanel) ticketCreatePanel.classList.add("active");
-      if (ticketHistoryPanel) ticketHistoryPanel.classList.remove("active");
-
-      // Populate fresh ID and customer name
-      const ticketId = "#VB-" + Math.floor(10000 + Math.random() * 90000);
-      if (generatedTicketId) generatedTicketId.textContent = ticketId;
-      if (ticketCustomerName) ticketCustomerName.value = customerName || "Customer";
-
-      if (ticketSummary && !ticketSummary.value) {
-        const conv = getActiveConversation();
-        const lastUserMsg = conv ? [...conv.messages].reverse().find((m) => m.who === "user") : null;
-        if (lastUserMsg) {
-          ticketSummary.value = `Inquiry regarding: "${lastUserMsg.text}"`;
-        }
-      }
-    }
-  }
-  window.switchTicketTab = switchTicketTab;
-
-  function openTicketModal(initialTab = "history") {
-    if (!ticketModal) return;
-    loadTickets();
-
-    // Default to history if tickets exist, otherwise create
-    const targetTab = initialTab === "create" || supportTickets.length === 0 ? "create" : "history";
-    switchTicketTab(targetTab);
-
-    ticketModal.classList.add("open");
-    ticketModal.setAttribute("aria-hidden", "false");
-  }
-
-  function closeTicketModal() {
-    if (ticketModal) {
-      ticketModal.classList.remove("open");
-      ticketModal.setAttribute("aria-hidden", "true");
+  function closeAdmissionModal() {
+    if (admissionModal) {
+      admissionModal.classList.remove("open");
+      admissionModal.setAttribute("aria-hidden", "true");
     }
   }
 
-  if (sidebarTicketsBtn) sidebarTicketsBtn.addEventListener("click", () => openTicketModal("history"));
-  if (dockTicketBtn) dockTicketBtn.addEventListener("click", () => openTicketModal("create"));
-
-  if (tabTicketHistoryBtn) tabTicketHistoryBtn.addEventListener("click", () => switchTicketTab("history"));
-  if (tabTicketCreateBtn) tabTicketCreateBtn.addEventListener("click", () => switchTicketTab("create"));
-
-  if (ticketCloseXBtn) ticketCloseXBtn.addEventListener("click", closeTicketModal);
-  if (ticketCancelBtn) ticketCancelBtn.addEventListener("click", closeTicketModal);
-
-  if (ticketModal) {
-    ticketModal.addEventListener("click", (e) => {
-      if (e.target === ticketModal) closeTicketModal();
+  if (openAdmissionModalBtn) openAdmissionModalBtn.addEventListener("click", openAdmissionModal);
+  if (openAdmissionModalHomeBtn) openAdmissionModalHomeBtn.addEventListener("click", openAdmissionModal);
+  if (sidebarOpenDeskBtn) sidebarOpenDeskBtn.addEventListener("click", openAdmissionModal);
+  if (admissionCloseBtn) admissionCloseBtn.addEventListener("click", closeAdmissionModal);
+  if (admissionModal) {
+    admissionModal.addEventListener("click", (e) => {
+      if (e.target === admissionModal) closeAdmissionModal();
     });
   }
 
-  // Ticket Status Filter Pills
-  document.querySelectorAll(".status-filter-pill").forEach((pill) => {
-    if (pill.id === "delete-all-tickets-btn") return;
-    pill.addEventListener("click", () => {
-      document.querySelectorAll(".status-filter-pill").forEach((p) => {
-        if (p.id !== "delete-all-tickets-btn") p.classList.remove("active");
-      });
-      pill.classList.add("active");
-      currentTicketFilter = pill.getAttribute("data-filter") || "all";
-      renderTicketCards();
-    });
-  });
+  /* ================= GUEST ENTRY HANDLER ================= */
+  const guestEnterHomeBtn = document.getElementById("guest-enter-home-btn");
+  const guestEnterModalBtn = document.getElementById("guest-enter-modal-btn");
 
-  // Delete All Tickets Action
-  const deleteAllTicketsBtn = document.getElementById("delete-all-tickets-btn");
-  if (deleteAllTicketsBtn) {
-    deleteAllTicketsBtn.addEventListener("click", () => {
-      if (supportTickets.length === 0) {
-        showToast("No support tickets to delete.");
-        return;
-      }
-      if (confirm(`Are you sure you want to permanently delete all ${supportTickets.length} support ticket(s)?`)) {
-        supportTickets = [];
-        saveTickets();
-        renderTicketCards();
-        showToast("All support tickets deleted!");
-      }
-    });
+  function enterAsGuest() {
+    updateCustomerName("Guest Aspirant");
+    closeNameModal();
+    showChatViewDirect();
+    showToast("👋 Welcome! You are chatting as Guest.");
   }
 
-  // Ticket Search
-  if (ticketHistorySearch) {
-    ticketHistorySearch.addEventListener("input", () => {
-      currentTicketSearch = ticketHistorySearch.value;
-      renderTicketCards();
-    });
-  }
+  if (guestEnterHomeBtn) guestEnterHomeBtn.addEventListener("click", enterAsGuest);
+  if (guestEnterModalBtn) guestEnterModalBtn.addEventListener("click", enterAsGuest);
 
-  if (ticketSubmitBtn) {
-    ticketSubmitBtn.addEventListener("click", () => {
-      const ticketId = generatedTicketId ? generatedTicketId.textContent : "#VB-" + Math.floor(10000 + Math.random() * 90000);
-      const cat = ticketCategory ? ticketCategory.value : "General Support";
-      const priority = ticketPriority ? ticketPriority.value : "Normal";
-      const summaryText = ticketSummary ? ticketSummary.value.trim() : "";
-
-      const newTicket = {
-        id: ticketId,
-        customerName: customerName || "Customer",
-        category: cat,
-        priority: priority,
-        summary: summaryText || "Customer support case escalation",
-        status: "Open",
-        createdAt: new Date().toLocaleDateString(undefined, {
-          month: "short",
-          day: "numeric",
-          hour: "2-digit",
-          minute: "2-digit",
-        }),
-        conversationId: activeConvId,
-      };
-
-      supportTickets.unshift(newTicket);
-      saveTickets();
-
-      if (ticketSummary) ticketSummary.value = "";
-      closeTicketModal();
-      showToast(`Support Ticket ${ticketId} created & logged!`);
-
-      const conv = getActiveConversation();
-      if (conv) {
-        const ticketBotMsg = {
-          id: "t_" + Date.now(),
-          who: "bot",
-          text: `🎫 Support Ticket (${ticketId}) has been logged for ${customerName || "Customer"}.\n\n• Category: ${cat}\n• Priority Level: ${priority}\n• Status: 🟢 Open (Escalated to Tier-2 Support Queue)\n\nOur specialists have received your inquiry. You can track this anytime in your Support Tickets tab!`,
-          translation: `Formal Support Ticket (${ticketId}) has been escalated with ${priority} priority.`,
-          language: conv.primaryLanguage || "English",
-          lang_code: window.voiceLang || "en-US",
-          detected_language: conv.activeLang || "en",
-          intent: "Ticket Escalation",
-          sentiment: "Positive",
-          suggestions: ["Check ticket status", "Track order", "Return to chat"],
-          timestamp: formatTime(),
-        };
-        conv.messages.push(ticketBotMsg);
-        saveConversations();
-        appendMessageElement(ticketBotMsg);
-        scrollToBottom();
+  /* ================= CELESTIAL WELCOMING ENTRY SOUND ================= */
+  let audioCtxInstance = null;
+  function getAudioContext() {
+    if (!audioCtxInstance) {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      if (AudioCtx) {
+        audioCtxInstance = new AudioCtx();
       }
-    });
+    }
+    if (audioCtxInstance && audioCtxInstance.state === "suspended") {
+      audioCtxInstance.resume();
+    }
+    return audioCtxInstance;
   }
 
   function playCuteEntrySound() {
     try {
-      const AudioContext = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContext) return;
-      const ctx = new AudioContext();
-      const notes = [523.25, 659.25, 783.99, 1046.50];
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      // Celestial crystal chime arpeggio: C5 (523Hz), E5 (659Hz), G5 (784Hz), B5 (988Hz), C6 (1046Hz), E6 (1318Hz)
+      const notes = [523.25, 659.25, 783.99, 987.77, 1046.50, 1318.51];
+      const startT = ctx.currentTime + 0.05;
+
       notes.forEach((freq, idx) => {
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(freq, ctx.currentTime + idx * 0.08);
-        gain.gain.setValueAtTime(0, ctx.currentTime + idx * 0.08);
-        gain.gain.linearRampToValueAtTime(0.15, ctx.currentTime + idx * 0.08 + 0.02);
-        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.08 + 0.35);
+        osc.frequency.setValueAtTime(freq, startT + idx * 0.07);
+
+        gain.gain.setValueAtTime(0, startT + idx * 0.07);
+        gain.gain.linearRampToValueAtTime(0.18, startT + idx * 0.07 + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.001, startT + idx * 0.07 + 0.45);
+
         osc.connect(gain);
         gain.connect(ctx.destination);
-        osc.start(ctx.currentTime + idx * 0.08);
-        osc.stop(ctx.currentTime + idx * 0.08 + 0.4);
+        osc.start(startT + idx * 0.07);
+        osc.stop(startT + idx * 0.07 + 0.5);
       });
-    } catch(err) {}
+
+      triggerMascotGreeting("Welcome to SRM ETECH! 🎓✨ Ask me anything!");
+    } catch (_err) {}
   }
 
-  // Movable / Draggable Lexa Mascot
+  function playCuteChirpSound() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const notes = [880.0, 1174.66];
+      const startT = ctx.currentTime + 0.02;
+
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, startT + idx * 0.09);
+        gain.gain.setValueAtTime(0, startT + idx * 0.09);
+        gain.gain.linearRampToValueAtTime(0.2, startT + idx * 0.09 + 0.01);
+        gain.gain.exponentialRampToValueAtTime(0.001, startT + idx * 0.09 + 0.22);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(startT + idx * 0.09);
+        osc.stop(startT + idx * 0.09 + 0.25);
+      });
+    } catch (_err) {}
+  }
+
+  /* ================= MOVABLE / DRAGGABLE CUTEST BOBA-EYED LEXA MASCOT ================= */
   const lexaWidget = document.getElementById("lexa-mascot-widget");
+  const lexaBubble = document.getElementById("lexa-speech-bubble");
+  const lexaBubbleText = document.getElementById("lexa-bubble-text");
+
+  const MASCOT_TIPS = [
+    "Hi! I'm Lexa 🎓 Ask in any of the 23 languages!",
+    "SRM CSE (ETECH) has dedicated NVIDIA GPU AI labs! ⚡",
+    "We maintain a favorable 15:1 student-faculty mentorship ratio! 👩‍🏫",
+    "95%+ placement rate with Google, Microsoft, Amazon & Zoho! 🚀",
+    "Reach Admission Desk: 044 4396 9956 / +91 78239 41999! 📞",
+    "B.Tech specializations in AI, Data Science, Cyber Security & IoT! 💻",
+    "Drag me anywhere across your screen! ✥✨"
+  ];
+  let mascotTipIdx = 0;
+
+  function triggerMascotGreeting(customText) {
+    if (!lexaWidget) return;
+    lexaWidget.classList.remove("happy-bounce");
+    void lexaWidget.offsetWidth;
+    lexaWidget.classList.add("happy-bounce");
+
+    if (lexaBubble && lexaBubbleText) {
+      lexaBubbleText.textContent = customText || MASCOT_TIPS[mascotTipIdx % MASCOT_TIPS.length];
+      lexaBubble.classList.add("visible");
+      setTimeout(() => {
+        if (!lexaWidget.matches(":hover")) {
+          lexaBubble.classList.remove("visible");
+        }
+      }, 4500);
+    }
+  }
+
   if (lexaWidget) {
     let isDragging = false;
-    let startX, startY, initialX, initialY;
+    let hasMoved = false;
+    let startX = 0, startY = 0, initialX = 0, initialY = 0;
 
     lexaWidget.addEventListener("pointerdown", (e) => {
       isDragging = true;
+      hasMoved = false;
       startX = e.clientX;
       startY = e.clientY;
       const rect = lexaWidget.getBoundingClientRect();
       initialX = rect.left;
       initialY = rect.top;
+
       lexaWidget.style.right = "auto";
       lexaWidget.style.bottom = "auto";
       lexaWidget.style.left = initialX + "px";
       lexaWidget.style.top = initialY + "px";
-      lexaWidget.setPointerCapture(e.pointerId);
+      lexaWidget.classList.add("is-dragging");
+      try { lexaWidget.setPointerCapture(e.pointerId); } catch (_e) {}
     });
 
     lexaWidget.addEventListener("pointermove", (e) => {
       if (!isDragging) return;
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
-      lexaWidget.style.left = (initialX + dx) + "px";
-      lexaWidget.style.top = (initialY + dy) + "px";
+
+      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
+        hasMoved = true;
+      }
+
+      const rect = lexaWidget.getBoundingClientRect();
+      const clampX = Math.max(10, Math.min(window.innerWidth - rect.width - 10, initialX + dx));
+      const clampY = Math.max(10, Math.min(window.innerHeight - rect.height - 10, initialY + dy));
+
+      lexaWidget.style.left = clampX + "px";
+      lexaWidget.style.top = clampY + "px";
     });
 
     lexaWidget.addEventListener("pointerup", (e) => {
+      if (!isDragging) return;
       isDragging = false;
-      try { lexaWidget.releasePointerCapture(e.pointerId); } catch(err){}
+      lexaWidget.classList.remove("is-dragging");
+      try { lexaWidget.releasePointerCapture(e.pointerId); } catch (_e) {}
+
+      if (!hasMoved) {
+        playCuteChirpSound();
+        mascotTipIdx++;
+        triggerMascotGreeting(MASCOT_TIPS[mascotTipIdx % MASCOT_TIPS.length]);
+      }
+    });
+
+    lexaWidget.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        playCuteChirpSound();
+        mascotTipIdx++;
+        triggerMascotGreeting(MASCOT_TIPS[mascotTipIdx % MASCOT_TIPS.length]);
+      }
     });
   }
 
@@ -2333,8 +2109,7 @@
   applySettings(savedSettings);
   updateCustomerName(customerName);
   loadConversations();
-  loadTickets();
-  renderSidebarHistory();
+    renderSidebarHistory();
   renderActiveConversation();
   startVisualizer();
 

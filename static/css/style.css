@@ -185,8 +185,9 @@ h1, h2, h3, h4, .brand-name, .hero-title, .nav-brand-title {
 
 /* ================= SCREEN 1: MINIMALIST HOME VIEW ================= */
 #home-view {
-  background: radial-gradient(circle at 50% 20%, rgba(59, 130, 246, 0.08), transparent 60%),
-              radial-gradient(circle at 80% 80%, rgba(6, 182, 212, 0.06), transparent 50%),
+  background: radial-gradient(circle at 50% 15%, rgba(192, 132, 252, 0.14), transparent 55%),
+              radial-gradient(circle at 85% 80%, rgba(232, 121, 249, 0.08), transparent 50%),
+              radial-gradient(circle at 15% 85%, rgba(124, 58, 237, 0.1), transparent 50%),
               var(--bg-core);
 }
 
@@ -2618,7 +2619,7 @@ kbd {
 .starter-voice-control .gender-segment-btn.active {
   border-color: var(--accent-primary);
   background: var(--accent-primary-subtle);
-  box-shadow: 0 0 0 2px rgba(59, 130, 246, 0.3);
+  box-shadow: 0 0 0 2px var(--accent-primary-glow);
 }
 .starter-voice-control .segment-icon {
   font-size: 24px;
@@ -3131,70 +3132,209 @@ kbd {
 
 
 
-/* ===== SRM LEXA — Mascot & Admission Desk Styles ===== */
+/* ===== SRM LEXA — Cutest Boba-Eyed Floating & Movable Mascot ===== */
 .lexa-mascot-widget {
   position: fixed;
   bottom: 24px;
-  right: 24px;
-  z-index: 999;
+  right: 28px;
+  z-index: 9999;
   display: flex;
   flex-direction: column;
   align-items: center;
-  animation: lexaFloat 3s ease-in-out infinite;
-  cursor: pointer;
-  filter: drop-shadow(0 10px 25px rgba(185, 28, 28, 0.4));
+  cursor: grab;
+  user-select: none;
+  touch-action: none;
+  transition: transform 0.15s var(--ease), filter 0.2s var(--ease);
+}
+.lexa-mascot-widget:active {
+  cursor: grabbing;
+}
+.lexa-mascot-widget.is-dragging {
+  cursor: grabbing !important;
+  transition: none !important;
+  filter: drop-shadow(0 16px 36px rgba(192, 132, 252, 0.6)) scale(1.08) !important;
+}
+
+.lexa-mascot-inner {
+  position: relative;
+  animation: lexaFloat 3.2s ease-in-out infinite;
   transition: transform 0.2s var(--ease);
 }
-.lexa-mascot-widget:hover {
+.lexa-mascot-widget:hover .lexa-mascot-inner {
   transform: scale(1.08) translateY(-4px);
 }
-.lexa-avatar-bubble {
-  width: 68px;
-  height: 68px;
-  border-radius: 50%;
-  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 32px;
-  box-shadow: 0 10px 30px rgba(185, 28, 28, 0.5);
-  position: relative;
-  border: 3px solid rgba(255, 255, 255, 0.4);
+
+.lexa-mascot-widget.happy-bounce .lexa-mascot-inner {
+  animation: lexaBounceJoy 0.6s var(--ease);
+}
+
+/* Dynamic speech bubble over mascot */
+.lexa-speech-bubble {
+  position: absolute;
+  bottom: 100%;
+  margin-bottom: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-active);
+  color: var(--text-primary);
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 6px 12px;
+  border-radius: 12px;
+  white-space: nowrap;
+  box-shadow: 0 8px 24px -4px rgba(147, 51, 234, 0.35);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(6px) scale(0.95);
+  transition: opacity 0.25s var(--ease), transform 0.25s var(--ease);
+  z-index: 10000;
+}
+.lexa-speech-bubble::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  border-width: 5px;
+  border-style: solid;
+  border-color: var(--border-active) transparent transparent transparent;
+}
+.lexa-speech-bubble.visible,
+.lexa-mascot-widget:hover .lexa-speech-bubble {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+/* SVG mascot animations */
+.lexa-svg-mascot {
+  overflow: visible;
+  filter: drop-shadow(0 8px 24px rgba(147, 51, 234, 0.35));
 }
 .lexa-boba-eyes {
-  position: absolute;
-  top: 24px;
-  display: flex;
-  gap: 10px;
-  align-items: center;
-  justify-content: center;
+  transform-origin: 60px 62px;
+  animation: bobaBlink 4.2s infinite;
 }
-.lexa-boba-eyes span {
-  width: 8px;
-  height: 13px;
-  background: #ffffff;
-  border-radius: 50%;
-  animation: lexaBlink 4s infinite;
-  box-shadow: 0 0 6px rgba(0,0,0,0.6);
+.lexa-tassel-string, .lexa-tassel-ball {
+  transform-origin: 60px 25px;
+  animation: tasselSway 3.2s ease-in-out infinite;
 }
+.lexa-paw-left {
+  transform-origin: 22px 74px;
+  animation: pawWave 2s ease-in-out infinite;
+}
+.lexa-ground-shadow {
+  transform-origin: 60px 112px;
+  animation: shadowPulse 3.2s ease-in-out infinite;
+}
+
 .lexa-tag-pill {
-  margin-top: 6px;
+  margin-top: 4px;
   background: var(--bg-card);
   border: 1px solid var(--border-light);
   color: var(--text-primary);
   font-size: 11px;
   font-weight: 700;
-  padding: 4px 12px;
+  padding: 3px 10px;
   border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.25);
-  white-space: nowrap;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  backdrop-filter: blur(8px);
+}
+.lexa-sparkle {
+  color: var(--accent-gold);
+}
+.drag-hint-icon {
+  font-size: 10px;
+  opacity: 0.6;
 }
 
+@keyframes lexaFloat {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-7px); }
+}
+@keyframes lexaBounceJoy {
+  0% { transform: scale(1) translateY(0); }
+  35% { transform: scale(1.22, 0.82) translateY(5px); }
+  65% { transform: scale(0.9, 1.15) translateY(-14px); }
+  85% { transform: scale(1.05, 0.95) translateY(-2px); }
+  100% { transform: scale(1) translateY(0); }
+}
+@keyframes bobaBlink {
+  0%, 93%, 97%, 100% { transform: scaleY(1); }
+  95% { transform: scaleY(0.08); }
+}
+@keyframes tasselSway {
+  0%, 100% { transform: rotate(0deg); }
+  50% { transform: rotate(9deg); }
+}
+@keyframes pawWave {
+  0%, 100% { transform: rotate(-15deg); }
+  50% { transform: rotate(8deg); }
+}
+@keyframes shadowPulse {
+  0%, 100% { transform: scale(1); opacity: 0.3; }
+  50% { transform: scale(0.85); opacity: 0.15; }
+}
+
+/* Hero Lexa meaning pill */
+.hero-lexa-meaning-pill {
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  font-size: 13px;
+  color: var(--text-secondary);
+  margin-bottom: 14px;
+  box-shadow: 0 4px 16px rgba(124, 58, 237, 0.1);
+}
+.lexa-acronym strong {
+  color: var(--accent-primary);
+}
+
+/* Hero direct admission banner */
+.hero-admission-contacts-banner {
+  margin-top: 24px;
+  padding: 10px 18px;
+  background: rgba(192, 132, 252, 0.08);
+  border: 1px solid var(--border-light);
+  border-radius: 14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+.desk-badge {
+  font-weight: 700;
+  color: var(--text-primary);
+}
+.desk-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.desk-link:hover {
+  color: var(--accent-primary-hover);
+  text-decoration: underline;
+}
+.desk-link.bold-link {
+  font-weight: 700;
+}
+.desk-sep {
+  opacity: 0.4;
+}
+
+/* Sidebar admission desk */
 .sidebar-admission-desk {
   margin: 12px 14px;
   padding: 12px;
-  background: rgba(185, 28, 28, 0.08);
-  border: 1px solid rgba(185, 28, 28, 0.25);
+  background: rgba(147, 51, 234, 0.08);
+  border: 1px solid var(--border-light);
   border-radius: 12px;
   font-size: 11.5px;
   color: var(--text-secondary);
@@ -3209,53 +3349,34 @@ kbd {
 }
 .admission-desk-detail {
   margin-top: 3px;
-  word-break: break-all;
 }
-
-@keyframes lexaFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+.admission-desk-detail a {
+  color: var(--text-primary);
+  text-decoration: none;
 }
-@keyframes lexaBlink {
-  0%, 90%, 100% { transform: scaleY(1); }
-  95% { transform: scaleY(0.1); }
+.admission-desk-detail a:hover {
+  color: var(--accent-primary);
+  text-decoration: underline;
 }
-
-/* ===== SRM LEXA Mascot & Guest Entry Styles ===== */
-.lexa-mascot-widget {
-  position: fixed;
-  bottom: 24px;
-  right: 24px;
-  z-index: 999;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  animation: lexaFloat 3s ease-in-out infinite;
-  cursor: pointer;
-  filter: drop-shadow(0 10px 25px rgba(185, 28, 28, 0.35));
-  transition: transform 0.2s var(--ease);
-}
-.lexa-mascot-widget:hover {
-  transform: scale(1.08) translateY(-4px);
-}
-.lexa-svg-mascot {
-  width: 72px;
-  height: 72px;
-  animation: lexaBlinkEyes 4s infinite;
-}
-.lexa-tag-pill {
-  margin-top: 6px;
-  background: var(--bg-card);
+.sidebar-desk-cta-btn {
+  margin-top: 8px;
+  width: 100%;
+  background: var(--accent-primary-subtle);
   border: 1px solid var(--border-light);
   color: var(--text-primary);
   font-size: 11px;
   font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 14px;
-  box-shadow: 0 4px 15px rgba(0,0,0,0.25);
-  white-space: nowrap;
+  padding: 5px 8px;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.sidebar-desk-cta-btn:hover {
+  background: var(--accent-primary);
+  color: #ffffff;
 }
 
+/* Guest Enter Button */
 .guest-enter-container {
   margin-top: 10px;
   display: flex;
@@ -3279,7 +3400,174 @@ kbd {
   color: var(--text-primary);
 }
 
-@keyframes lexaFloat {
-  0%, 100% { transform: translateY(0px); }
-  50% { transform: translateY(-8px); }
+/* Dedicated Admission Desk Modal */
+.admission-modal-card {
+  max-width: 580px !important;
+  width: 92% !important;
 }
+.admission-modal-title-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.modal-crest-icon {
+  font-size: 28px;
+}
+.admission-modal-body {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.admission-contacts-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+.contact-card {
+  display: flex;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  align-items: flex-start;
+  transition: border-color 0.2s var(--ease);
+}
+.contact-card:hover {
+  border-color: var(--border-active);
+}
+.contact-card.highlight-card {
+  background: rgba(147, 51, 234, 0.08);
+  border-color: var(--border-active);
+}
+.contact-icon {
+  font-size: 24px;
+  line-height: 1;
+}
+.contact-info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+}
+.contact-info strong {
+  font-size: 13.5px;
+  color: var(--text-primary);
+}
+.contact-numbers {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 15px;
+  font-family: "JetBrains Mono", monospace;
+  font-weight: 600;
+}
+.contact-link {
+  color: var(--accent-primary);
+  text-decoration: none;
+  transition: color 0.15s ease;
+}
+.contact-link:hover {
+  color: var(--accent-primary-hover);
+  text-decoration: underline;
+}
+.bold-phone {
+  font-size: 16px;
+  color: var(--text-primary);
+}
+.contact-sub {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.contact-actions-row {
+  display: flex;
+  gap: 8px;
+  margin-top: 6px;
+}
+.contact-action-btn {
+  padding: 6px 12px;
+  background: var(--accent-primary);
+  color: #ffffff;
+  border-radius: 8px;
+  font-size: 12px;
+  font-weight: 700;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  transition: background 0.15s ease;
+}
+.contact-action-btn:hover {
+  background: var(--accent-primary-hover);
+}
+.whatsapp-btn {
+  background: #10b981;
+}
+.whatsapp-btn:hover {
+  background: #059669;
+}
+.campus-address-text {
+  font-size: 12.5px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+.campus-address-text em {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.admission-modal-brochure-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 14px 16px;
+  background: rgba(192, 132, 252, 0.08);
+  border: 1px dashed var(--border-light);
+  border-radius: 14px;
+}
+.brochure-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.brochure-meta strong {
+  font-size: 13px;
+  color: var(--text-primary);
+}
+.brochure-meta span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.download-brochure-cta {
+  white-space: nowrap;
+  font-size: 12px;
+  padding: 8px 14px;
+}
+
+/* Header Admission Desk Button */
+.studio-pill-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  background: rgba(147, 51, 234, 0.12);
+  border: 1px solid var(--border-light);
+  border-radius: 20px;
+  color: var(--text-primary);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.2s var(--ease);
+}
+.studio-pill-cta:hover {
+  background: var(--accent-primary);
+  color: #ffffff;
+  border-color: var(--accent-primary);
+}
+
+.admission-desk-link {
+  font-size: 13px;
+  font-weight: 700;
+}
+
