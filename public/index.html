@@ -173,7 +173,12 @@
 
         <!-- History List -->
         <div class="sidebar-scrollable">
-          <div class="sidebar-category-label">Chat History</div>
+          <div class="sidebar-category-header">
+            <span class="sidebar-category-label">Chat History</span>
+            <button id="delete-all-history-btn" class="sidebar-delete-all-btn" type="button" title="Delete all conversations in history">
+              🗑️ Delete All
+            </button>
+          </div>
           <div id="history-list" class="history-list" role="list">
             <!-- Populated dynamically -->
           </div>
@@ -693,7 +698,7 @@
   <div id="clear-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card confirm-modal">
       <div class="modal-header">
-        <h3>Clear Conversation</h3>
+        <h3>Clear Current Chat</h3>
       </div>
       <div class="modal-body">
         <p>Are you sure you want to clear this conversation? All messages in this chat session will be removed.</p>
@@ -701,6 +706,22 @@
       <div class="modal-footer">
         <button id="clear-cancel" class="nav-ghost-btn" type="button">Cancel</button>
         <button id="clear-confirm" class="danger-btn" type="button">Clear Chat</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete All Conversations History Modal -->
+  <div id="delete-all-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card confirm-modal">
+      <div class="modal-header">
+        <h3>🗑️ Delete All Conversations</h3>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete all conversations from your history? All chat sessions and message logs will be permanently deleted.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="delete-all-cancel" class="nav-ghost-btn" type="button">Cancel</button>
+        <button id="delete-all-confirm" class="danger-btn" type="button">Delete All History</button>
       </div>
     </div>
   </div>

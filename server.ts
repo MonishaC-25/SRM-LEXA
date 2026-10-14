@@ -160,7 +160,12 @@ app.post(["/translate", "/api/translate"], apiRateLimiter(80, 60000), async (req
 
   try {
     const result = await translateText(text, targetLang);
-    return res.json(result);
+    return res.json({
+      translatedText: result.text,
+      text: result.text,
+      language: result.language,
+      lang_code: (result as any).lang_code || targetLang,
+    });
   } catch (error) {
     console.error("Translation error:", error);
     return res.status(500).json({ error: "Translation failed" });

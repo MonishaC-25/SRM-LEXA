@@ -129,6 +129,9 @@ const RESPONSE_CACHE = new Map<string, { result: AIResponseResult; timestamp: nu
 const MAX_CACHE_ENTRIES = 500;
 const CACHE_TTL_MS = 1000 * 60 * 60; // 1 hour TTL
 
+// In-Memory Session History for Instant Answer Repetition & Follow-up Context
+const LAST_SESSION_REPLIES = new Map<string, AIResponseResult>();
+
 // EXACTLY 23 OFFICIAL LANGUAGES: English + 22 Indian Regional Languages
 export const LANGUAGE_REGISTRY: Record<
   string,
@@ -166,51 +169,85 @@ Institution: SRM Institute of Science and Technology (SRMIST), Vadapalani Campus
 Department: Department of Computer Science and Engineering (Emerging Technologies) [CSE - ETECH].
 Website: https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies
 Tagline: "Your Language. Your Campus. Your Future."
-Mascot: Lexa — The cute, friendly, boba-eyed academic owl/chibi guide wearing a graduation cap.
+Mascot: Lexa — The intelligent, friendly academic guide owl with graduation cap.
+
+HEAD OF DEPARTMENT (HOD):
+- Dr. R. Chitra, Professor and Head of Department (HOD), Department of Computer Science and Engineering (Emerging Technologies).
+- Contact: admissions.vdp@srmist.edu.in | 044 4396 9956
+
+DISTINGUISHED FACULTY MEMBERS & SPECIALIZATIONS:
+- Dr. R. Chitra – Professor & HOD (CSE Emerging Technologies)
+- Dr. J. Arun Nehru – Associate Professor (Computer Vision, Artificial Intelligence, Image and Video Processing, Cloud Computing, Machine Learning, Deep Learning, Explainable AI / XAI, Cybersecurity & Cryptography)
+- Dr. N. Bharathi Gopalsamy – Associate Professor (High Performance Computing, Artificial Intelligence, Security in IoT, Cloud Computing, Machine Learning, Deep Learning, Big Data, Blockchain)
+- Dr. C. F. Theresa Cenate – Assistant Professor (Selection Grade)
+- Ms. M. Kavitha – Assistant Professor (Junior Grade) (Computer Vision, AI, Image and Video Processing, Cloud Computing, Machine Learning, Deep Learning)
+- Ms. R. Praba – Assistant Professor (Junior Grade) (Deep Learning, Machine Learning)
+- Ms. S. Dhivya – Assistant Professor (Junior Grade) (Artificial Intelligence, Machine Learning, Internet of Things, Quantum Computing, Federated Learning)
+- Ms. S. Poornima – Assistant Professor (Junior Grade) (Remote Sensing, AI, Image Processing, Machine Learning, Deep Learning, Computer Vision)
+- Dr. Golda Dilip – Professor & Head of CSE (Data Mining and Analytics, Network Security)
+
+STUDENT-TO-FACULTY RATIO & COUNSELING:
+- 15:1 Student-to-Faculty ratio ensuring close personalized mentorship.
+- Proctor-Ward System: Dedicated faculty mentor assigned to each student for 4 years of academic, technical, and career guidance.
+
+5 STATE-OF-THE-ART LABORATORIES:
+1. James Gosling Lab:
+   - Configuration A: HP Pro Desktop PCs powered by HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 1 TB HDD, HP 19.5" monitors.
+   - Configuration B: HP Processor 12th Gen Intel® Core™ i7-12700, 8 GB RAM, 1 TB HDD.
+2. Apple iMac Lab:
+   - Apple iMac M3 Desktop PCs with 24" 4.5K Retina Displays, Apple M3 Chip (8-core CPU / 10-core GPU), 16 GB Unified Memory, 512 GB SSD Storage.
+3. Alan Turing Lab:
+   - Dell OptiPlex 7060 PCs, HP PRO INTEL CORE PCs, and HP 202GT MT Business PCs.
+4. AI & High-Performance GPU Computing Lab:
+   - Dedicated NVIDIA RTX AI accelerated workstations for deep learning, computer vision, transformers, and NLP research.
+5. IoT & Prototyping Innovation Lab:
+   - Sensor suites, Raspberry Pi 4/5, Arduino, LoRaWAN gateways, robotics, and drone prototyping setups.
+*All labs feature gigabit internet, Wi-Fi 6, and are utilized for practical coursework, research projects, hackathons, and placement drives.*
 
 ACADEMIC PROGRAMS & SPECIALIZATIONS:
-1. B.Tech Computer Science and Engineering (Emerging Technologies):
-   - Specialization thrust areas: Artificial Intelligence (AI), Machine Learning (ML), Data Science, Cyber Security & Ethical Hacking, Cloud Computing & DevOps, Internet of Things (IoT), Blockchain Technologies, AR/VR.
-   - Curriculum features: Industry 4.0/5.0 aligned, Choice Based Credit System (CBCS), Outcome-Based Education (OBE), interdisciplinary capstone projects, integrated industry certifications (AWS, Google Cloud, Cisco, Microsoft, IBM).
-   - Duration: 4 Years (8 Semesters).
-
-INFRASTRUCTURE & LABS:
-- Specialized GPU Computing Lab equipped with high-density NVIDIA RTX and AI accelerators for deep learning, computer vision, and NLP research.
-- IoT & Robotics Innovation Lab with sensor suites, Raspberry Pi, Arduino, LoRaWAN kits, and drone prototyping setups.
-- Cloud Computing & Big Data Analytics Research Lab.
-- Cyber Security & Defense Sandbox Lab for penetration testing and cryptography.
-- Smart air-conditioned classrooms with interactive digital podiums, acoustic design, ergonomic seating, and high-speed campus Wi-Fi 6.
-- Departmental Library & Digital Knowledge Hub with access to IEEE Xplore, ACM Digital Library, Scopus, ScienceDirect, and Springer.
-- SRM Innovation & Incubation Center (SIIC) supporting student startups and patent development.
-
-FACULTY EXCELLENCE:
-- 100% of faculty members are Ph.D. holders or actively pursuing doctoral research from prestigious institutions (IITs, NITs, SRMIST, Anna University).
-- High research output in top-tier SCI/Scopus indexed journals, funded research projects, and intellectual property/patent filings.
-- Research groups: Generative AI & LLMs, Computer Vision & Transformers, Quantum Cryptography, Biomedical Data Analytics, Edge AI & IoT.
-
-STUDENT-TO-FACULTY RATIO:
-- Favorable 15:1 Student-to-Faculty ratio ensuring personalized attention.
-- Proctor-Ward System: Each student is assigned a dedicated faculty mentor (proctor) who monitors academic progress, mental well-being, and career planning throughout the 4 years.
-
-STUDENT ACHIEVEMENTS & CAMPUS LIFE:
-- Consistent top winners at National Hackathons including Smart India Hackathon (SIH), UNESCO India-Africa Hackathon, and regional ACM-ICPC rounds.
-- Dynamic student chapters: IEEE Computer Society, ACM Student Chapter, Google Developer Student Club (GDSC), Coding Club, and Cyber Security Guild.
-- Annual national tech symposiums, code sprints, and ideathons.
+- B.Tech in Computer Science and Engineering (Emerging Technologies):
+  Specialization Tracks:
+  • Artificial Intelligence (AI) & Machine Learning (ML)
+  • Data Science & Big Data Analytics
+  • Cyber Security & Privacy / Ethical Hacking
+  • Cloud Computing & DevOps
+  • Internet of Things (IoT) & Edge Computing
+  • Extended Reality (AR / VR / MR)
+  • Quantum Computing & Blockchain Technologies
+- Duration: 4 Years (8 Semesters)
+- Curriculum: Industry 4.0/5.0 aligned, Choice-Based Credit System (CBCS), Outcome-Based Education (OBE), with industry certifications (AWS, Google Cloud, Cisco, Microsoft, IBM).
 
 PLACEMENTS & TOP RECRUITERS:
-- Over 95% placement consistency for eligible CSE students.
-- Marquee Dream & Super Dream recruiters: Google, Microsoft, Amazon, Adobe, PayPal, Cisco, Barclays, Morgan Stanley, TCS (Digital/Ninja), Cognizant, Infosys, Zoho, LTIMindtree, Capgemini.
-- Highest CTC offered: 40+ LPA. Average CTC ranges between 7.5 to 9.5 LPA.
+- Placement Record: Over 95% placement consistency for eligible students.
+- Highest Salary Package: ₹40+ LPA.
+- Average Salary Package: ₹7.5 LPA to ₹9.5 LPA.
+- Marquee Recruiters: Google, Microsoft, Amazon, Adobe, PayPal, Cisco, Barclays, Morgan Stanley, TCS (Digital/Ninja), Cognizant, Infosys, Zoho, LTIMindtree, Capgemini.
 
 ADMISSION PROCESS & ELIGIBILITY:
-- Eligibility: Pass in 10+2 / Higher Secondary Exam with Physics, Chemistry, and Mathematics (PCM) with a minimum aggregate of 50-60%.
-- Admission Pathway: Through SRMJEEE (SRM Joint Engineering Entrance Examination) counseling or merit-based direct counseling.
+- Eligibility: Pass in 10+2 (Higher Secondary) with Physics, Chemistry, and Mathematics (PCM) with a minimum aggregate of 50% to 60%.
+- Admission Mode: Selection through SRMJEEE (SRM Joint Engineering Entrance Examination) counseling or merit-based direct counseling.
+- Official Application Portal: https://www.srmist.edu.in/admission-india/
+
+TUITION FEES & SCHOLARSHIPS:
+- Annual Tuition Fee: Typically ₹3,00,000 to ₹4,00,000 per year depending on the counseling category/quota.
+- Scholarships: Merit waivers based on top SRMJEEE ranks, CBSE/State board toppers, and sports excellence.
+
+HOSTEL & CAMPUS FACILITIES:
+- Hostels: Separate secure AC and non-AC hostels for boys and girls near campus with 24/7 security, high-speed Wi-Fi, power backup, and multi-cuisine North & South Indian mess.
+- Classrooms: Fully air-conditioned digital smart classrooms with interactive podiums.
+- Library: Digital library with access to IEEE Xplore, ACM Digital Library, Scopus, and Springer.
+
+CAMPUS LOCATION & METRO CONNECTIVITY:
+- Address: SRMIST Vadapalani Campus, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026, Tamil Nadu.
+- Metro: Directly adjacent to Vadapalani Metro Station (Green Line, 2-minute walk).
+- Landmarks: 400m from Nexus Vijaya Mall and SIMS Hospital.
+- Distance: 12 km from Chennai International Airport (MAA); 11 km from Chennai Central Railway Station (MAS).
 
 ADMISSION DESK CONTACT INFORMATION:
 - Landline Phone: 044 4396 9956 / 044 4396 9966
 - Mobile & WhatsApp: +91 78239 41999
 - Official Admission Email: admissions.vdp@srmist.edu.in
-- Campus Address: SRMIST Vadapalani Campus, c, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026, Tamil Nadu (Next to Vadapalani Metro Station).
+- Working Hours: Monday to Saturday, 9:00 AM – 5:00 PM IST
 `;
 
 export function detectLanguageHeuristic(text: string): {
@@ -1036,66 +1073,208 @@ export async function processChatMessage(
     return finalResult;
   }
 
-  // 2. High-Fidelity Domain Fallback Engine for CSE ETECH
+  // 2. High-Fidelity Google Snippet Domain Engine for SRMIST Vadapalani CSE (ETECH)
   const lowerText = text.toLowerCase();
-  let topic: "courses" | "infrastructure" | "faculty" | "placements" | "contact" | "default" = "default";
 
-  if (/course|program|degree|specialization|curriculum|syllabus|b\.?tech|ai|ml|data\s*science|cyber|cloud|iot|பாடப்பிரிவு|படிப்பு|కోర్సు|पाठ्यक्रम/i.test(lowerText)) {
-    topic = "courses";
-  } else if (/lab|infrastructure|gpu|nvidia|facility|campus|classroom|library|ஆய்வகம்|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला/i.test(lowerText)) {
-    topic = "infrastructure";
-  } else if (/faculty|teacher|professor|hod|ratio|mentor|proctor|ஆசிரியர்|பேராசிரியர்|అధ్యాపకులు|फैकल्टी|शिक्षक/i.test(lowerText)) {
-    topic = "faculty";
-  } else if (/placement|job|salary|package|ctc|recruiter|company|google|amazon|வேலைவாய்ப்பு|ప్లేస్‌మెంట్|नौकरी/i.test(lowerText)) {
-    topic = "placements";
-  } else if (/contact|phone|mobile|call|email|address|desk|admissions?|apply|fees|சேர்க்கை|தொடர்பு|సంప్రదించండి|संपर्क/i.test(lowerText)) {
-    topic = "contact";
+  // Answer repetition check (if user asks to repeat or re-asks)
+  const isRepeatQuery = /^(repeat|say\s+that\s+again|tell\s+me\s+again|repeat\s+the\s+answer|what\s+did\s+you\s+say|once\s+more|one\s+more\s+time|can\s+you\s+repeat|மறுபடியும்\s+சொல்லுங்க|మళ్ళీ\s+చెప్పండి|दोबारा\s+बताओ|फिर\s+से\s+बताओ)/i.test(lowerText.trim());
+  const userKey = (name || "aspirant").toLowerCase();
+
+  if (isRepeatQuery && LAST_SESSION_REPLIES.has(userKey)) {
+    const prev = LAST_SESSION_REPLIES.get(userKey)!;
+    return {
+      ...prev,
+      reply: `Here is the answer repeated:\n\n${prev.reply}`,
+      latencyMs: Math.max(10, Date.now() - startTime),
+      cached: true,
+    };
   }
 
-  const langPack = RICH_ETECH_RESPONSES[activeLangCode] || RICH_ETECH_RESPONSES.en;
-  let replyText = "";
-  let transText = "";
+  // Question Intent Detection for SRMIST Vadapalani CSE Emerging Technologies
+  let intentCategory = "General Admission Inquiry";
+  let googleSnippetEnglish = "";
+  let suggestedFollowUps: string[] = [];
 
-  switch (topic) {
-    case "courses":
-      replyText = langPack.courses;
-      transText = langPack.transCourses;
-      break;
-    case "infrastructure":
-      replyText = langPack.infrastructure;
-      transText = langPack.transInfra;
-      break;
-    case "faculty":
-      replyText = langPack.faculty;
-      transText = langPack.transFaculty;
-      break;
-    case "placements":
-      replyText = langPack.placements;
-      transText = langPack.transPlacements;
-      break;
-    case "contact":
-      replyText = langPack.contact;
-      transText = langPack.transContact;
-      break;
-    default:
-      replyText = langPack.defaultGreeting;
-      transText = langPack.transDefault;
-      break;
+  if (/hod|head\s+of\s+(?:the\s+)?department|department\s+head|chitra|dr\.?\s*r\.?\s*chitra|தலைவர்|హెచ్‌ఓడి|विभाग\s+प्रमुख/i.test(lowerText)) {
+    intentCategory = "Head of Department (HOD)";
+    googleSnippetEnglish = `**Dr. R. Chitra** is the Professor and Head of the Department (HOD) of Computer Science and Engineering (Emerging Technologies) at SRMIST, Vadapalani Campus, Chennai.
+
+• **Designation**: Professor & HOD
+• **Department**: Computer Science & Engineering (Emerging Technologies) [CSE - ETECH]
+• **Institution**: SRM Institute of Science and Technology, Vadapalani Campus
+• **Academic & Research Leadership**: Artificial Intelligence, Machine Learning, Industry 5.0 OBE curriculum, and high-performance computing labs
+• **Official Contact**: admissions.vdp@srmist.edu.in | 044 4396 9956
+• **Office**: CSE (ETECH) Department, Vadapalani Campus, Chennai - 600026`;
+    suggestedFollowUps = ["Who are the faculty members?", "Tell me about the Apple iMac & James Gosling labs", "What specializations are offered?"];
+  } else if (/gosling|james\s+gosling|i5-14500|i7-12700/i.test(lowerText)) {
+    intentCategory = "James Gosling Laboratory";
+    googleSnippetEnglish = `**James Gosling Laboratory** — Department of CSE (Emerging Technologies):
+
+• **Hardware Setup 1**: HP Pro Desktop PCs powered by HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 1 TB HDD, and 19.5" HP Monitors.
+• **Hardware Setup 2**: HP Processor 12th Gen Intel® Core™ i7-12700, 8 GB RAM, and 1 TB HDD.
+• **Environment**: High-speed gigabit LAN, Wi-Fi 6, dual-boot Ubuntu Linux & Windows 11, Java SDK, Python 3.12, PyTorch, and IDE suites.
+• **Usage**: Object-oriented software development, data structures, algorithms, coding hackathons, and online placement aptitude drives.`;
+    suggestedFollowUps = ["Tell me about the Apple iMac lab", "Who is the HOD?", "What are the placement statistics?"];
+  } else if (/imac|apple\s+lab|mac\s+lab|apple\s+imac|retina\s+display/i.test(lowerText)) {
+    intentCategory = "Apple iMac Laboratory";
+    googleSnippetEnglish = `**Apple iMac Laboratory** — Department of CSE (Emerging Technologies):
+
+• **Workstations**: Apple iMac M3 Desktop PCs with 24-inch 4.5K Retina Displays.
+• **Processor & Specs**: Apple M3 Chip (8-core CPU / 10-core GPU), 16 GB Unified Memory, and 512 GB high-speed SSD Storage.
+• **Software Stack**: macOS Sequoia, Xcode, Swift, CoreML, iOS/iPadOS simulator, PyTorch, and multimedia suites.
+• **Research Focus**: iOS application engineering, edge machine learning, AR/VR graphics, UI/UX prototyping, and AI research projects.`;
+    suggestedFollowUps = ["Tell me about the James Gosling lab", "What specializations are offered?", "How to contact admission desk?"];
+  } else if (/turing|alan\s+turing|optiplex/i.test(lowerText)) {
+    intentCategory = "Alan Turing Laboratory";
+    googleSnippetEnglish = `**Alan Turing Laboratory** — SRMIST Vadapalani CSE:
+
+• **Workstations**: Dell OptiPlex 7060 PCs, HP PRO INTEL CORE PCs, and HP 202GT MT Business PCs.
+• **Network**: High-throughput gigabit wired network with Wi-Fi 6 connectivity.
+• **Purpose**: System programming, compiler design, database management systems, and competitive algorithmic challenges.`;
+    suggestedFollowUps = ["Tell me about the 5 laboratories", "Who are the professors?", "What are the placements?"];
+  } else if (/lab|infrastructure|gpu|nvidia|facility|campus|classroom|library|equipment|specs|ஆய்வகம்|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला/i.test(lowerText)) {
+    intentCategory = "Department Laboratories & Infrastructure";
+    googleSnippetEnglish = `The Department of CSE (Emerging Technologies) features **5 state-of-the-art laboratories** equipped with high-speed internet and Wi-Fi 6:
+
+1. **James Gosling Lab**: HP Pro Desktops with Intel® Core™ i5-14500 (2.60 GHz, 16 GB RAM) and 12th Gen Intel® Core™ i7-12700.
+2. **Apple iMac Lab**: Apple iMac M3 Desktop PCs (24" 4.5K Retina Display, 16 GB Unified Memory, 512 GB SSD).
+3. **Alan Turing Lab**: High-speed Dell OptiPlex 7060 and HP PRO INTEL CORE business workstations.
+4. **AI & High-Performance GPU Computing Lab**: NVIDIA RTX GPU accelerated computing workstations for deep learning & computer vision models.
+5. **IoT & Prototyping Innovation Lab**: Raspberry Pi, Arduino, LoRaWAN gateways, sensor arrays, and drone prototyping.
+
+• **Classrooms**: Fully air-conditioned digital smart classrooms with interactive podiums.
+• **Library**: Access to IEEE Xplore, ACM Digital Library, Scopus, ScienceDirect, and Springer.`;
+    suggestedFollowUps = ["Tell me about the Apple iMac lab", "Who is the HOD?", "What are the admission numbers?"];
+  } else if (/faculty|teacher|professor|staff|who\s+teaches|arun\s+nehru|bharathi|kavitha|praba|dhivya|poornima|theresa|golda|ratio|mentor|proctor|ஆசிரியர்|பேராசிரியர்|அధ్యాపకులు|फैकल्टी|शिक्षक/i.test(lowerText)) {
+    intentCategory = "Faculty Members & Specializations";
+    googleSnippetEnglish = `The Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani has a distinguished faculty team with 100% PhD holders or active doctoral researchers:
+
+• **Dr. R. Chitra** – Professor & HOD (CSE Emerging Technologies)
+• **Dr. J. Arun Nehru** – Associate Professor (Computer Vision, AI, Image/Video Processing, Cloud Computing, Machine Learning, Deep Learning, Explainable AI / XAI, Cybersecurity & Cryptography)
+• **Dr. N. Bharathi Gopalsamy** – Associate Professor (High Performance Computing, AI, IoT Security, Cloud, Big Data, Blockchain)
+• **Dr. C. F. Theresa Cenate** – Assistant Professor (Selection Grade)
+• **Ms. M. Kavitha** – Assistant Professor (Jr. Grade) (Computer Vision, AI, Cloud Computing, Deep Learning)
+• **Ms. R. Praba** – Assistant Professor (Jr. Grade) (Deep Learning, Machine Learning)
+• **Ms. S. Dhivya** – Assistant Professor (Jr. Grade) (Artificial Intelligence, Machine Learning, IoT, Quantum Computing, Federated Learning)
+• **Ms. S. Poornima** – Assistant Professor (Jr. Grade) (Remote Sensing, AI, Image Processing, Computer Vision)
+• **Dr. Golda Dilip** – Professor & Head of CSE (Data Mining, Analytics, Network Security)
+
+• **Student-Faculty Ratio**: 15:1 with dedicated Proctor-Ward individual academic counseling.`;
+    suggestedFollowUps = ["Who is the HOD?", "What specializations are offered?", "What are the placement records?"];
+  } else if (/course|program|degree|specialization|curriculum|syllabus|b\.?tech|emerging\s+tech|ai|ml|data\s*science|cyber|cloud|iot|பாடப்பிரிவு|படிப்பு|కోర్సు|पाठ्यक्रम/i.test(lowerText)) {
+    intentCategory = "B.Tech CSE (Emerging Technologies) Programs";
+    googleSnippetEnglish = `**B.Tech Computer Science and Engineering (Emerging Technologies)** at SRMIST Vadapalani Campus:
+
+• **Degree**: B.Tech CSE (Emerging Technologies)
+• **Duration**: 4 Years (8 Semesters)
+• **Curriculum Design**: Industry 4.0/5.0 aligned, Choice-Based Credit System (CBCS), Outcome-Based Education (OBE)
+• **High-Demand Specialization Tracks**:
+  – Artificial Intelligence (AI) & Machine Learning (ML)
+  – Data Science & Big Data Analytics
+  – Cyber Security & Privacy / Ethical Hacking
+  – Cloud Computing & DevOps
+  – Internet of Things (IoT) & Edge Computing
+  – Extended Reality (AR / VR / MR)
+  – Quantum Computing & Blockchain Technologies
+• **Industry Certifications**: Integrated pathways with AWS, Google Cloud, Cisco, Microsoft, and IBM.`;
+    suggestedFollowUps = ["What are the eligibility criteria?", "Tell me about the labs", "What are the placement packages?"];
+  } else if (/placement|job|salary|package|ctc|recruiter|company|google|amazon|microsoft|cisco|adobe|வேலைவாய்ப்பு|ప్లేస్‌మెంట్|नौकरी/i.test(lowerText)) {
+    intentCategory = "Placements & Recruiters";
+    googleSnippetEnglish = `**Placement Highlights** — SRMIST Vadapalani CSE (Emerging Technologies):
+
+• **Placement Consistency**: Over **95%** of eligible students successfully placed
+• **Highest Salary Package**: **₹40+ LPA** (Lakhs Per Annum)
+• **Average Salary Package**: **₹7.5 LPA to ₹9.5 LPA**
+• **Top Dream & Super Dream Recruiters**: Google, Microsoft, Amazon, Cisco, Adobe, PayPal, Barclays, Morgan Stanley, TCS (Digital & Ninja), Cognizant, Infosys, Zoho, LTIMindtree, Capgemini
+• **Placement Preparation**: Dedicated aptitude bootcamps, algorithmic programming rounds, and mock technical interviews from the 3rd year.`;
+    suggestedFollowUps = ["What specializations are offered?", "Who is the HOD?", "How to contact the admission desk?"];
+  } else if (/admission|eligibility|apply|how\s+to\s+join|srmjeee|entrance|marks|cutoff|criteria|சேர்க்கை|ప్రవేశం|दाखिला|प्रवेश/i.test(lowerText)) {
+    intentCategory = "Admission Process & Eligibility";
+    googleSnippetEnglish = `**Admission Process & Eligibility** — SRMIST Vadapalani CSE (Emerging Technologies):
+
+• **Eligibility**: Pass in 10+2 / Higher Secondary Exam with Physics, Chemistry, and Mathematics (PCM) with a minimum aggregate of 50% to 60%.
+• **Admission Mode**: Through SRMJEEE (SRM Joint Engineering Entrance Examination) counseling or merit-based direct counseling.
+• **Official Application Portal**: https://www.srmist.edu.in/admission-india/
+• **Counseling & Verification Desk**: SRMIST Vadapalani Campus, Chennai.`;
+    suggestedFollowUps = ["What is the fee structure?", "What are the admission contact numbers?", "Where is the campus located?"];
+  } else if (/fee|fees|cost|tuition|scholarship|concession|கட்டணம்|ఫీజు|फीस/i.test(lowerText)) {
+    intentCategory = "Fee Structure & Scholarships";
+    googleSnippetEnglish = `**Fee Structure & Scholarships** — SRMIST Vadapalani CSE (Emerging Technologies):
+
+• **Annual Tuition Fee**: Approximately ₹3,00,000 to ₹4,00,000 per academic year, depending on the counseling tier and admission category.
+• **Merit Scholarships**: Tuition fee concessions are awarded for top SRMJEEE rank holders, CBSE/State board toppers, and sports achievements.
+• **Official Inquiry**: For exact fee schedules and payment installment plans, call the Admission Desk at **044 4396 9956** or WhatsApp **+91 78239 41999**.`;
+    suggestedFollowUps = ["Is hostel facility available?", "What specializations are offered?", "How to reach the campus?"];
+  } else if (/hostel|accommodation|stay|food|mess|விடுதி|హాస్టల్|छात्रावास/i.test(lowerText)) {
+    intentCategory = "Hostel & Living Facilities";
+    googleSnippetEnglish = `**Hostel & Accommodation** — SRMIST Vadapalani:
+
+• **Hostels**: Separate secure hostel facilities for boys and girls located near the campus.
+• **Room Types**: Air-conditioned (AC) and non-AC rooms with study tables, wardrobes, and attached bathrooms.
+• **Food & Mess**: Hygienic multi-cuisine mess serving North Indian and South Indian meals.
+• **Amenities**: 24/7 high-speed Wi-Fi, CCTV security, power backup, RO drinking water, and gym access.`;
+    suggestedFollowUps = ["What is the tuition fee?", "Where is the campus located?", "What are the lab facilities?"];
+  } else if (/location|where|reach|address|direction|directions|metro|vadapalani|distance|route|நிலவியல்|முகவரி|வழி|कहाँ|स्थान|पता/i.test(lowerText)) {
+    intentCategory = "Campus Location & Metro Connectivity";
+    googleSnippetEnglish = `**Campus Location & How to Reach** — SRMIST Vadapalani:
+
+• **Campus Address**: SRMIST Vadapalani Campus, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026, Tamil Nadu.
+• **Metro Connectivity**: Directly adjacent to **Vadapalani Metro Station (Green Line)** — less than a 2-minute walk.
+• **Key Landmarks**: 400m from Nexus Vijaya Mall and SIMS Hospital.
+• **From Airport (MAA)**: ~12 km (Direct metro route via Green Line).
+• **From Central Railway (MAS)**: ~11 km (Direct metro route).`;
+    suggestedFollowUps = ["What are the admission contact numbers?", "Who is the HOD?", "Tell me about the laboratories"];
+  } else if (/contact|phone|mobile|whatsapp|email|desk|call|தொடர்பு|సంప్రదించండి|संपर्क/i.test(lowerText)) {
+    intentCategory = "Admission Desk Contact Information";
+    googleSnippetEnglish = `**Official Admission Desk Contact** — SRMIST Vadapalani Campus:
+
+• **Landline Phone**: 044 4396 9956 / 044 4396 9966
+• **Mobile & WhatsApp**: +91 78239 41999
+• **Official Email**: admissions.vdp@srmist.edu.in
+• **Campus Address**: SRMIST Vadapalani Campus, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026, Tamil Nadu.
+• **Working Hours**: Monday to Saturday, 9:00 AM – 5:00 PM IST.`;
+    suggestedFollowUps = ["What are the eligibility criteria?", "What specializations are offered?", "Tell me about the labs"];
+  } else {
+    // Default greeting with comprehensive overview
+    intentCategory = "SRM LEXA Admission Assistance";
+    googleSnippetEnglish = `Hello! I am **SRM LEXA**, your admission assistant for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani Campus, Chennai.
+
+• **Programs**: B.Tech CSE with AI & ML, Data Science, Cybersecurity, Cloud, and IoT
+• **Laboratories**: 5 state-of-the-art labs including Apple iMac M3 and James Gosling (HP Core i5-14500 / i7-12700)
+• **Faculty**: 100% PhD faculty with 15:1 mentor ratio led by HOD **Dr. R. Chitra**
+• **Placements**: 95%+ placement record with ₹40+ LPA top package (Google, Amazon, Microsoft, Adobe)
+• **Admission Desk**: 044 4396 9956 / +91 78239 41999 | admissions.vdp@srmist.edu.in
+
+How can I help you today? You can ask about HOD, faculty, lab equipment, courses, fees, or placements in any of our 23 supported languages!`;
+    suggestedFollowUps = ["Who is the HOD?", "Tell me about James Gosling & Apple iMac labs", "What specializations are offered?"];
+  }
+
+  // Multilingual delivery: translate to target language if not English
+  let finalReply = googleSnippetEnglish;
+  if (activeLangCode !== "en" && activeLangCode) {
+    try {
+      const translated = await translateText(googleSnippetEnglish, activeLangCode);
+      if (translated && translated.text && translated.text.trim()) {
+        finalReply = translated.text.trim();
+      }
+    } catch (_tErr) {
+      finalReply = googleSnippetEnglish;
+    }
   }
 
   const wantsMapsFallback = groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
 
   const fallbackResult: AIResponseResult = {
-    reply: replyText,
-    translation: transText,
+    reply: finalReply,
+    translation: googleSnippetEnglish,
     language: langObj.name,
     lang_code: langObj.code,
     detected_language: langObj.shortCode,
     user_query_native: text,
-    intent: topic === "default" ? "General Admission Assistance" : `CSE ETECH ${topic.toUpperCase()}`,
+    intent: `CSE ETECH ${intentCategory}`,
     sentiment: "Positive",
-    suggestions: langPack.suggestions,
-    latencyMs: Math.max(12, Date.now() - startTime),
+    suggestions: suggestedFollowUps,
+    latencyMs: Math.max(15, Date.now() - startTime),
     cached: false,
     groundingType: wantsMapsFallback ? "maps" : "search",
     groundingSources: wantsMapsFallback
@@ -1118,36 +1297,93 @@ export async function processChatMessage(
     mapLocation: wantsMapsFallback ? SRM_MAPS_LOCATION : undefined,
   };
 
+  // Save for instant repetition
+  LAST_SESSION_REPLIES.set(userKey, fallbackResult);
+  LAST_SESSION_REPLIES.set("default", fallbackResult);
+
   RESPONSE_CACHE.set(cacheKey, { result: fallbackResult, timestamp: Date.now() });
   return fallbackResult;
 }
 
+// In-Memory Translation Cache
+const TRANSLATION_CACHE = new Map<string, string>();
+
+// Multi-tiered High-Reliability Translation Engine for 23 Indian Languages
 export async function translateText(
   text: string,
   targetLang: string
-): Promise<{ text: string; language: string }> {
+): Promise<{ text: string; language: string; lang_code: string }> {
   const normTarget = (targetLang || "en").split("-")[0].toLowerCase();
   const targetObj = LANGUAGE_REGISTRY[normTarget] || LANGUAGE_REGISTRY.en;
 
+  if (!text || !text.trim()) {
+    return { text: "", language: targetObj.name, lang_code: targetObj.code };
+  }
+
+  // If source and target are both English
+  const isEnglishSource = !/[\u0900-\u1C7F\u0600-\u06FF]/.test(text) && normTarget === "en";
+  if (isEnglishSource) {
+    return { text, language: targetObj.name, lang_code: targetObj.code };
+  }
+
+  const cacheKey = `${normTarget}:${text.trim()}`;
+  if (TRANSLATION_CACHE.has(cacheKey)) {
+    return { text: TRANSLATION_CACHE.get(cacheKey)!, language: targetObj.name, lang_code: targetObj.code };
+  }
+
+  // 1. Try Gemini with short timeout
   const ai = getAiClient();
   if (ai) {
     for (const modelName of GEMINI_MODELS) {
       try {
         const prompt = `Translate this text accurately into ${targetObj.name} using authentic native script: "${text}".
 Output ONLY the translated text without extra explanation.`;
-        const res = await ai.models.generateContent({
-          model: modelName,
-          contents: prompt,
-        });
+        const res = await Promise.race([
+          ai.models.generateContent({
+            model: modelName,
+            contents: prompt,
+          }),
+          new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2500)),
+        ]);
         const out = res.text?.trim();
         if (out) {
-          return { text: out, language: targetObj.name };
+          TRANSLATION_CACHE.set(cacheKey, out);
+          return { text: out, language: targetObj.name, lang_code: targetObj.code };
         }
       } catch (_e) {}
     }
   }
 
-  return { text, language: targetObj.name };
+  // 2. High-speed MyMemory Translation API fallback (works for all 23 Indian languages)
+  try {
+    const sourceHeuristic = detectLanguageHeuristic(text);
+    const sourceShort = sourceHeuristic.shortCode || "en";
+    const pair = `${sourceShort}|${normTarget}`;
+    const cleanText = text.slice(0, 500);
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), 3500);
+    const res = await fetch(
+      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(pair)}`,
+      { signal: controller.signal }
+    );
+    clearTimeout(timer);
+    if (res.ok) {
+      const data = (await res.json()) as any;
+      const trans = data.responseData?.translatedText?.trim();
+      if (trans && !trans.includes("MYMEMORY WARNING:") && trans !== cleanText) {
+        const decoded = trans
+          .replace(/&#39;/g, "'")
+          .replace(/&quot;/g, '"')
+          .replace(/&amp;/g, "&")
+          .replace(/&lt;/g, "<")
+          .replace(/&gt;/g, ">");
+        TRANSLATION_CACHE.set(cacheKey, decoded);
+        return { text: decoded, language: targetObj.name, lang_code: targetObj.code };
+      }
+    }
+  } catch (_err) {}
+
+  return { text, language: targetObj.name, lang_code: targetObj.code };
 }
 
 export async function generateNeuralTTS(

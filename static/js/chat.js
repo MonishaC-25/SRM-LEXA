@@ -681,6 +681,50 @@
     });
   }
 
+  /* ================= DELETE ALL CONVERSATIONS ================= */
+  const deleteAllHistoryBtn = document.getElementById("delete-all-history-btn");
+  const deleteAllModal = document.getElementById("delete-all-modal");
+  const deleteAllCancel = document.getElementById("delete-all-cancel");
+  const deleteAllConfirm = document.getElementById("delete-all-confirm");
+
+  function openDeleteAllModal() {
+    if (!conversations || conversations.length === 0 || (conversations.length === 1 && (!conversations[0].messages || conversations[0].messages.length === 0))) {
+      showToast("ℹ️ No conversations in history to delete.");
+      return;
+    }
+    if (deleteAllModal) {
+      deleteAllModal.classList.add("open");
+      deleteAllModal.setAttribute("aria-hidden", "false");
+    }
+  }
+
+  function closeDeleteAllModal() {
+    if (deleteAllModal) {
+      deleteAllModal.classList.remove("open");
+      deleteAllModal.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function executeDeleteAllConversations() {
+    conversations = [];
+    try {
+      localStorage.removeItem(CONVERSATIONS_STORAGE_KEY);
+      localStorage.removeItem(ACTIVE_CONV_KEY);
+    } catch (e) {}
+    createNewConversation(true);
+    closeDeleteAllModal();
+    showToast("🗑️ All conversations deleted successfully.");
+  }
+
+  if (deleteAllHistoryBtn) deleteAllHistoryBtn.addEventListener("click", openDeleteAllModal);
+  if (deleteAllCancel) deleteAllCancel.addEventListener("click", closeDeleteAllModal);
+  if (deleteAllConfirm) deleteAllConfirm.addEventListener("click", executeDeleteAllConversations);
+  if (deleteAllModal) {
+    deleteAllModal.addEventListener("click", (e) => {
+      if (e.target === deleteAllModal) closeDeleteAllModal();
+    });
+  }
+
   function renameConversation(id, e) {
     if (e) e.stopPropagation();
     const conv = conversations.find((c) => c.id === id);
@@ -860,20 +904,7 @@
     textP.textContent = msg.text;
     card.appendChild(textP);
 
-    // If bot reply has English translation differing from native text, render translation box
-    if (msg.who === "bot" && msg.translation && msg.translation.trim() && msg.translation.trim() !== msg.text.trim()) {
-      const transDiv = document.createElement("div");
-      transDiv.className = "custom-translation-box bot-translation-box";
-      transDiv.innerHTML = `
-        <div class="translation-header-row">
-          <span class="trans-tag">🇬🇧 English Translation</span>
-        </div>
-        <div class="trans-body">${escapeHtml(msg.translation)}</div>
-      `;
-      card.appendChild(transDiv);
-    }
-
-    // Message actions bar: Listen, Copy, Translate to ANY language for both bot and user messages
+    // Message actions bar: Listen, Copy, Translate to 23 Indian languages
     const audioDeck = document.createElement("div");
     audioDeck.className = "audio-deck-bar";
 
@@ -919,34 +950,38 @@
     };
     audioDeck.appendChild(speedPill);
 
-    // 3. Translate to ANY universal language dropdown
+    // 3. Translate to ANY of the 23 languages dropdown
     const translateWrapper = document.createElement("div");
     translateWrapper.className = "translate-picker-group";
 
     const translateSelect = document.createElement("select");
     translateSelect.className = "translate-quick-select";
-    translateSelect.setAttribute("aria-label", "Translate message to any universal language");
+    translateSelect.setAttribute("aria-label", "Translate message to 23 Indian languages");
     translateSelect.innerHTML = `
       <option value="">🌐 Translate to…</option>
-      <option value="en">🇺🇸 English</option>
-      <option value="ar">🇸🇦 Arabic (العربية)</option>
-      <option value="es">🇪🇸 Spanish (Español)</option>
-      <option value="fr">🇫🇷 French (Français)</option>
-      <option value="de">🇩🇪 German (Deutsch)</option>
-      <option value="zh">🇨🇳 Chinese (中文)</option>
-      <option value="ja">🇯🇵 Japanese (日本語)</option>
-      <option value="ko">🇰🇷 Korean (한국어)</option>
+      <option value="en">🇬🇧 English</option>
+      <option value="as">🇮🇳 Assamese (অসমীয়া)</option>
+      <option value="bn">🇮🇳 Bengali (বাংলা)</option>
+      <option value="brx">🇮🇳 Bodo (बड़ो)</option>
+      <option value="doi">🇮🇳 Dogri (डोगरी)</option>
+      <option value="gu">🇮🇳 Gujarati (ગુજરાતી)</option>
       <option value="hi">🇮🇳 Hindi (हिन्दी)</option>
-      <option value="pt">🇧🇷 Portuguese (Português)</option>
-      <option value="ru">🇷🇺 Russian (Русский)</option>
-      <option value="it">🇮🇹 Italian (Italiano)</option>
-      <option value="tr">🇹🇷 Turkish (Türkçe)</option>
-      <option value="nl">🇳🇱 Dutch (Nederlands)</option>
+      <option value="kn">🇮🇳 Kannada (ಕನ್ನಡ)</option>
+      <option value="ks">🇮🇳 Kashmiri (कॉशुर)</option>
+      <option value="kok">🇮🇳 Konkani (कोंकणी)</option>
+      <option value="mai">🇮🇳 Maithili (मैथिली)</option>
+      <option value="ml">🇮🇳 Malayalam (മലയാളം)</option>
+      <option value="mni">🇮🇳 Manipuri (মৈতৈলোন্)</option>
+      <option value="mr">🇮🇳 Marathi (मराठी)</option>
+      <option value="ne">🇮🇳 Nepali (नेपाली)</option>
+      <option value="or">🇮🇳 Odia (ଓଡ଼ିଆ)</option>
+      <option value="pa">🇮🇳 Punjabi (ਪੰਜਾਬੀ)</option>
+      <option value="sa">🇮🇳 Sanskrit (संस्कृतम्)</option>
+      <option value="sat">🇮🇳 Santhali (ᱥᱟᱱᱛᱟᱲᱤ)</option>
+      <option value="sd">🇮🇳 Sindhi (سنڌي)</option>
       <option value="ta">🇮🇳 Tamil (தமிழ்)</option>
       <option value="te">🇮🇳 Telugu (తెలుగు)</option>
-      <option value="ml">🇮🇳 Malayalam (മലയാളം)</option>
-      <option value="kn">🇮🇳 Kannada (ಕನ್ನಡ)</option>
-      <option value="bn">🇧🇩 Bengali (বাংলা)</option>
+      <option value="ur">🇮🇳 Urdu (اردو)</option>
     `;
 
     translateSelect.onchange = async () => {
@@ -970,7 +1005,8 @@
         const data = await res.json();
         loadingBox.remove();
 
-        if (data.translatedText) {
+        const translatedText = (data && (data.translatedText || data.text)) ? (data.translatedText || data.text).trim() : "";
+        if (translatedText) {
           const transBox = document.createElement("div");
           transBox.className = "custom-translation-box";
 
@@ -984,19 +1020,19 @@
                 <button type="button" class="studio-deck-btn trans-close-btn" title="Close translation">✕</button>
               </div>
             </div>
-            <div class="trans-body">${escapeHtml(data.translatedText)}</div>
+            <div class="trans-body">${escapeHtml(translatedText)}</div>
           `;
 
           // Listen button on translation
           const transListenBtn = transBox.querySelector(".trans-listen-btn");
           transListenBtn.onclick = () => {
-            handleVoicePlay(transListenBtn, data.translatedText, data.lang_code || targetLang);
+            handleVoicePlay(transListenBtn, translatedText, data.lang_code || targetLang);
           };
 
           // Copy button on translation
           const transCopyBtn = transBox.querySelector(".trans-copy-btn");
           transCopyBtn.onclick = () => {
-            navigator.clipboard.writeText(data.translatedText).then(() => {
+            navigator.clipboard.writeText(translatedText).then(() => {
               transCopyBtn.textContent = "✓ Copied";
               setTimeout(() => (transCopyBtn.textContent = "Copy"), 1800);
             });
@@ -1010,43 +1046,18 @@
           };
 
           card.appendChild(transBox);
+        } else {
+          showToast("Translation not available");
         }
       } catch (err) {
         console.error("Translation failed:", err);
         loadingBox.innerHTML = `<span>Translation failed. Try again.</span>`;
+        setTimeout(() => loadingBox.remove(), 2500);
       }
     };
 
     translateWrapper.appendChild(translateSelect);
     audioDeck.appendChild(translateWrapper);
-
-    // 4. Enterprise CSAT Feedback Rating (Helpful / Not Helpful)
-    if (msg.who === "bot") {
-      const csatGroup = document.createElement("div");
-      csatGroup.className = "csat-feedback-group";
-
-      const thumbsUp = document.createElement("button");
-      thumbsUp.type = "button";
-      thumbsUp.className = "csat-btn";
-      thumbsUp.innerHTML = "👍 Helpful";
-      thumbsUp.onclick = () => {
-        csatGroup.innerHTML = '<span style="color:#10b981; font-size:11px; font-weight:600;">✓ Thanks for feedback!</span>';
-        showToast("Feedback recorded: Helpful (+1)");
-      };
-
-      const thumbsDown = document.createElement("button");
-      thumbsDown.type = "button";
-      thumbsDown.className = "csat-btn";
-      thumbsDown.innerHTML = "👎";
-      thumbsDown.onclick = () => {
-        csatGroup.innerHTML = '<span style="color:var(--text-muted); font-size:11px;">✓ Feedback noted</span>';
-        showToast("Feedback recorded");
-      };
-
-      csatGroup.appendChild(thumbsUp);
-      csatGroup.appendChild(thumbsDown);
-      audioDeck.appendChild(csatGroup);
-    }
 
     card.appendChild(audioDeck);
 

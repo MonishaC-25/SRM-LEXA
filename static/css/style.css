@@ -581,13 +581,39 @@ h1, h2, h3, h4, .brand-name, .hero-title, .nav-brand-title {
   overflow-y: auto;
   padding: 4px 10px 14px;
 }
+.sidebar-category-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 8px 6px;
+}
 .sidebar-category-label {
   font-size: 10.5px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.8px;
   color: var(--text-faint);
-  padding: 8px 8px 4px;
+}
+.sidebar-delete-all-btn {
+  font-family: inherit;
+  font-size: 10.5px;
+  font-weight: 600;
+  background: rgba(239, 68, 68, 0.08);
+  color: #ef4444;
+  border: 1px solid rgba(239, 68, 68, 0.25);
+  border-radius: 5px;
+  padding: 2px 7px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+.sidebar-delete-all-btn:hover {
+  background: rgba(239, 68, 68, 0.18);
+  border-color: #ef4444;
+  color: #f87171;
+  transform: translateY(-1px);
 }
 
 .history-list {
