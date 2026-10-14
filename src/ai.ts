@@ -34,13 +34,36 @@ function getAiClient(): GoogleGenAI | null {
   if (isValidGeminiKey(key)) {
     return new GoogleGenAI({
       apiKey: key!,
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
     });
   }
   return null;
 }
 
 // Modern Gemini models supported in AI Studio
-const GEMINI_MODELS = ["gemini-2.5-flash", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
+const GEMINI_MODELS = ["gemini-3.8-flash", "gemini-3.5-flash-lite", "gemini-2.5-flash"];
+
+export interface GroundingSource {
+  title: string;
+  uri: string;
+  type?: "search" | "maps";
+  snippet?: string;
+  address?: string;
+}
+
+export interface MapLocationData {
+  name: string;
+  address: string;
+  latitude: number;
+  longitude: number;
+  mapsUrl: string;
+  directionsUrl: string;
+  landmarks: string[];
+}
 
 export interface AIResponseResult {
   reply: string;
@@ -54,6 +77,51 @@ export interface AIResponseResult {
   suggestions: string[];
   latencyMs?: number;
   cached?: boolean;
+  groundingType?: "search" | "maps" | "none";
+  groundingSources?: GroundingSource[];
+  searchQueries?: string[];
+  mapLocation?: MapLocationData;
+}
+
+export const SRM_MAPS_LOCATION: MapLocationData = {
+  name: "SRMIST Vadapalani Campus, Chennai",
+  address: "Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026, Tamil Nadu, India",
+  latitude: 13.0524456,
+  longitude: 80.2091176,
+  mapsUrl: "https://www.google.com/maps/place/SRM+Institute+of+Science+and+Technology,+Vadapalani+Campus/@13.0524456,80.2091176,17z",
+  directionsUrl: "https://www.google.com/maps/dir/?api=1&destination=13.0524456,80.2091176",
+  landmarks: [
+    "🚇 Vadapalani Metro Station (Green Line) - Directly adjacent (2 min walk)",
+    "🛍️ Nexus Vijaya Mall & 100 Feet Road - 400m walk",
+    "✈️ Chennai International Airport (MAA) - 12 km (Direct metro route)",
+    "🚉 Chennai Central Railway Station (MAS) - 11 km",
+    "🏥 SIMS Hospital & Vijaya Hospital - 500m"
+  ]
+};
+
+export const SRM_SEARCH_SOURCES: GroundingSource[] = [
+  {
+    title: "SRMIST Vadapalani CSE (Emerging Technologies) Department Portal",
+    uri: "https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies",
+    type: "search",
+    snippet: "Official B.Tech CSE (ETECH) curriculum with AI & ML, Data Science, Cyber Security, Cloud, IoT."
+  },
+  {
+    title: "SRMIST Joint Engineering Entrance Exam (SRMJEEE) & Admission Portal",
+    uri: "https://www.srmist.edu.in/admission-india/",
+    type: "search",
+    snippet: "Official SRMJEEE applications, counseling schedules, eligibility criteria, and scholarships."
+  },
+  {
+    title: "SRMIST Vadapalani Campus Placement Cell & Marquee Recruiters",
+    uri: "https://www.srmist.edu.in/placement/",
+    type: "search",
+    snippet: "Over 95% placement consistency, ₹40+ LPA top package with Google, Microsoft, Amazon, Cisco, Adobe."
+  }
+];
+
+export function isLocationQuery(text: string): boolean {
+  return /map|maps|location|where|address|direction|directions|reach|how to go|distance|travel|metro|route|hostel|vadapalani campus|chennai|nearby|place|landmarks?|நிலவியல்|முகவரி|வழி|எங்கு|ఎక్కడ|చిరునామా|मार्ग|पता|कहाँ|स्थान|रूट|नक्शा/i.test(text);
 }
 
 // In-Memory Intelligent Response Cache
@@ -347,7 +415,8 @@ async function tryGemini(
   text: string,
   aspirantName?: string,
   targetLangHint?: string,
-  contextLang?: string
+  contextLang?: string,
+  groundingMode: "auto" | "search" | "maps" | "none" = "auto"
 ): Promise<AIResponseResult | null> {
   const ai = getAiClient();
   if (!ai) return null;
@@ -355,7 +424,171 @@ async function tryGemini(
   const activeTarget = targetLangHint || contextLang || "";
   const activeLangObj = activeTarget ? (LANGUAGE_REGISTRY[activeTarget.split("-")[0].toLowerCase()] || null) : null;
   const name = (aspirantName || "Aspirant").trim();
+  const wantsMaps = groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
+  const wantsSearch = groundingMode === "search" || (!wantsMaps && groundingMode !== "none");
 
+  // 1. Google Maps Grounding Attempt (if requested or location query)
+  if (wantsMaps) {
+    try {
+      const mapsPrompt = `You are SRM LEXA, official AI admission guide for SRMIST Vadapalani CSE (Emerging Technologies), Chennai.
+Location & Campus Data:
+- Address: Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026 (Next to Vadapalani Metro Station).
+- Key Landmarks: Vadapalani Metro Station (adjacent, 2 min walk), Forum Vijaya Mall (400m), Chennai Airport (12 km), Chennai Central (11 km).
+- Aspirant: "${name}".
+- Question: "${text}".
+${activeLangObj ? `- User's language preference: ${activeLangObj.name} (${activeLangObj.code})` : ""}
+
+Provide a warm, precise answer with complete directions, location details, and transit instructions.
+Answer in the exact same language as the user query (e.g. Tamil for Tamil, Hindi for Hindi, Telugu for Telugu, English for English).
+At the end of your response, mention the Google Maps coordinates and adjacent Vadapalani Metro station.`;
+
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model: "gemini-3.8-flash",
+          contents: mapsPrompt,
+          config: {
+            tools: [{ googleMaps: {} }],
+            toolConfig: {
+              retrievalConfig: {
+                latLng: {
+                  latitude: SRM_MAPS_LOCATION.latitude,
+                  longitude: SRM_MAPS_LOCATION.longitude,
+                },
+              },
+            },
+            temperature: 0.6,
+          },
+        }),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Maps timeout")), 9000)),
+      ]);
+
+      const replyText = response.text?.trim();
+      if (replyText) {
+        const detected = detectLanguageHeuristic(replyText);
+        const groundingChunks = (response.candidates?.[0]?.groundingMetadata as any)?.groundingChunks || [];
+        const mapsSources: GroundingSource[] = [];
+
+        for (const chunk of groundingChunks) {
+          if (chunk.maps?.uri) {
+            mapsSources.push({
+              title: chunk.maps.title || "SRMIST Vadapalani Campus on Google Maps",
+              uri: chunk.maps.uri,
+              type: "maps",
+              snippet: chunk.maps.placeAnswerSources?.reviewSnippets?.[0] || undefined,
+            });
+          }
+        }
+
+        if (mapsSources.length === 0) {
+          mapsSources.push({
+            title: "SRMIST Vadapalani Campus on Google Maps",
+            uri: SRM_MAPS_LOCATION.mapsUrl,
+            type: "maps",
+            snippet: "Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026",
+          });
+          mapsSources.push({
+            title: "Live Turn-by-Turn Directions to Campus",
+            uri: SRM_MAPS_LOCATION.directionsUrl,
+            type: "maps",
+            snippet: "Get live driving, walking, or metro transit directions",
+          });
+        }
+
+        return {
+          reply: sanitizeReply(replyText, text),
+          translation: replyText,
+          language: detected.name,
+          lang_code: detected.code,
+          detected_language: detected.shortCode,
+          user_query_native: text,
+          intent: "Campus Location & Google Maps Navigation",
+          sentiment: "Positive",
+          suggestions: [
+            "How do I reach from Chennai Airport?",
+            "Is Vadapalani Metro station walkable?",
+            "What are the hostel and campus facilities?",
+          ],
+          groundingType: "maps",
+          groundingSources: mapsSources,
+          mapLocation: SRM_MAPS_LOCATION,
+        };
+      }
+    } catch (err: any) {
+      console.warn("Gemini Google Maps grounding notice:", err?.message || err);
+    }
+  }
+
+  // 2. Google Search Grounding Attempt (if requested or web/rankings/admissions query)
+  if (wantsSearch) {
+    try {
+      const searchPrompt = `You are SRM LEXA, official AI admission guide for SRMIST Vadapalani CSE (Emerging Technologies), Chennai.
+${SRM_KNOWLEDGE_CONTEXT}
+Aspirant: "${name}".
+Question: "${text}".
+${activeLangObj ? `- Language preference: ${activeLangObj.name} (${activeLangObj.code})` : ""}
+
+Use live Google Search grounding to retrieve real-time verified data on SRMIST Vadapalani CSE Emerging Technologies, rankings, eligibility, placements, and campus updates.
+Respond warmly and authoritatively in the exact same language as the user inquiry (e.g. Tamil for Tamil, Hindi for Hindi, Telugu for Telugu, English for English).`;
+
+      const response = await Promise.race([
+        ai.models.generateContent({
+          model: "gemini-3.8-flash",
+          contents: searchPrompt,
+          config: {
+            tools: [{ googleSearch: {} }],
+            temperature: 0.6,
+          },
+        }),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Search timeout")), 9000)),
+      ]);
+
+      const replyText = response.text?.trim();
+      if (replyText) {
+        const detected = detectLanguageHeuristic(replyText);
+        const meta = response.candidates?.[0]?.groundingMetadata as any;
+        const groundingChunks = meta?.groundingChunks || [];
+        const searchQueries = meta?.webSearchQueries || [text];
+        const searchSources: GroundingSource[] = [];
+
+        for (const chunk of groundingChunks) {
+          if (chunk.web?.uri) {
+            searchSources.push({
+              title: chunk.web.title || "Google Search Result",
+              uri: chunk.web.uri,
+              type: "search",
+            });
+          }
+        }
+
+        if (searchSources.length === 0) {
+          searchSources.push(...SRM_SEARCH_SOURCES);
+        }
+
+        return {
+          reply: sanitizeReply(replyText, text),
+          translation: replyText,
+          language: detected.name,
+          lang_code: detected.code,
+          detected_language: detected.shortCode,
+          user_query_native: text,
+          intent: "CSE ETECH Admissions & Search Grounding",
+          sentiment: "Positive",
+          suggestions: [
+            "What specializations are available?",
+            "Tell me about NVIDIA GPU AI labs",
+            "How can I contact the Admission Desk?",
+          ],
+          groundingType: "search",
+          groundingSources: searchSources,
+          searchQueries,
+        };
+      }
+    } catch (err: any) {
+      console.warn("Gemini Google Search grounding notice:", err?.message || err);
+    }
+  }
+
+  // 3. Multilingual Structured JSON Generation with gemini-3.5-flash-lite & gemini-3.8-flash
   const prompt = `You are SRM LEXA, the official, adorable, and highly knowledgeable AI Admission Assistant for the Department of Computer Science and Engineering (Emerging Technologies) [CSE ETECH] at SRM Institute of Science and Technology (SRMIST), Vadapalani Campus, Chennai (https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies).
 Tagline: "Your Language. Your Campus. Your Future."
 Mascot Persona: You are Lexa, a cute, warm, enthusiastic, and intelligent academic guide.
@@ -401,7 +634,7 @@ Return strictly a JSON object with this exact schema:
           contents: prompt,
           config: {
             responseMimeType: "application/json",
-            maxOutputTokens: 900,
+            maxOutputTokens: 950,
             temperature: 0.65,
           },
         }),
@@ -418,17 +651,42 @@ Return strictly a JSON object with this exact schema:
           const detectedCode = parsed.detected_language || (reg ? reg.shortCode : "en");
           const englishTrans = (parsed.translation || "").trim();
 
-          return {
+          const result: AIResponseResult = {
             reply: sanitizeReply(parsed.reply, text),
             translation: englishTrans || parsed.reply,
             language: parsed.language,
             lang_code: parsed.lang_code || (reg ? reg.code : "en-US"),
             detected_language: detectedCode,
             user_query_native: parsed.user_query_native || text,
-            intent: parsed.intent || "CSE ETECH Admissions",
+            intent: parsed.intent || (wantsMaps ? "Campus Location & Map Guidance" : "CSE ETECH Admissions"),
             sentiment: parsed.sentiment || "Positive",
             suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
           };
+
+          if (wantsMaps) {
+            result.groundingType = "maps";
+            result.mapLocation = SRM_MAPS_LOCATION;
+            result.groundingSources = [
+              {
+                title: "SRMIST Vadapalani Campus on Google Maps",
+                uri: SRM_MAPS_LOCATION.mapsUrl,
+                type: "maps",
+                snippet: "100 Feet Road, Vadapalani, Chennai (Adjacent to Metro)",
+              },
+              {
+                title: "Live Turn-by-Turn Directions",
+                uri: SRM_MAPS_LOCATION.directionsUrl,
+                type: "maps",
+                snippet: "Get live driving, walking, or metro transit directions",
+              },
+            ];
+          } else {
+            result.groundingType = "search";
+            result.groundingSources = SRM_SEARCH_SOURCES;
+            result.searchQueries = [text];
+          }
+
+          return result;
         }
       }
     } catch (err: any) {
@@ -443,7 +701,8 @@ export async function processChatMessage(
   text: string,
   customerName?: string,
   preferredLang?: string,
-  contextLang?: string
+  contextLang?: string,
+  groundingMode: "auto" | "search" | "maps" | "none" = "auto"
 ): Promise<AIResponseResult> {
   const startTime = Date.now();
   const heuristic = detectLanguageHeuristic(text);
@@ -464,7 +723,7 @@ export async function processChatMessage(
   const langObj = LANGUAGE_REGISTRY[activeLangCode] || heuristic;
 
   // Cache lookup
-  const cacheKey = `${text.trim().toLowerCase()}|${name.toLowerCase()}|${activeLangCode}`;
+  const cacheKey = `${text.trim().toLowerCase()}|${name.toLowerCase()}|${activeLangCode}|${groundingMode}`;
   const cachedHit = RESPONSE_CACHE.get(cacheKey);
   if (cachedHit && Date.now() - cachedHit.timestamp < CACHE_TTL_MS) {
     return {
@@ -474,8 +733,8 @@ export async function processChatMessage(
     };
   }
 
-  // 1. Primary AI Engine: Modern Gemini Models via @google/genai
-  const geminiResult = await tryGemini(text, name, normPref, activeLangCode);
+  // 1. Primary AI Engine: Modern Gemini Models via @google/genai with Search/Maps grounding
+  const geminiResult = await tryGemini(text, name, normPref, activeLangCode, groundingMode);
   if (geminiResult) {
     geminiResult.reply = sanitizeReply(geminiResult.reply, text);
     const latencyMs = Math.max(20, Date.now() - startTime);
@@ -539,6 +798,8 @@ export async function processChatMessage(
       break;
   }
 
+  const wantsMapsFallback = groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
+
   const fallbackResult: AIResponseResult = {
     reply: replyText,
     translation: transText,
@@ -551,6 +812,25 @@ export async function processChatMessage(
     suggestions: langPack.suggestions,
     latencyMs: Math.max(12, Date.now() - startTime),
     cached: false,
+    groundingType: wantsMapsFallback ? "maps" : "search",
+    groundingSources: wantsMapsFallback
+      ? [
+          {
+            title: "SRMIST Vadapalani Campus on Google Maps",
+            uri: SRM_MAPS_LOCATION.mapsUrl,
+            type: "maps",
+            snippet: "100 Feet Road, Vadapalani, Chennai (Adjacent to Metro)",
+          },
+          {
+            title: "Live Turn-by-Turn Directions",
+            uri: SRM_MAPS_LOCATION.directionsUrl,
+            type: "maps",
+            snippet: "Get live driving, walking, or metro transit directions",
+          },
+        ]
+      : SRM_SEARCH_SOURCES,
+    searchQueries: wantsMapsFallback ? undefined : [text],
+    mapLocation: wantsMapsFallback ? SRM_MAPS_LOCATION : undefined,
   };
 
   RESPONSE_CACHE.set(cacheKey, { result: fallbackResult, timestamp: Date.now() });

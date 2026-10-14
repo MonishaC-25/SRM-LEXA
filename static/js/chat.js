@@ -93,12 +93,15 @@
 
   let conversations = [];
   let activeConvId = null;
-  let currentSpeakingButton = null;
   let customerName = localStorage.getItem(CUSTOMER_NAME_KEY) || "Aspirant";
+  if (!customerName || customerName === "Guest Aspirant" || customerName === "Customer") {
+    customerName = "Aspirant";
+    localStorage.setItem(CUSTOMER_NAME_KEY, "Aspirant");
+  }
 
   /* ================= CUSTOMER NAME MANAGEMENT ================= */
   function updateCustomerName(newName) {
-    if (newName && newName.trim()) {
+    if (newName && newName.trim() && newName.trim() !== "Guest Aspirant" && newName.trim() !== "Customer") {
       customerName = newName.trim();
     } else {
       customerName = "Aspirant";
@@ -224,7 +227,7 @@
       if (homeUserNameInput) {
         homeUserNameInput.focus();
       }
-      showToast("⚠️ Name required to enter VoxBridge!");
+      showToast("⚠️ Please enter your name or click Continue as Guest!");
       return;
     }
 
@@ -396,12 +399,49 @@
     } catch (e) {}
   }
 
+  function applyTheme(theme) {
+    const isDark = theme === "dark";
+    document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
+    const darkToggleEl = document.getElementById("dark-toggle");
+    if (darkToggleEl) darkToggleEl.checked = isDark;
+    if (themeText) themeText.textContent = isDark ? "Light" : "Dark";
+    if (themeIcon) themeIcon.textContent = isDark ? "☀️" : "🌙";
+
+    const homeThemeIcon = document.querySelector("#home-theme-toggle .theme-icon");
+    const homeThemeLabel = document.querySelector("#home-theme-toggle .theme-label");
+    if (homeThemeIcon) homeThemeIcon.textContent = isDark ? "☀️" : "🌙";
+    if (homeThemeLabel) homeThemeLabel.textContent = isDark ? "Light" : "Dark";
+
+    const headerThemeIcon = document.querySelector("#header-theme-toggle .header-theme-icon");
+    if (headerThemeIcon) headerThemeIcon.textContent = isDark ? "☀️" : "🌙";
+
+    const settings = loadSettings();
+    settings.dark = isDark;
+    saveSettings(settings);
+  }
+
+  function toggleTheme() {
+    const currentTheme = document.documentElement.getAttribute("data-theme") || "dark";
+    const nextIsDark = currentTheme !== "dark";
+    applyTheme(nextIsDark ? "dark" : "light");
+    showToast(nextIsDark ? "🌙 Dark theme activated" : "☀️ Light theme activated");
+  }
+
   function applySettings(settings) {
     const isDark = settings.dark !== false;
     document.documentElement.setAttribute("data-theme", isDark ? "dark" : "light");
-    if (darkToggle) darkToggle.checked = isDark;
+    const darkToggleEl = document.getElementById("dark-toggle");
+    if (darkToggleEl) darkToggleEl.checked = isDark;
     if (themeText) themeText.textContent = isDark ? "Light" : "Dark";
     if (themeIcon) themeIcon.textContent = isDark ? "☀️" : "🌙";
+
+    const homeThemeIcon = document.querySelector("#home-theme-toggle .theme-icon");
+    const homeThemeLabel = document.querySelector("#home-theme-toggle .theme-label");
+    if (homeThemeIcon) homeThemeIcon.textContent = isDark ? "☀️" : "🌙";
+    if (homeThemeLabel) homeThemeLabel.textContent = isDark ? "Light" : "Dark";
+
+    const headerThemeIcon = document.querySelector("#header-theme-toggle .header-theme-icon");
+    if (headerThemeIcon) headerThemeIcon.textContent = isDark ? "☀️" : "🌙";
 
     if (autospeakToggle) autospeakToggle.checked = settings.autoSpeak !== false;
     if (handsfreeToggle) handsfreeToggle.checked = !!settings.handsFree;
@@ -487,8 +527,10 @@
   }
 
   function persistCurrentSettings() {
+    const darkToggleEl = document.getElementById("dark-toggle");
+    const isDark = darkToggleEl ? darkToggleEl.checked : (document.documentElement.getAttribute("data-theme") !== "light");
     const current = {
-      dark: darkToggle ? darkToggle.checked : true,
+      dark: isDark,
       autoSpeak: autospeakToggle ? autospeakToggle.checked : true,
       handsFree: handsfreeToggle ? handsfreeToggle.checked : false,
       speed: speedSlider ? parseFloat(speedSlider.value) : 1.0,
@@ -1552,18 +1594,18 @@
   if (settingsClose) settingsClose.addEventListener("click", closeSettings);
   if (settingsBackdrop) settingsBackdrop.addEventListener("click", closeSettings);
 
-  if (darkToggle) darkToggle.addEventListener("change", persistCurrentSettings);
-  if (themeToggle) {
-    themeToggle.addEventListener("click", () => {
-      if (darkToggle) darkToggle.checked = !darkToggle.checked;
-      persistCurrentSettings();
+  const darkToggleEl = document.getElementById("dark-toggle");
+  if (darkToggleEl) {
+    darkToggleEl.addEventListener("change", () => {
+      applyTheme(darkToggleEl.checked ? "dark" : "light");
+      showToast(darkToggleEl.checked ? "🌙 Dark theme activated" : "☀️ Light theme activated");
     });
   }
+  if (themeToggle) {
+    themeToggle.addEventListener("click", toggleTheme);
+  }
   if (homeThemeToggle) {
-    homeThemeToggle.addEventListener("click", () => {
-      if (darkToggle) darkToggle.checked = !darkToggle.checked;
-      persistCurrentSettings();
-    });
+    homeThemeToggle.addEventListener("click", toggleTheme);
   }
 
   if (autospeakToggle) autospeakToggle.addEventListener("change", persistCurrentSettings);
@@ -1934,10 +1976,10 @@
   const guestEnterModalBtn = document.getElementById("guest-enter-modal-btn");
 
   function enterAsGuest() {
-    updateCustomerName("Guest Aspirant");
+    updateCustomerName("Aspirant");
     closeNameModal();
     showChatViewDirect();
-    showToast("👋 Welcome! You are chatting as Guest.");
+    showToast("👋 Welcome to SRM LEXA!");
   }
 
   if (guestEnterHomeBtn) guestEnterHomeBtn.addEventListener("click", enterAsGuest);
@@ -2009,6 +2051,25 @@
     } catch (_err) {}
   }
 
+  function playCuteLiftSound() {
+    try {
+      const ctx = getAudioContext();
+      if (!ctx) return;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = "sine";
+      const now = ctx.currentTime;
+      osc.frequency.setValueAtTime(520, now);
+      osc.frequency.exponentialRampToValueAtTime(820, now + 0.09);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.12);
+    } catch (_err) {}
+  }
+
   /* ================= MOVABLE / DRAGGABLE CUTEST BOBA-EYED LEXA MASCOT ================= */
   const lexaWidget = document.getElementById("lexa-mascot-widget");
   const lexaBubble = document.getElementById("lexa-speech-bubble");
@@ -2035,7 +2096,7 @@
       lexaBubbleText.textContent = customText || MASCOT_TIPS[mascotTipIdx % MASCOT_TIPS.length];
       lexaBubble.classList.add("visible");
       setTimeout(() => {
-        if (!lexaWidget.matches(":hover")) {
+        if (!lexaWidget.matches(":hover") && !lexaWidget.classList.contains("is-dragging")) {
           lexaBubble.classList.remove("visible");
         }
       }, 4500);
@@ -2061,6 +2122,8 @@
       lexaWidget.style.left = initialX + "px";
       lexaWidget.style.top = initialY + "px";
       lexaWidget.classList.add("is-dragging");
+      playCuteLiftSound();
+
       try { lexaWidget.setPointerCapture(e.pointerId); } catch (_e) {}
     });
 
@@ -2069,8 +2132,12 @@
       const dx = e.clientX - startX;
       const dy = e.clientY - startY;
 
-      if (Math.abs(dx) > 3 || Math.abs(dy) > 3) {
-        hasMoved = true;
+      if (Math.abs(dx) > 4 || Math.abs(dy) > 4) {
+        if (!hasMoved && lexaBubble && lexaBubbleText) {
+          hasMoved = true;
+          lexaBubbleText.textContent = "Wheee! ✨ Taking a flight!";
+          lexaBubble.classList.add("visible");
+        }
       }
 
       const rect = lexaWidget.getBoundingClientRect();
@@ -2081,7 +2148,7 @@
       lexaWidget.style.top = clampY + "px";
     });
 
-    lexaWidget.addEventListener("pointerup", (e) => {
+    const endDrag = (e) => {
       if (!isDragging) return;
       isDragging = false;
       lexaWidget.classList.remove("is-dragging");
@@ -2091,8 +2158,13 @@
         playCuteChirpSound();
         mascotTipIdx++;
         triggerMascotGreeting(MASCOT_TIPS[mascotTipIdx % MASCOT_TIPS.length]);
+      } else {
+        triggerMascotGreeting("Landed safely! 🌟 Ask me about SRM ETECH anytime!");
       }
-    });
+    };
+
+    lexaWidget.addEventListener("pointerup", endDrag);
+    lexaWidget.addEventListener("pointercancel", endDrag);
 
     lexaWidget.addEventListener("keydown", (e) => {
       if (e.key === "Enter" || e.key === " ") {

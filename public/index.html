@@ -39,9 +39,6 @@
         </div>
       </div>
       <div class="nav-actions">
-        <button id="open-admission-modal-home-btn" class="nav-ghost-btn admission-desk-link" type="button" aria-label="Admission Desk Contacts">
-          📞 <span class="desk-btn-label">Admission Desk</span>
-        </button>
         <button id="home-theme-toggle" class="nav-ghost-btn" type="button" aria-label="Toggle Theme">
           <span class="theme-icon">🌓</span> <span class="theme-label">Theme</span>
         </button>
@@ -84,6 +81,9 @@
           <div class="guest-enter-container">
             <button id="guest-enter-home-btn" class="guest-enter-btn" type="button">
               🚀 Continue as Guest
+            </button>
+            <button id="hero-voice-conversation-btn" class="hero-voice-cta" type="button" title="Start Interactive Voice Conversation with Lexa">
+              🎙️ Voice Conversation
             </button>
           </div>
           <div id="home-name-error" class="home-name-error hidden">
@@ -167,11 +167,10 @@
 
         <!-- Admission Desk Quick Card -->
         <div class="sidebar-admission-desk" id="sidebar-admission-desk">
-          <div class="admission-desk-title">🎓 CSE (ETECH) Admission Desk</div>
+          <div class="admission-desk-title">📞 Admission Desk</div>
           <div class="admission-desk-detail">📞 <a href="tel:04443969956">044 4396 9956</a> / <a href="tel:04443969966">9966</a></div>
           <div class="admission-desk-detail">📱 <a href="tel:+917823941999">+91 78239 41999</a></div>
           <div class="admission-desk-detail">✉️ <a href="mailto:admissions.vdp@srmist.edu.in">admissions.vdp@srmist.edu.in</a></div>
-          <button type="button" id="sidebar-open-desk-btn" class="sidebar-desk-cta-btn">View Full Desk Info ➔</button>
         </div>
 
         <!-- History List -->
@@ -271,12 +270,13 @@
               </select>
             </div>
 
-            <!-- Admission Desk Modal Opener -->
-            <button id="open-admission-modal-btn" class="studio-pill-cta" type="button" title="View Admission Desk Contacts">
-              📞 <span>Admission Desk</span>
-            </button>
-
             <!-- Header Action Icons -->
+            <button id="header-voice-mode-btn" class="studio-pill-cta voice-mode-pill" type="button" title="Start Live Voice Conversation">
+              <span class="pill-pulse"></span>🎙️ Voice Mode
+            </button>
+            <button id="header-theme-toggle" class="studio-icon-btn" type="button" title="Toggle Light/Dark Theme (Alt+T)">
+              <span class="header-theme-icon">🌓</span>
+            </button>
             <button id="shortcuts-btn" class="studio-icon-btn" type="button" title="Keyboard Shortcuts (Esc to close)">
               <span style="font-weight: 700; font-size: 13px;">?</span>
             </button>
@@ -342,6 +342,20 @@
                     <span class="tile-arrow">↗</span>
                   </div>
                   <div class="tile-text">"How can I contact the admission desk and what are the contact numbers?"</div>
+                <button class="prompt-tile" type="button" data-text="Where is SRMIST Vadapalani campus on Google Maps and how do I reach by metro?">
+                  <div class="tile-header">
+                    <span class="tile-lang">🗺️ Google Maps · Directions &amp; Metro</span>
+                    <span class="tile-arrow">↗</span>
+                  </div>
+                  <div class="tile-text">"Where is SRMIST Vadapalani campus on Google Maps and how do I reach by metro?"</div>
+                </button>
+
+                <button class="prompt-tile" type="button" data-text="What are the latest NIRF rankings, accreditations, and placement records for SRMIST Vadapalani CSE?">
+                  <div class="tile-header">
+                    <span class="tile-lang">🌐 Google Search · Rankings &amp; Placements</span>
+                    <span class="tile-arrow">↗</span>
+                  </div>
+                  <div class="tile-text">"What are the latest NIRF rankings, accreditations, and placement records for SRMIST Vadapalani CSE?"</div>
                 </button>
               </div>
             </div>
@@ -359,9 +373,28 @@
           <button id="stop-speech-audio-btn" class="strip-stop-btn" type="button" style="display: none;">⏹️ Stop Audio</button>
         </div>
 
-        <!-- Input Dock (Clean & Minimal: NO 0/400000 words counter, NO bottom help desk banner) -->
+        <!-- Input Dock with Grounding Controls -->
         <footer class="studio-dock">
           <div class="dock-container">
+            <!-- Grounding Tools Selector Strip -->
+            <div class="dock-grounding-bar">
+              <span class="grounding-bar-label">Grounding:</span>
+              <button id="toggle-search-grounding" class="grounding-chip active" type="button" title="Live Google Search verified data (Enabled)">
+                <span class="grounding-dot"></span>
+                <span class="grounding-icon">🌐</span>
+                <span class="grounding-text">Google Search</span>
+              </button>
+              <button id="toggle-maps-grounding" class="grounding-chip" type="button" title="Google Maps campus location &amp; transit directions">
+                <span class="grounding-dot"></span>
+                <span class="grounding-icon">🗺️</span>
+                <span class="grounding-text">Google Maps</span>
+              </button>
+              <button id="dock-voice-conversation-btn" class="grounding-chip voice-chip" type="button" title="Start Interactive Voice Conversation">
+                <span class="grounding-icon">🎙️</span>
+                <span class="grounding-text">Voice Mode</span>
+              </button>
+            </div>
+
             <form id="chat-form" class="dock-form" onsubmit="return false;">
               
               <button id="mic-btn" class="dock-mic-btn" type="button" title="Speak message (Alt+M or click)">
@@ -625,6 +658,17 @@
 
         <div class="settings-group row-toggle">
           <div>
+            <strong>Dark Theme</strong>
+            <p>Switch between celestial dark amethyst and soft pearlescent lavender light mode.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="dark-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group row-toggle">
+          <div>
             <strong>Auto-Speak Response</strong>
             <p>Automatically voice out Lexa's replies in native accent.</p>
           </div>
@@ -683,6 +727,115 @@
         <button id="clear-cancel" class="nav-ghost-btn" type="button">Cancel</button>
         <button id="clear-confirm" class="danger-btn" type="button">Clear Chat</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Interactive Voice Conversation Full-Screen Studio Overlay -->
+  <div id="voice-conversation-modal" class="voice-conversation-overlay hidden" aria-modal="true" role="dialog" aria-label="Interactive Voice Conversation">
+    <div class="voice-conv-backdrop" id="voice-conv-backdrop"></div>
+    <div class="voice-conv-container">
+      
+      <!-- Top Bar -->
+      <div class="voice-conv-header">
+        <div class="voice-conv-brand">
+          <span class="voice-pulse-dot"></span>
+          <span class="voice-conv-title">SRM LEXA Voice Conversation</span>
+        </div>
+        <div class="voice-conv-header-actions">
+          <div class="voice-lang-pill-wrap" title="Current conversation language">
+            <span class="voice-lang-icon">🗣️</span>
+            <span id="voice-conv-lang-label" class="voice-lang-label">Auto (Any Language)</span>
+          </div>
+          <button id="voice-conv-close-btn" class="voice-conv-close" type="button" aria-label="Close Voice Conversation" title="Exit Voice Conversation (Esc)">✕</button>
+        </div>
+      </div>
+
+      <!-- Center Stage: Glowing Lexa Mascot Avatar Orb & Dynamic Waveform -->
+      <div class="voice-conv-stage">
+        <div class="voice-conv-orb-wrap">
+          <div id="voice-conv-ripple-1" class="voice-conv-ripple"></div>
+          <div id="voice-conv-ripple-2" class="voice-conv-ripple"></div>
+          <div id="voice-conv-orb" class="voice-conv-orb idle">
+            <!-- Boba-Eyed Lexa Mascot SVG for Voice Mode -->
+            <svg class="voice-lexa-svg" viewBox="0 0 160 160" width="130" height="130">
+              <polygon points="80,18 138,40 80,62 22,40" fill="#2e1065" stroke="#c084fc" stroke-width="2.2"/>
+              <polygon points="80,26 126,40 80,54 34,40" fill="#7c3aed"/>
+              <path d="M125 43 L132 75 L138 78 L128 85 L124 75" fill="#f59e0b"/>
+              <ellipse cx="80" cy="98" rx="52" ry="48" fill="url(#voiceLexaGrad)"/>
+              <ellipse cx="60" cy="92" rx="14" ry="17" fill="#ffffff"/>
+              <ellipse cx="100" cy="92" rx="14" ry="17" fill="#ffffff"/>
+              <circle cx="61" cy="92" r="10.5" fill="#0f0728"/>
+              <circle cx="101" cy="92" r="10.5" fill="#0f0728"/>
+              <circle cx="58" cy="88" r="4.5" fill="#ffffff"/>
+              <circle cx="98" cy="88" r="4.5" fill="#ffffff"/>
+              <circle cx="64" cy="96" r="2" fill="#c084fc"/>
+              <circle cx="104" cy="96" r="2" fill="#c084fc"/>
+              <polygon points="76,99 84,99 80,108" fill="#fbbf24"/>
+              <ellipse cx="46" cy="105" rx="7" ry="4" fill="#f472b6" opacity="0.6"/>
+              <ellipse cx="114" cy="105" rx="7" ry="4" fill="#f472b6" opacity="0.6"/>
+              <defs>
+                <linearGradient id="voiceLexaGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                  <stop offset="0%" stop-color="#a855f7"/>
+                  <stop offset="50%" stop-color="#7c3aed"/>
+                  <stop offset="100%" stop-color="#4c1d95"/>
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+        </div>
+
+        <!-- Real-time Status Badge -->
+        <div id="voice-conv-status" class="voice-conv-status-badge">
+          <span class="status-indicator-dot"></span>
+          <span id="voice-conv-status-text">Tap the microphone or speak freely…</span>
+        </div>
+
+        <!-- Real-time Live Dialogue Display (User and Lexa) -->
+        <div class="voice-conv-captions-container">
+          <div id="voice-conv-user-bubble" class="voice-conv-caption user hidden">
+            <span class="caption-label">You:</span>
+            <span id="voice-conv-user-text" class="caption-content"></span>
+          </div>
+          <div id="voice-conv-bot-bubble" class="voice-conv-caption bot hidden">
+            <span class="caption-label">Lexa:</span>
+            <span id="voice-conv-bot-text" class="caption-content"></span>
+          </div>
+        </div>
+
+        <!-- Visualizer Equalizer Bar Strip -->
+        <div class="voice-equalizer-bars" id="voice-equalizer-bars">
+          <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+        </div>
+      </div>
+
+      <!-- Quick Conversation Starters -->
+      <div class="voice-conv-starters">
+        <button class="voice-starter-chip" type="button" data-prompt="What B.Tech CSE Emerging Technologies specializations are offered?">🎓 Specializations</button>
+        <button class="voice-starter-chip" type="button" data-prompt="Where is SRMIST Vadapalani campus on Google Maps and how to reach by metro?">🗺️ Campus Location</button>
+        <button class="voice-starter-chip" type="button" data-prompt="Tell me about NVIDIA GPU computing lab facilities">⚡ GPU AI Labs</button>
+        <button class="voice-starter-chip" type="button" data-prompt="What are the highest placement packages and top recruiters?">💼 Placements (40+ LPA)</button>
+        <button class="voice-starter-chip" type="button" data-prompt="How can I contact the Admission Desk?">📞 Admission Desk</button>
+      </div>
+
+      <!-- Voice Conversation Controls Dock -->
+      <div class="voice-conv-controls">
+        <button id="voice-conv-handsfree-btn" class="voice-dock-btn active" type="button" title="Toggle Continuous Hands-Free Dialogue">
+          <span class="btn-icon">🔄</span>
+          <span class="btn-text">Continuous</span>
+        </button>
+
+        <button id="voice-conv-mic-btn" class="voice-dock-mic-btn" type="button" aria-label="Start or Stop Speaking">
+          <div class="mic-icon-circle">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><line x1="12" y1="19" x2="12" y2="22"/></svg>
+          </div>
+        </button>
+
+        <button id="voice-conv-replay-btn" class="voice-dock-btn" type="button" title="Replay Lexa's Voice Response">
+          <span class="btn-icon">🔊</span>
+          <span class="btn-text">Replay</span>
+        </button>
+      </div>
+
     </div>
   </div>
 

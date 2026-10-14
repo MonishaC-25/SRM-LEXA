@@ -102,6 +102,7 @@ app.post("/chat", apiRateLimiter(60, 60000), async (req: Request, res: Response)
   const customerName = (req.body?.name || "").trim();
   const preferredLang = (req.body?.lang || "").trim();
   const contextLang = (req.body?.context_lang || req.body?.contextLang || "").trim();
+  const groundingMode = (req.body?.grounding_mode || req.body?.groundingMode || "auto").trim() as "auto" | "search" | "maps" | "none";
 
   if (!userMessage) {
     return res.status(400).json({ error: "Empty message" });
@@ -112,7 +113,7 @@ app.post("/chat", apiRateLimiter(60, 60000), async (req: Request, res: Response)
   }
 
   try {
-    const result = await processChatMessage(userMessage, customerName, preferredLang, contextLang);
+    const result = await processChatMessage(userMessage, customerName, preferredLang, contextLang, groundingMode);
     logCompanyInteraction(customerName || "Customer", userMessage, result);
 
     return res.json({
@@ -127,6 +128,10 @@ app.post("/chat", apiRateLimiter(60, 60000), async (req: Request, res: Response)
       suggestions: result.suggestions,
       latencyMs: result.latencyMs,
       cached: result.cached,
+      groundingType: result.groundingType || "none",
+      groundingSources: result.groundingSources || [],
+      searchQueries: result.searchQueries || [],
+      mapLocation: result.mapLocation || null,
     });
   } catch (error) {
     console.error("Error during message processing in server.ts:", error);
