@@ -1331,59 +1331,65 @@ export async function translateText(
     return { text: TRANSLATION_CACHE.get(cacheKey)!, language: targetObj.name, lang_code: targetObj.code };
   }
 
-  // 1. Try Gemini with short timeout
-  const ai = getAiClient();
-  if (ai) {
-    for (const modelName of GEMINI_MODELS) {
-      try {
-        const prompt = `Translate this text accurately into ${targetObj.name} using authentic native script: "${text}".
-Output ONLY the translated text without extra explanation.`;
-        const res = await Promise.race([
-          ai.models.generateContent({
-            model: modelName,
-            contents: prompt,
-          }),
-          new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2500)),
-        ]);
-        const out = res.text?.trim();
-        if (out) {
-          TRANSLATION_CACHE.set(cacheKey, out);
-          return { text: out, language: targetObj.name, lang_code: targetObj.code };
+  // Run high-speed MyMemory and Gemini translation concurrently for sub-2s response
+  const myMemoryPromise = (async () => {
+    try {
+      const sourceHeuristic = detectLanguageHeuristic(text);
+      const sourceShort = sourceHeuristic.shortCode || "en";
+      const pair = `${sourceShort}|${normTarget}`;
+      const cleanText = text.slice(0, 500);
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 3000);
+      const res = await fetch(
+        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(pair)}`,
+        { signal: controller.signal }
+      );
+      clearTimeout(timer);
+      if (res.ok) {
+        const data = (await res.json()) as any;
+        const trans = data.responseData?.translatedText?.trim();
+        if (trans && !trans.includes("MYMEMORY WARNING:") && trans !== cleanText) {
+          return trans
+            .replace(/&#39;/g, "'")
+            .replace(/&quot;/g, '"')
+            .replace(/&amp;/g, "&")
+            .replace(/&lt;/g, "<")
+            .replace(/&gt;/g, ">");
         }
-      } catch (_e) {}
-    }
-  }
+      }
+    } catch (_e) {}
+    return null;
+  })();
 
-  // 2. High-speed MyMemory Translation API fallback (works for all 23 Indian languages)
-  try {
-    const sourceHeuristic = detectLanguageHeuristic(text);
-    const sourceShort = sourceHeuristic.shortCode || "en";
-    const pair = `${sourceShort}|${normTarget}`;
-    const cleanText = text.slice(0, 500);
-    const controller = new AbortController();
-    const timer = setTimeout(() => controller.abort(), 3500);
-    const res = await fetch(
-      `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(pair)}`,
-      { signal: controller.signal }
-    );
-    clearTimeout(timer);
-    if (res.ok) {
-      const data = (await res.json()) as any;
-      const trans = data.responseData?.translatedText?.trim();
-      if (trans && !trans.includes("MYMEMORY WARNING:") && trans !== cleanText) {
-        const decoded = trans
-          .replace(/&#39;/g, "'")
-          .replace(/&quot;/g, '"')
-          .replace(/&amp;/g, "&")
-          .replace(/&lt;/g, "<")
-          .replace(/&gt;/g, ">");
-        TRANSLATION_CACHE.set(cacheKey, decoded);
-        return { text: decoded, language: targetObj.name, lang_code: targetObj.code };
+  const geminiPromise = (async () => {
+    const ai = getAiClient();
+    if (ai) {
+      for (const modelName of GEMINI_MODELS) {
+        try {
+          const prompt = `Translate this text accurately into ${targetObj.name} using authentic native script: "${text}". Output ONLY the translated text without extra explanation.`;
+          const res = await Promise.race([
+            ai.models.generateContent({ model: modelName, contents: prompt }),
+            new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2000)),
+          ]);
+          const out = res.text?.trim();
+          if (out) return out;
+        } catch (_e) {}
       }
     }
-  } catch (_err) {}
+    return null;
+  })();
 
-  return { text, language: targetObj.name, lang_code: targetObj.code };
+  const fastest = await Promise.race([
+    myMemoryPromise.then((res) => (res ? res : geminiPromise)),
+    geminiPromise.then((res) => (res ? res : myMemoryPromise)),
+  ]);
+
+  const finalTrans = fastest || text;
+  if (finalTrans && finalTrans !== text) {
+    TRANSLATION_CACHE.set(cacheKey, finalTrans);
+  }
+
+  return { text: finalTrans, language: targetObj.name, lang_code: targetObj.code };
 }
 
 export async function generateNeuralTTS(
