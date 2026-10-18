@@ -825,15 +825,28 @@ h1, h2, h3, h4, .brand-name, .hero-title, .nav-brand-title {
   min-width: 0;
 }
 .user-name-tag {
-  font-size: 11px;
+  font-family: inherit;
+  font-size: 11.5px;
   font-weight: 600;
   color: var(--accent-primary);
   background: var(--accent-primary-subtle);
-  padding: 1px 7px;
-  border-radius: 4px;
+  border: 1px solid var(--border-light);
+  padding: 3px 9px;
+  border-radius: 6px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  transition: all 0.2s ease;
+}
+.user-name-tag:hover {
+  background: var(--accent-primary);
+  color: #ffffff;
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+  box-shadow: 0 2px 8px rgba(192, 132, 252, 0.3);
 }
 .session-badges {
   display: flex;
@@ -984,6 +997,24 @@ html[data-theme="light"] option {
 }
 .studio-icon-btn:active {
   transform: translateY(1px) scale(0.95);
+}
+
+.studio-icon-btn svg,
+.studio-deck-btn svg,
+.studio-nav-pill svg,
+.sidebar-icon-link svg,
+.sidebar-mini-btn svg,
+.sidebar-delete-all-btn svg,
+.user-name-tag svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+}
+.studio-play-btn svg {
+  display: inline-block;
+  vertical-align: middle;
+  flex-shrink: 0;
+  fill: currentColor;
 }
 
 /* ================= CHAT CANVAS / FEED ================= */
@@ -1741,21 +1772,280 @@ html[data-theme="light"] option {
   color: var(--text-primary);
 }
 
-/* ================= SETTINGS DRAWER ================= */
-.modal-scrim, .sidebar-backdrop {
+/* ================= SYSTEM MODALS & BACKDROPS ================= */
+.modal-backdrop, .modal-scrim {
   position: fixed;
   inset: 0;
-  background: rgba(4, 7, 15, 0.7);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-  z-index: 200;
+  background: rgba(8, 5, 20, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
   opacity: 0;
   visibility: hidden;
-  transition: all 0.25s var(--ease);
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease), visibility 0.22s var(--ease);
 }
-.modal-scrim.open, .sidebar-backdrop.open {
+
+.modal-backdrop.open, .modal-scrim.open {
   opacity: 1;
   visibility: visible;
+  pointer-events: auto;
+}
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(8, 5, 20, 0.65);
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+  z-index: 150;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.22s var(--ease), visibility 0.22s var(--ease);
+}
+.sidebar-backdrop.open {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+/* Modal Card Base */
+.modal-card {
+  background: var(--bg-card);
+  color: var(--text-primary);
+  border: 1px solid var(--border-light);
+  border-radius: 18px;
+  width: 100%;
+  max-width: 480px;
+  box-shadow: 0 24px 64px -12px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(192, 132, 252, 0.15);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  transform: scale(0.96) translateY(8px);
+  transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+  max-height: 90vh;
+}
+
+.modal-backdrop.open .modal-card {
+  transform: scale(1) translateY(0);
+}
+
+.modal-header {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border-subtle);
+  background: var(--bg-card-elevated);
+}
+
+.modal-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.modal-title-wrap h3 {
+  font-size: 16px;
+  font-weight: 700;
+  margin: 0;
+  color: var(--text-primary);
+}
+
+.modal-title-wrap p {
+  font-size: 12px;
+  color: var(--text-muted);
+  margin: 2px 0 0;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-size: 16px;
+  cursor: pointer;
+  padding: 6px 10px;
+  border-radius: 8px;
+  transition: all 0.15s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-close-btn:hover {
+  background: var(--bg-card-hover);
+  color: var(--text-primary);
+}
+
+.modal-body {
+  padding: 22px;
+  overflow-y: auto;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.modal-footer {
+  padding: 14px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-card-elevated);
+}
+
+/* Modal Inputs & Labels */
+.modal-label {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.modal-text-input {
+  width: 100%;
+  padding: 11px 14px;
+  font-size: 14px;
+  font-family: inherit;
+  background: var(--bg-core);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  color: var(--text-primary);
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.modal-text-input:focus {
+  border-color: var(--accent-primary);
+  box-shadow: 0 0 0 3px var(--accent-primary-subtle);
+}
+
+.modal-error-msg {
+  font-size: 12px;
+  color: #ef4444;
+  margin-top: 2px;
+}
+
+/* Confirmation & Danger Buttons */
+.danger-btn {
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 600;
+  padding: 9px 18px;
+  border-radius: 8px;
+  background: #ef4444;
+  color: #ffffff;
+  border: none;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.danger-btn:hover {
+  background: #dc2626;
+  transform: translateY(-1px);
+}
+
+.danger-btn:active {
+  transform: translateY(0);
+}
+
+/* Shortcuts Dialog Styling */
+.shortcuts-modal-card {
+  max-width: 500px;
+}
+.shortcuts-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.shortcut-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 9px 12px;
+  background: var(--bg-core);
+  border: 1px solid var(--border-subtle);
+  border-radius: 8px;
+}
+.shortcut-desc {
+  font-size: 13px;
+  color: var(--text-primary);
+  font-weight: 500;
+}
+.shortcut-kbd {
+  font-family: "JetBrains Mono", monospace;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 8px;
+  background: var(--bg-card-hover);
+  border: 1px solid var(--border-light);
+  border-radius: 5px;
+  color: var(--accent-primary);
+  box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+}
+
+/* Export Dialog Styling */
+.export-modal-card {
+  max-width: 520px;
+}
+.export-options-grid {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.export-option-tile {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 16px;
+  background: var(--bg-core);
+  border: 1px solid var(--border-subtle);
+  border-radius: 12px;
+  cursor: pointer;
+  text-align: left;
+  transition: all 0.18s ease;
+  width: 100%;
+  font-family: inherit;
+  color: inherit;
+}
+.export-option-tile:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--accent-primary);
+  transform: translateY(-1px);
+}
+.export-tile-icon {
+  font-size: 24px;
+  flex-shrink: 0;
+}
+.export-tile-info {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.export-tile-info strong {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+.export-tile-info span {
+  font-size: 11.5px;
+  color: var(--text-muted);
+}
+.export-tile-arrow {
+  font-size: 16px;
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+/* Settings Modal Specific */
+.settings-modal-card {
+  max-width: 540px;
 }
 
 .studio-settings-drawer {
@@ -2367,7 +2657,15 @@ kbd {
     max-width: 140px;
   }
   .user-name-tag {
-    display: none;
+    display: inline-flex;
+    max-width: 100px;
+    padding: 2px 6px;
+    font-size: 10.5px;
+  }
+  .user-name-tag span {
+    max-width: 55px;
+    overflow: hidden;
+    text-overflow: ellipsis;
   }
   .header-end {
     gap: 4px;

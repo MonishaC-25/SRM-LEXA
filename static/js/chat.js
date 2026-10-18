@@ -84,6 +84,8 @@
   const nameModal = document.getElementById("name-modal");
   const modalUserNameInput = document.getElementById("modal-user-name-input");
   const modalNameSubmitBtn = document.getElementById("modal-name-submit-btn");
+  const nameModalCloseBtn = document.getElementById("name-modal-close-btn");
+  const nameModalCancelBtn = document.getElementById("name-modal-cancel-btn");
   const nameErrorMsg = document.getElementById("name-error-msg");
 
   /* ================= STORAGE KEYS & APP STATE ================= */
@@ -123,17 +125,34 @@
     }
   }
 
-  function openNameModal() {
+  function openNameModal(isEditingName = false) {
     if (modalUserNameInput) {
-      modalUserNameInput.value = (customerName && customerName !== "Customer") ? customerName : "";
+      modalUserNameInput.value = (customerName && customerName !== "Customer" && customerName !== "Aspirant") ? customerName : "";
     }
+    const titleEl = document.getElementById("name-modal-title");
+    const subEl = document.getElementById("name-modal-sub");
+    const submitBtn = document.getElementById("modal-name-submit-btn");
+
+    if (isEditingName || (chatView && chatView.classList.contains("active"))) {
+      if (titleEl) titleEl.textContent = "Update Your Aspirant Name";
+      if (subEl) subEl.textContent = "Personalize your admission chats and export transcripts";
+      if (submitBtn) submitBtn.textContent = "Save Changes";
+    } else {
+      if (titleEl) titleEl.textContent = "Welcome to SRM LEXA";
+      if (subEl) subEl.textContent = "Enter your candidate name to begin chat";
+      if (submitBtn) submitBtn.textContent = "Start Chatting";
+    }
+
     if (nameErrorMsg) nameErrorMsg.classList.add("hidden");
     if (nameModal) {
       nameModal.classList.add("open");
       nameModal.setAttribute("aria-hidden", "false");
     }
     setTimeout(() => {
-      if (modalUserNameInput) modalUserNameInput.focus();
+      if (modalUserNameInput) {
+        modalUserNameInput.focus();
+        modalUserNameInput.select();
+      }
     }, 150);
   }
 
@@ -152,20 +171,24 @@
       return;
     }
 
-    // Read selected voice gender from modal if present
-    const activeGenderBtn = document.querySelector("#name-modal .gender-segment-btn.active") || document.querySelector("#name-modal .gender-chip.active");
-    const chosenGender = activeGenderBtn && activeGenderBtn.dataset ? activeGenderBtn.dataset.gender : (window.voiceGender || "female");
-    if (window.setVoiceGender && typeof window.setVoiceGender === "function") {
-      window.setVoiceGender(chosenGender);
-    }
-
     updateCustomerName(val);
     closeNameModal();
-    showChatViewDirect();
+
+    if (chatView && chatView.classList.contains("active")) {
+      showToast(`✓ Name updated to "${customerName}"`);
+    } else {
+      showChatViewDirect();
+    }
   }
 
   if (modalNameSubmitBtn) {
     modalNameSubmitBtn.addEventListener("click", handleNameModalSubmit);
+  }
+  if (nameModalCloseBtn) {
+    nameModalCloseBtn.addEventListener("click", closeNameModal);
+  }
+  if (nameModalCancelBtn) {
+    nameModalCancelBtn.addEventListener("click", closeNameModal);
   }
   if (modalUserNameInput) {
     modalUserNameInput.addEventListener("keydown", (e) => {
@@ -183,16 +206,13 @@
   if (nameModal) {
     nameModal.addEventListener("click", (e) => {
       if (e.target === nameModal) {
-        // Only allow closing if name is already set
-        if (customerName && customerName !== "Customer") {
-          closeNameModal();
-        }
+        closeNameModal();
       }
     });
   }
 
   function promptChangeName() {
-    openNameModal();
+    openNameModal(true);
   }
 
   if (userDisplayChip) userDisplayChip.addEventListener("click", promptChangeName);
@@ -390,8 +410,17 @@
     if (homeThemeIcon) homeThemeIcon.textContent = isDark ? "☀️" : "🌙";
     if (homeThemeLabel) homeThemeLabel.textContent = isDark ? "Light" : "Dark";
 
-    const headerThemeIcon = document.querySelector("#header-theme-toggle .header-theme-icon");
-    if (headerThemeIcon) headerThemeIcon.textContent = isDark ? "☀️" : "🌙";
+    const sunIcon = document.getElementById("theme-sun-icon");
+    const moonIcon = document.getElementById("theme-moon-icon");
+    if (sunIcon && moonIcon) {
+      if (isDark) {
+        sunIcon.classList.remove("hidden");
+        moonIcon.classList.add("hidden");
+      } else {
+        sunIcon.classList.add("hidden");
+        moonIcon.classList.remove("hidden");
+      }
+    }
 
     const settings = loadSettings();
     settings.dark = isDark;
@@ -716,8 +745,10 @@
     showToast("🗑️ All conversations deleted successfully.");
   }
 
+  const deleteAllClose = document.getElementById("delete-all-close");
   if (deleteAllHistoryBtn) deleteAllHistoryBtn.addEventListener("click", openDeleteAllModal);
   if (deleteAllCancel) deleteAllCancel.addEventListener("click", closeDeleteAllModal);
+  if (deleteAllClose) deleteAllClose.addEventListener("click", closeDeleteAllModal);
   if (deleteAllConfirm) deleteAllConfirm.addEventListener("click", executeDeleteAllConversations);
   if (deleteAllModal) {
     deleteAllModal.addEventListener("click", (e) => {
@@ -912,7 +943,7 @@
     const playBtn = document.createElement("button");
     playBtn.type = "button";
     playBtn.className = "studio-play-btn";
-    playBtn.innerHTML = `<span>▶ Listen</span>`;
+    playBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> <span>Listen</span>`;
     playBtn.onclick = () => handleVoicePlay(playBtn, msg.text, msg.lang_code || "en-US");
     audioDeck.appendChild(playBtn);
 
@@ -920,12 +951,14 @@
     const copyBtn = document.createElement("button");
     copyBtn.type = "button";
     copyBtn.className = "studio-deck-btn";
-    copyBtn.textContent = "Copy";
+    copyBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> <span>Copy</span>`;
     copyBtn.onclick = () => {
       navigator.clipboard.writeText(msg.text).then(() => {
-        copyBtn.textContent = "✓ Copied";
+        copyBtn.innerHTML = `<span>✓ Copied</span>`;
         showToast("Copied message to clipboard");
-        setTimeout(() => (copyBtn.textContent = "Copy"), 1800);
+        setTimeout(() => {
+          copyBtn.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg> <span>Copy</span>`;
+        }, 1800);
       });
     };
     audioDeck.appendChild(copyBtn);
@@ -1150,7 +1183,7 @@
   function resetAudioButton(button) {
     if (!button) return;
     button.classList.remove("speaking");
-    button.innerHTML = `<span>▶ Listen</span>`;
+    button.innerHTML = `<svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor"><polygon points="5 3 19 12 5 21 5 3"/></svg> <span>Listen</span>`;
     if (currentSpeakingButton === button) {
       currentSpeakingButton = null;
     }
@@ -1565,8 +1598,14 @@
       if (clearModal) clearModal.classList.add("open");
     });
   }
+  const clearClose = document.getElementById("clear-close");
   if (clearCancel) {
     clearCancel.addEventListener("click", () => {
+      if (clearModal) clearModal.classList.remove("open");
+    });
+  }
+  if (clearClose) {
+    clearClose.addEventListener("click", () => {
       if (clearModal) clearModal.classList.remove("open");
     });
   }
@@ -1580,13 +1619,13 @@
       const conv = getActiveConversation();
       if (conv) {
         conv.messages = [];
-        conv.title = "Multilingual Support Session";
-        conv.primaryLanguage = "Auto-detect";
-        conv.flag = "🌐";
+        conv.title = "CSE (ETECH) Admission Query";
+        conv.primaryLanguage = "Ready · Auto-Detect (23 Languages)";
+        conv.flag = "🇮🇳";
         saveConversations();
         renderSidebarHistory();
         renderActiveConversation();
-        showToast("Session cleared");
+        showToast("🧹 Chat cleared");
       }
       if (clearModal) clearModal.classList.remove("open");
     });
@@ -1707,6 +1746,7 @@
   const shortcutsBtn = document.getElementById("shortcuts-btn");
   const shortcutsModal = document.getElementById("shortcuts-modal");
   const shortcutsModalClose = document.getElementById("shortcuts-modal-close");
+  const shortcutsModalDone = document.getElementById("shortcuts-modal-done");
 
   if (shortcutsBtn && shortcutsModal) {
     shortcutsBtn.addEventListener("click", () => {
@@ -1720,6 +1760,12 @@
       shortcutsModal.setAttribute("aria-hidden", "true");
     });
   }
+  if (shortcutsModalDone && shortcutsModal) {
+    shortcutsModalDone.addEventListener("click", () => {
+      shortcutsModal.classList.remove("open");
+      shortcutsModal.setAttribute("aria-hidden", "true");
+    });
+  }
   if (shortcutsModal) {
     shortcutsModal.addEventListener("click", (e) => {
       if (e.target === shortcutsModal) {
@@ -1729,10 +1775,13 @@
     });
   }
 
-  /* ================= EXPORT TRANSCRIPTS (TXT) ================= */
+  /* ================= EXPORT TRANSCRIPTS (TXT, JSON, PRINT) ================= */
   const exportModal = document.getElementById("export-modal");
   const exportModalClose = document.getElementById("export-modal-close");
+  const exportModalCancel = document.getElementById("export-modal-cancel");
   const exportFormatTxt = document.getElementById("export-format-txt");
+  const exportFormatJson = document.getElementById("export-format-json");
+  const exportFormatPrint = document.getElementById("export-format-print");
 
   function openExportModal() {
     if (exportModal) {
@@ -1750,6 +1799,7 @@
   if (exportChatBtn) exportChatBtn.addEventListener("click", openExportModal);
   if (exportAllBtn) exportAllBtn.addEventListener("click", openExportModal);
   if (exportModalClose) exportModalClose.addEventListener("click", closeExportModal);
+  if (exportModalCancel) exportModalCancel.addEventListener("click", closeExportModal);
   if (exportModal) {
     exportModal.addEventListener("click", (e) => {
       if (e.target === exportModal) closeExportModal();
@@ -1787,6 +1837,25 @@
         txt += "\n";
       });
       downloadFile(`srm-lexa-${conv.id || "chat"}.txt`, txt, "text/plain");
+    });
+  }
+
+  if (exportFormatJson) {
+    exportFormatJson.addEventListener("click", () => {
+      const conv = getActiveConversation();
+      if (!conv || !conv.messages.length) {
+        showToast("No messages to save");
+        return;
+      }
+      const dataStr = JSON.stringify(conv, null, 2);
+      downloadFile(`srm-lexa-${conv.id || "chat"}.json`, dataStr, "application/json");
+    });
+  }
+
+  if (exportFormatPrint) {
+    exportFormatPrint.addEventListener("click", () => {
+      closeExportModal();
+      window.print();
     });
   }
 
@@ -1976,9 +2045,11 @@
     }
   }
 
+  const sidebarAdmissionDesk = document.getElementById("sidebar-admission-desk");
   if (openAdmissionModalBtn) openAdmissionModalBtn.addEventListener("click", openAdmissionModal);
   if (openAdmissionModalHomeBtn) openAdmissionModalHomeBtn.addEventListener("click", openAdmissionModal);
   if (sidebarOpenDeskBtn) sidebarOpenDeskBtn.addEventListener("click", openAdmissionModal);
+  if (sidebarAdmissionDesk) sidebarAdmissionDesk.addEventListener("click", openAdmissionModal);
   if (admissionCloseBtn) admissionCloseBtn.addEventListener("click", closeAdmissionModal);
   if (admissionModal) {
     admissionModal.addEventListener("click", (e) => {

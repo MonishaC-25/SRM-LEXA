@@ -148,7 +148,8 @@
 
           <div class="sidebar-top-buttons">
             <button id="back-to-home-btn" class="sidebar-icon-link" type="button" title="Return to home page">
-              🏠 Home
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Home</span>
             </button>
             <button id="new-chat-btn" class="studio-action-btn" type="button" title="Start new conversation (Alt+N)">
               <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M12 5v14M5 12h14"/></svg>
@@ -164,7 +165,7 @@
         </div>
 
         <!-- Admission Desk Quick Card -->
-        <div class="sidebar-admission-desk" id="sidebar-admission-desk">
+        <div class="sidebar-admission-desk" id="sidebar-admission-desk" role="button" tabindex="0" title="Click to view full admission desk & counseling contacts">
           <div class="admission-desk-title">📞 Admission Desk</div>
           <div class="admission-desk-detail">📞 <a href="tel:04443969956">044 4396 9956</a> / <a href="tel:04443969966">9966</a></div>
           <div class="admission-desk-detail">📱 <a href="tel:+917823941999">+91 78239 41999</a></div>
@@ -176,7 +177,8 @@
           <div class="sidebar-category-header">
             <span class="sidebar-category-label">Chat History</span>
             <button id="delete-all-history-btn" class="sidebar-delete-all-btn" type="button" title="Delete all conversations in history">
-              🗑️ Delete All
+              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+              <span>Delete All</span>
             </button>
           </div>
           <div id="history-list" class="history-list" role="list">
@@ -188,10 +190,12 @@
         <div class="sidebar-bottom">
           <div class="sidebar-button-row">
             <button id="export-all-btn" class="sidebar-mini-btn" type="button" title="Export all chat logs">
-              📥 <span>Export</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              <span>Export</span>
             </button>
             <button id="settings-trigger-btn" class="sidebar-mini-btn" type="button" title="Audio & Voice settings">
-              ⚙️ <span>Config</span>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+              <span>Config</span>
             </button>
           </div>
         </div>
@@ -208,7 +212,8 @@
             </button>
 
             <button id="header-home-btn" class="studio-nav-pill" type="button" title="Go back to Home page">
-              ← Home
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+              <span>Home</span>
             </button>
 
             <div class="session-meta">
@@ -216,9 +221,11 @@
                 <h2 id="current-chat-title" class="session-title" title="Double click to rename">
                   CSE (ETECH) Admission Query
                 </h2>
-                <span id="user-display-chip" class="user-name-tag" title="Click to change your name">
-                  👤 <span id="current-user-name">Aspirant</span> ✎
-                </span>
+                <button id="user-display-chip" class="user-name-tag" type="button" title="Click to change your aspirant name">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                  <span id="current-user-name">Aspirant</span>
+                  <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
               </div>
               <div class="session-badges">
                 <span id="detected-flag" class="lang-flag">🇮🇳</span>
@@ -271,10 +278,11 @@
 
             <!-- Header Action Icons -->
             <button id="header-theme-toggle" class="studio-icon-btn" type="button" title="Toggle Light/Dark Mode">
-              <span class="header-theme-icon">☀️</span>
+              <svg id="theme-sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+              <svg id="theme-moon-icon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
             </button>
             <button id="shortcuts-btn" class="studio-icon-btn" type="button" title="Keyboard Shortcuts (Esc to close)">
-              <span style="font-weight: 700; font-size: 13px;">?</span>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             </button>
             <button id="export-chat-btn" class="studio-icon-btn" type="button" title="Download admission chat transcript">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -590,106 +598,135 @@
     </div>
   </div>
 
-  <!-- Name Entry Modal -->
+  <!-- Name Entry / Change Aspirant Name Modal -->
   <div id="name-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card">
+    <div class="modal-card name-modal-card">
       <div class="modal-header">
-        <h3>Welcome to SRM LEXA</h3>
-        <p>Language-Enabled eXchange Assistant · SRMIST Vadapalani</p>
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">👤</span>
+          <div>
+            <h3 id="name-modal-title">Update Your Aspirant Name</h3>
+            <p id="name-modal-sub">Personalize your admission chats and export transcripts</p>
+          </div>
+        </div>
+        <button id="name-modal-close-btn" class="modal-close-btn" type="button" aria-label="Close name modal">✕</button>
       </div>
       <div class="modal-body">
-        <label for="modal-user-name-input" class="modal-label">Your Name / Aspirant Name:</label>
-        <input type="text" id="modal-user-name-input" class="name-text-input" placeholder="Enter your name…" maxlength="50" autocomplete="name">
-        <div class="guest-enter-container">
-          <button id="guest-enter-modal-btn" class="guest-enter-btn" type="button">
-            🚀 Continue as Guest
-          </button>
-        </div>
-        <div id="name-error-msg" class="home-name-error hidden">⚠️ Please enter your name or click "Continue as Guest".</div>
+        <label for="modal-user-name-input" class="modal-label">Aspirant / Candidate Name:</label>
+        <input type="text" id="modal-user-name-input" class="modal-text-input" placeholder="Enter your name (e.g. Rahul, Sneha, Ananya)…" maxlength="50" autocomplete="name">
+        <div id="name-error-msg" class="modal-error-msg hidden">⚠️ Please enter your name.</div>
       </div>
       <div class="modal-footer">
-        <button id="modal-name-submit-btn" class="nav-primary-btn" type="button">Start Chatting</button>
+        <button id="name-modal-cancel-btn" class="nav-ghost-btn" type="button">Cancel</button>
+        <button id="modal-name-submit-btn" class="nav-primary-btn" type="button">Save Changes</button>
       </div>
     </div>
   </div>
 
-  <!-- Settings Modal -->
-  <div id="settings-backdrop" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card settings-modal-card">
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcuts-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card shortcuts-modal-card">
       <div class="modal-header">
-        <h3>SRM LEXA Configuration</h3>
-        <button id="settings-close" class="studio-icon-btn" type="button" aria-label="Close settings">✕</button>
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">⌨️</span>
+          <div>
+            <h3>Keyboard Shortcuts</h3>
+            <p>Fast navigation &amp; controls</p>
+          </div>
+        </div>
+        <button id="shortcuts-modal-close" class="modal-close-btn" type="button" aria-label="Close shortcuts">✕</button>
       </div>
-      <div class="modal-body settings-body">
-        
-        <div class="settings-group">
-          <label class="setting-label" for="settings-user-name">Your Name / Aspirant Name:</label>
-          <input type="text" id="settings-user-name" class="setting-text-input" placeholder="Enter your name…">
-        </div>
-
-        <div class="settings-group">
-          <label class="setting-label">Voice Tone Persona:</label>
-          <div class="gender-picker-row" id="modal-gender-selector">
-            <button type="button" class="gender-chip active" id="modal-gender-female" data-gender="female">👩 Female Voice</button>
-            <button type="button" class="gender-chip" id="modal-gender-male" data-gender="male">👨 Male Voice</button>
+      <div class="modal-body">
+        <div class="shortcuts-list">
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Send message</span>
+            <kbd class="shortcut-kbd">Enter</kbd>
           </div>
-          <button type="button" id="test-voice-btn" class="test-voice-btn">🔊 Test Voice Tone</button>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">New line in prompt</span>
+            <kbd class="shortcut-kbd">Shift + Enter</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Start new conversation</span>
+            <kbd class="shortcut-kbd">Alt + N</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Toggle Voice / Mic</span>
+            <kbd class="shortcut-kbd">Alt + M</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Toggle Dark / Light Theme</span>
+            <kbd class="shortcut-kbd">Alt + T</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Toggle Sidebar</span>
+            <kbd class="shortcut-kbd">Alt + B</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Open Settings</span>
+            <kbd class="shortcut-kbd">Alt + S</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Clear current chat</span>
+            <kbd class="shortcut-kbd">Alt + C</kbd>
+          </div>
+          <div class="shortcut-row">
+            <span class="shortcut-desc">Close any modal or stop audio</span>
+            <kbd class="shortcut-kbd">Esc</kbd>
+          </div>
         </div>
+      </div>
+      <div class="modal-footer">
+        <button id="shortcuts-modal-done" class="nav-primary-btn" type="button">Got it</button>
+      </div>
+    </div>
+  </div>
 
-        <div class="settings-group row-toggle">
+  <!-- Export Transcripts Modal -->
+  <div id="export-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card export-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">📥</span>
           <div>
-            <strong>Dark Theme</strong>
-            <p>Switch between celestial dark amethyst and soft pearlescent lavender light mode.</p>
+            <h3>Export Admission Chat</h3>
+            <p>Save or download your counseling transcripts</p>
           </div>
-          <label class="switch">
-            <input type="checkbox" id="dark-toggle" checked>
-            <span class="slider"></span>
-          </label>
         </div>
-
-        <div class="settings-group row-toggle">
-          <div>
-            <strong>Auto-Speak Response</strong>
-            <p>Automatically voice out Lexa's replies in native accent.</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="autospeak-toggle" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-group row-toggle">
-          <div>
-            <strong>Hands-Free Continuous Voice</strong>
-            <p>Automatically listen for your next question after speaking.</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="handsfree-toggle">
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-group row-toggle">
-          <div>
-            <strong>Show English Translations</strong>
-            <p>Display English translations alongside native script responses.</p>
-          </div>
-          <label class="switch">
-            <input type="checkbox" id="show-translations-toggle" checked>
-            <span class="slider"></span>
-          </label>
-        </div>
-
-        <div class="settings-group">
-          <div class="download-spec-box">
-            <div>
-              <strong>CSE (ETECH) Admission PDF Brochure</strong>
-              <p>Download complete course, infrastructure, and admission brochure.</p>
+        <button id="export-modal-close" class="modal-close-btn" type="button" aria-label="Close export modal">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="export-options-grid">
+          <button id="export-format-txt" class="export-option-tile" type="button">
+            <div class="export-tile-icon">📄</div>
+            <div class="export-tile-info">
+              <strong>Plain Text (.txt)</strong>
+              <span>Clean formatted transcript with dates, questions &amp; native translations</span>
             </div>
-            <a href="/api/download-documentation-pdf" class="download-pdf-btn" download>📥 Download PDF</a>
-          </div>
-        </div>
+            <div class="export-tile-arrow">→</div>
+          </button>
 
+          <button id="export-format-json" class="export-option-tile" type="button">
+            <div class="export-tile-icon">💾</div>
+            <div class="export-tile-info">
+              <strong>JSON Data (.json)</strong>
+              <span>Complete structured session history with intents &amp; timestamps</span>
+            </div>
+            <div class="export-tile-arrow">→</div>
+          </button>
+
+          <button id="export-format-print" class="export-option-tile" type="button">
+            <div class="export-tile-icon">🖨️</div>
+            <div class="export-tile-info">
+              <strong>Print or Save as PDF</strong>
+              <span>Open browser print view to export or save as PDF document</span>
+            </div>
+            <div class="export-tile-arrow">→</div>
+          </button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="export-modal-cancel" class="nav-ghost-btn" type="button">Close</button>
       </div>
     </div>
   </div>
@@ -698,7 +735,14 @@
   <div id="clear-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card confirm-modal">
       <div class="modal-header">
-        <h3>Clear Current Chat</h3>
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">🧹</span>
+          <div>
+            <h3>Clear Current Chat</h3>
+            <p>Reset messages in this conversation</p>
+          </div>
+        </div>
+        <button id="clear-close" class="modal-close-btn" type="button" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <p>Are you sure you want to clear this conversation? All messages in this chat session will be removed.</p>
@@ -714,7 +758,14 @@
   <div id="delete-all-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card confirm-modal">
       <div class="modal-header">
-        <h3>🗑️ Delete All Conversations</h3>
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">🗑️</span>
+          <div>
+            <h3>Delete All History</h3>
+            <p>Permanently erase all chat conversations</p>
+          </div>
+        </div>
+        <button id="delete-all-close" class="modal-close-btn" type="button" aria-label="Close">✕</button>
       </div>
       <div class="modal-body">
         <p>Are you sure you want to delete all conversations from your history? All chat sessions and message logs will be permanently deleted.</p>
