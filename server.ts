@@ -107,6 +107,8 @@ app.post("/chat", apiRateLimiter(60, 60000), async (req: Request, res: Response)
   const preferredLang = (req.body?.lang || "").trim();
   const contextLang = (req.body?.context_lang || req.body?.contextLang || "").trim();
   const groundingMode = (req.body?.grounding_mode || req.body?.groundingMode || "auto").trim() as "auto" | "search" | "maps" | "none";
+  const history = Array.isArray(req.body?.history) ? req.body.history : undefined;
+  const sessionId = (req.body?.sessionId || req.body?.session_id || "").trim() || undefined;
 
   if (!userMessage) {
     return res.status(400).json({ error: "Empty message" });
@@ -117,7 +119,7 @@ app.post("/chat", apiRateLimiter(60, 60000), async (req: Request, res: Response)
   }
 
   try {
-    const result = await processChatMessage(userMessage, customerName, preferredLang, contextLang, groundingMode);
+    const result = await processChatMessage(userMessage, customerName, preferredLang, contextLang, groundingMode, history, sessionId);
     logCompanyInteraction(customerName || "Customer", userMessage, result);
 
     return res.json({

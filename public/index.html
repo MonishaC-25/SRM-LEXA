@@ -193,10 +193,6 @@
               <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
               <span>Export</span>
             </button>
-            <button id="settings-trigger-btn" class="sidebar-mini-btn" type="button" title="Audio & Voice settings">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-              <span>Config</span>
-            </button>
           </div>
         </div>
       </aside>
@@ -218,9 +214,12 @@
 
             <div class="session-meta">
               <div class="session-title-wrap">
-                <h2 id="current-chat-title" class="session-title" title="Double click to rename">
+                <h2 id="current-chat-title" class="session-title" title="Click edit button to rename">
                   CSE (ETECH) Admission Query
                 </h2>
+                <button id="edit-chat-title-btn" class="chat-title-edit-btn" type="button" title="Edit / Rename this conversation">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                </button>
                 <button id="user-display-chip" class="user-name-tag" type="button" title="Click to change your aspirant name">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                   <span id="current-user-name">Aspirant</span>
@@ -368,13 +367,14 @@
           </div>
         </section>
 
-        <!-- Voice Status Banner -->
-        <div id="voice-status-bar" class="studio-status-strip hidden" aria-live="polite">
+        <!-- Voice Status Banner (Movable / Draggable) -->
+        <div id="voice-status-bar" class="studio-status-strip hidden movable-vocalizer" aria-live="polite" title="Drag me anywhere across your screen!">
+          <div class="vocalizer-drag-grip" title="Drag vocalising banner anywhere">✥</div>
           <div class="strip-content">
             <div class="live-wave-equalizer">
               <span></span><span></span><span></span><span></span><span></span>
             </div>
-            <span id="voice-status-text" class="strip-text">Listening for speech…</span>
+            <span id="voice-status-text" class="strip-text">Vocalizing…</span>
           </div>
           <button id="stop-speech-audio-btn" class="strip-stop-btn" type="button" style="display: none;">⏹️ Stop Audio</button>
         </div>
@@ -773,6 +773,147 @@
       <div class="modal-footer">
         <button id="delete-all-cancel" class="nav-ghost-btn" type="button">Cancel</button>
         <button id="delete-all-confirm" class="danger-btn" type="button">Delete All History</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Single Conversation Session Modal -->
+  <div id="delete-session-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card confirm-modal">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">🗑️</span>
+          <div>
+            <h3>Delete Conversation</h3>
+            <p>Remove this session from history</p>
+          </div>
+        </div>
+        <button id="delete-session-close" class="modal-close-btn" type="button" aria-label="Close delete session">✕</button>
+      </div>
+      <div class="modal-body">
+        <p>Are you sure you want to delete <strong id="delete-session-name">this conversation</strong>? This action cannot be undone.</p>
+      </div>
+      <div class="modal-footer">
+        <button id="delete-session-cancel" class="nav-ghost-btn" type="button">Cancel</button>
+        <button id="delete-session-confirm" class="danger-btn" type="button">Delete Session</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rename Conversation In-App Modal (Chat Edit) -->
+  <div id="rename-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card rename-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">✎</span>
+          <div>
+            <h3>Rename Conversation</h3>
+            <p>Give this chat session a descriptive title</p>
+          </div>
+        </div>
+        <button id="rename-modal-close" class="modal-close-btn" type="button" aria-label="Close rename">✕</button>
+      </div>
+      <div class="modal-body">
+        <label for="rename-title-input" class="modal-label">Chat Session Title:</label>
+        <input type="text" id="rename-title-input" class="modal-text-input" placeholder="e.g. GPU Labs & Placements Inquiry" maxlength="80">
+        <div id="rename-error-msg" class="modal-error-msg hidden">⚠️ Please enter a title for this chat.</div>
+      </div>
+      <div class="modal-footer">
+        <button id="rename-modal-cancel" class="nav-ghost-btn" type="button">Cancel</button>
+        <button id="rename-modal-submit" class="nav-primary-btn" type="button">Save Title</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Preferences Modal -->
+  <div id="settings-backdrop" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card settings-modal-card" id="settings-panel">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">⚙️</span>
+          <div>
+            <h3>SRM LEXA Configuration</h3>
+            <p>Audio, Voice &amp; UI Preferences</p>
+          </div>
+        </div>
+        <button id="settings-close" class="modal-close-btn" type="button" aria-label="Close settings">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        
+        <div class="settings-group">
+          <label class="setting-label" for="settings-user-name">Your Aspirant / Candidate Name:</label>
+          <input type="text" id="settings-user-name" class="modal-text-input" placeholder="Enter your name…">
+        </div>
+
+        <div class="settings-group">
+          <label class="setting-label">Voice Tone Persona:</label>
+          <div class="gender-picker-row" id="modal-gender-selector">
+            <button type="button" class="gender-chip active" id="modal-gender-female" data-gender="female">👩 Female Voice</button>
+            <button type="button" class="gender-chip" id="modal-gender-male" data-gender="male">👨 Male Voice</button>
+          </div>
+          <button type="button" id="test-voice-btn" class="test-voice-btn">🔊 Test Voice Tone</button>
+        </div>
+
+        <div class="settings-group">
+          <div class="slider-header-row">
+            <label class="setting-label" for="speed-slider">Audio Speech Speed:</label>
+            <span id="speed-display" class="speed-badge">1.0x</span>
+          </div>
+          <input type="range" id="speed-slider" class="studio-range" min="0.75" max="1.5" step="0.25" value="1.0">
+          <div class="slider-scale">
+            <span>0.75x</span>
+            <span>1.0x (Normal)</span>
+            <span>1.25x</span>
+            <span>1.5x</span>
+          </div>
+        </div>
+
+        <div class="settings-group row-toggle">
+          <div>
+            <strong>Dark Theme</strong>
+            <p>Switch between celestial dark amethyst and soft pearlescent lavender light mode.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="dark-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group row-toggle">
+          <div>
+            <strong>Auto-Speak Response</strong>
+            <p>Automatically voice out Lexa's replies in native accent.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="autospeak-toggle" checked>
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group row-toggle">
+          <div>
+            <strong>Hands-Free Continuous Voice</strong>
+            <p>Automatically listen for your next question after speaking.</p>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="handsfree-toggle">
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="settings-group">
+          <div class="download-spec-box">
+            <div>
+              <strong>CSE (ETECH) Admission PDF Brochure</strong>
+              <p>Download complete course, infrastructure, and admission brochure.</p>
+            </div>
+            <a href="/api/download-documentation-pdf" class="download-pdf-btn" download>📥 Download PDF</a>
+          </div>
+        </div>
+
+      </div>
+      <div class="modal-footer">
+        <button id="settings-done-btn" class="nav-primary-btn" type="button">Done</button>
       </div>
     </div>
   </div>

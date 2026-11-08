@@ -30,6 +30,7 @@
   const themeIcon = document.getElementById("theme-icon");
 
   const currentChatTitle = document.getElementById("current-chat-title");
+  const editChatTitleBtn = document.getElementById("edit-chat-title-btn");
   const detectedFlag = document.getElementById("detected-flag");
   const detectedLangLabel = document.getElementById("detected-lang-label");
   const speechCodeBadge = document.getElementById("speech-code-badge");
@@ -702,7 +703,9 @@
     closeDeleteModal();
   }
 
+  const deleteSessionClose = document.getElementById("delete-session-close");
   if (deleteSessionCancel) deleteSessionCancel.addEventListener("click", closeDeleteModal);
+  if (deleteSessionClose) deleteSessionClose.addEventListener("click", closeDeleteModal);
   if (deleteSessionConfirm) deleteSessionConfirm.addEventListener("click", executeDeleteConversation);
   if (deleteSessionModal) {
     deleteSessionModal.addEventListener("click", (e) => {
@@ -756,20 +759,100 @@
     });
   }
 
-  function renameConversation(id, e) {
-    if (e) e.stopPropagation();
-    const conv = conversations.find((c) => c.id === id);
-    if (!conv) return;
+  /* ================= IN-APP RENAME CONVERSATION MODAL ================= */
+  const renameModal = document.getElementById("rename-modal");
+  const renameTitleInput = document.getElementById("rename-title-input");
+  const renameModalClose = document.getElementById("rename-modal-close");
+  const renameModalCancel = document.getElementById("rename-modal-cancel");
+  const renameModalSubmit = document.getElementById("rename-modal-submit");
+  const renameErrorMsg = document.getElementById("rename-error-msg");
 
-    const newTitle = prompt("Rename conversation session:", conv.title);
-    if (newTitle && newTitle.trim()) {
-      conv.title = newTitle.trim();
+  let pendingRenameConvId = null;
+
+  function openRenameModal(id) {
+    const targetId = id || activeConvId;
+    const conv = conversations.find((c) => c.id === targetId);
+    if (!conv) return;
+    pendingRenameConvId = targetId;
+
+    if (renameTitleInput) {
+      renameTitleInput.value = conv.title || "";
+    }
+    if (renameErrorMsg) {
+      renameErrorMsg.classList.add("hidden");
+    }
+    if (renameModal) {
+      renameModal.classList.add("open");
+      renameModal.setAttribute("aria-hidden", "false");
+    }
+    setTimeout(() => {
+      if (renameTitleInput) {
+        renameTitleInput.focus();
+        renameTitleInput.select();
+      }
+    }, 120);
+  }
+
+  function closeRenameModal() {
+    pendingRenameConvId = null;
+    if (renameModal) {
+      renameModal.classList.remove("open");
+      renameModal.setAttribute("aria-hidden", "true");
+    }
+  }
+
+  function executeRenameConversation() {
+    if (!pendingRenameConvId) return;
+    const val = renameTitleInput ? renameTitleInput.value.trim() : "";
+    if (!val) {
+      if (renameErrorMsg) renameErrorMsg.classList.remove("hidden");
+      if (renameTitleInput) renameTitleInput.focus();
+      return;
+    }
+
+    const conv = conversations.find((c) => c.id === pendingRenameConvId);
+    if (conv) {
+      conv.title = val;
       saveConversations();
       renderSidebarHistory();
-      if (activeConvId === id) {
+      if (activeConvId === conv.id && currentChatTitle) {
         currentChatTitle.textContent = conv.title;
       }
+      showToast(`✓ Renamed to "${conv.title}"`);
     }
+    closeRenameModal();
+  }
+
+  function renameConversation(id, e) {
+    if (e) e.stopPropagation();
+    openRenameModal(id);
+  }
+
+  if (editChatTitleBtn) {
+    editChatTitleBtn.addEventListener("click", () => {
+      openRenameModal(activeConvId);
+    });
+  }
+  if (renameModalClose) renameModalClose.addEventListener("click", closeRenameModal);
+  if (renameModalCancel) renameModalCancel.addEventListener("click", closeRenameModal);
+  if (renameModalSubmit) renameModalSubmit.addEventListener("click", executeRenameConversation);
+  if (renameTitleInput) {
+    renameTitleInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        executeRenameConversation();
+      }
+    });
+    renameTitleInput.addEventListener("input", () => {
+      if (renameTitleInput.value.trim() && renameErrorMsg) {
+        renameErrorMsg.classList.add("hidden");
+      }
+    });
+  }
+  if (renameModal) {
+    renameModal.addEventListener("click", (e) => {
+      if (e.target === renameModal) closeRenameModal();
+    });
   }
 
   /* ================= SIDEBAR RENDERING ================= */
@@ -1246,10 +1329,17 @@
 
       if (!data) {
         const preferredLang = (langPicker && langPicker.value) ? langPicker.value : "";
+        const historySlice = (conv.messages || []).slice(-6).map((m) => ({ who: m.who, text: m.text }));
         const res = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ message: text, name: customerName, lang: preferredLang }),
+          body: JSON.stringify({
+            message: text,
+            name: customerName,
+            lang: preferredLang,
+            sessionId: conv.id,
+            history: historySlice,
+          }),
         });
 
         if (!res.ok) {
@@ -1631,19 +1721,32 @@
     });
   }
 
+  const settingsDoneBtn = document.getElementById("settings-done-btn");
+
   function openSettings() {
     if (settingsPanel) settingsPanel.classList.add("open");
-    if (settingsBackdrop) settingsBackdrop.classList.add("open");
+    if (settingsBackdrop) {
+      settingsBackdrop.classList.add("open");
+      settingsBackdrop.setAttribute("aria-hidden", "false");
+    }
   }
   function closeSettings() {
     if (settingsPanel) settingsPanel.classList.remove("open");
-    if (settingsBackdrop) settingsBackdrop.classList.remove("open");
+    if (settingsBackdrop) {
+      settingsBackdrop.classList.remove("open");
+      settingsBackdrop.setAttribute("aria-hidden", "true");
+    }
   }
 
   if (settingsBtn) settingsBtn.addEventListener("click", openSettings);
   if (settingsTriggerBtn) settingsTriggerBtn.addEventListener("click", openSettings);
   if (settingsClose) settingsClose.addEventListener("click", closeSettings);
-  if (settingsBackdrop) settingsBackdrop.addEventListener("click", closeSettings);
+  if (settingsDoneBtn) settingsDoneBtn.addEventListener("click", closeSettings);
+  if (settingsBackdrop) {
+    settingsBackdrop.addEventListener("click", (e) => {
+      if (e.target === settingsBackdrop) closeSettings();
+    });
+  }
 
   const darkToggleEl = document.getElementById("dark-toggle");
   if (darkToggleEl) {
@@ -1944,6 +2047,18 @@
           if (modalUserNameInput) modalUserNameInput.focus();
           handled = true;
         }
+      }
+
+      // 7. Close Rename Conversation Modal
+      if (renameModal && renameModal.classList.contains("open")) {
+        closeRenameModal();
+        handled = true;
+      }
+
+      // 8. Close Voice Conversation Studio Modal
+      if (voiceConvModal && !voiceConvModal.classList.contains("hidden")) {
+        closeVoiceConversationModal();
+        handled = true;
       }
 
       // 7. Close Mobile Sidebar Drawer
@@ -2261,6 +2376,80 @@
       }
     });
   }
+
+  /* ================= MOVABLE / DRAGGABLE VOCALIZING STATUS BAR ================= */
+  if (voiceStatusBar) {
+    let isDraggingStatus = false;
+    let statusStartX = 0, statusStartY = 0;
+    let initialLeft = 0, initialTop = 0;
+
+    voiceStatusBar.addEventListener("pointerdown", (e) => {
+      // Don't drag if user clicked stop button
+      if (e.target && (e.target.id === "stop-speech-audio-btn" || e.target.closest("#stop-speech-audio-btn"))) {
+        return;
+      }
+      isDraggingStatus = true;
+      statusStartX = e.clientX;
+      statusStartY = e.clientY;
+
+      const rect = voiceStatusBar.getBoundingClientRect();
+      initialLeft = rect.left;
+      initialTop = rect.top;
+
+      voiceStatusBar.style.position = "fixed";
+      voiceStatusBar.style.bottom = "auto";
+      voiceStatusBar.style.right = "auto";
+      voiceStatusBar.style.transform = "none";
+      voiceStatusBar.style.left = initialLeft + "px";
+      voiceStatusBar.style.top = initialTop + "px";
+      voiceStatusBar.classList.add("is-dragging");
+
+      try { voiceStatusBar.setPointerCapture(e.pointerId); } catch (_e) {}
+    });
+
+    voiceStatusBar.addEventListener("pointermove", (e) => {
+      if (!isDraggingStatus) return;
+      const dx = e.clientX - statusStartX;
+      const dy = e.clientY - statusStartY;
+
+      const rect = voiceStatusBar.getBoundingClientRect();
+      const clampX = Math.max(10, Math.min(window.innerWidth - rect.width - 10, initialLeft + dx));
+      const clampY = Math.max(10, Math.min(window.innerHeight - rect.height - 10, initialTop + dy));
+
+      voiceStatusBar.style.left = clampX + "px";
+      voiceStatusBar.style.top = clampY + "px";
+    });
+
+    const endStatusDrag = (e) => {
+      if (!isDraggingStatus) return;
+      isDraggingStatus = false;
+      voiceStatusBar.classList.remove("is-dragging");
+      try { voiceStatusBar.releasePointerCapture(e.pointerId); } catch (_e) {}
+    };
+
+    voiceStatusBar.addEventListener("pointerup", endStatusDrag);
+    voiceStatusBar.addEventListener("pointercancel", endStatusDrag);
+  }
+
+  /* ================= VOICE CONVERSATION MODAL CONTROLS ================= */
+  const voiceConvModal = document.getElementById("voice-conversation-modal");
+  const voiceConvCloseBtn = document.getElementById("voice-conv-close-btn");
+  const voiceConvBackdrop = document.getElementById("voice-conv-backdrop");
+
+  function closeVoiceConversationModal() {
+    if (voiceConvModal) {
+      voiceConvModal.classList.add("hidden");
+    }
+    if (window.isListening && window.isListening()) {
+      window.stopVoiceRecognition();
+    }
+    if (window.isSpeaking && window.isSpeaking()) {
+      window.stopSpeaking();
+    }
+  }
+
+  if (voiceConvCloseBtn) voiceConvCloseBtn.addEventListener("click", closeVoiceConversationModal);
+  if (voiceConvBackdrop) voiceConvBackdrop.addEventListener("click", closeVoiceConversationModal);
 
   /* ================= INITIALIZATION ================= */
   const savedSettings = loadSettings();
