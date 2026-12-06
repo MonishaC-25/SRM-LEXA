@@ -10,6 +10,7 @@ import {
   generateNeuralTTS,
   transcribeAudio,
   transcribeAndChatAudio,
+  isAiReady,
 } from "./src/ai.js";
 import { generateProjectPdf } from "./src/pdf.js";
 
@@ -81,6 +82,7 @@ app.use(express.urlencoded({ limit: "50mb", extended: true }));
 app.get(["/health", "/api/health"], (_req: Request, res: Response) => {
   res.status(200).json({
     status: "healthy",
+    aiReady: isAiReady(),
     uptimeSeconds: Math.floor(process.uptime()),
     timestamp: new Date().toISOString(),
     service: "srm-lexa-admissions-core",
@@ -150,7 +152,7 @@ app.post("/chat", apiRateLimiter(60, 60000), async (req: Request, res: Response)
 // Translate endpoint (with rate limiter & bounds check)
 app.post(["/translate", "/api/translate"], apiRateLimiter(80, 60000), async (req: Request, res: Response) => {
   const text = (req.body?.text || "").trim();
-  const targetLang = (req.body?.targetLang || "en").trim();
+  const targetLang = (req.body?.targetLang || req.body?.target_lang || req.body?.lang || "en").trim();
 
   if (!text) {
     return res.status(400).json({ error: "Empty text to translate" });
@@ -263,14 +265,26 @@ app.post("/api/transcribe", apiRateLimiter(45, 60000), async (req: Request, res:
 
 // Single-Pass Audio Transcribe & Chat Route for Hyper-Fast Voice
 app.post("/api/voice-chat", apiRateLimiter(45, 60000), async (req: Request, res: Response) => {
-  const { audio, mimeType, name } = req.body;
+  const { audio, mimeType, name } = req.body || {};
+  const preferredLang = ((req.body?.lang || "") as string).trim();
+  const contextLang = ((req.body?.context_lang || req.body?.contextLang || "") as string).trim();
+  const history = Array.isArray(req.body?.history) ? req.body.history : undefined;
+  const sessionId = ((req.body?.sessionId || req.body?.session_id || "") as string).trim() || undefined;
 
   if (!audio) {
     return res.status(400).json({ error: "Missing audio parameter" });
   }
 
   try {
-    const result = await transcribeAndChatAudio(audio, mimeType || "audio/webm", name);
+    const result = await transcribeAndChatAudio(
+      audio,
+      mimeType || "audio/webm",
+      name,
+      preferredLang,
+      contextLang,
+      history,
+      sessionId
+    );
     if (!result) {
       return res.status(500).json({ error: "Failed to process audio" });
     }

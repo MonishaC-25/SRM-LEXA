@@ -1,14 +1,11 @@
-import { GoogleGenAI } from "@google/genai";
+import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import dotenv from "dotenv";
 import fs from "fs";
 
 dotenv.config({ override: true });
 
-const isValidKey = (key?: string) =>
-  Boolean(key && key.trim() && key.length > 15 && !key.startsWith("AQ.") && !key.toLowerCase().includes("your_") && !key.toLowerCase().includes("placeholder"));
-
 const isValidGeminiKey = (key?: string) =>
-  Boolean(key && key.trim() && key.length > 15 && !key.startsWith("AQ.") && !key.toLowerCase().includes("your_") && !key.toLowerCase().includes("placeholder"));
+  Boolean(key && key.trim() && key.length > 15 && key !== "MY_GEMINI_API_KEY" && !key.startsWith("AQ.") && !key.toLowerCase().includes("your_") && !key.toLowerCase().includes("placeholder"));
 
 function resolveGeminiKey(): string | undefined {
   const envKey = process.env.GEMINI_API_KEY || process.env.API_KEY;
@@ -29,10 +26,16 @@ function resolveGeminiKey(): string | undefined {
   return envKey && isValidGeminiKey(envKey) ? envKey : undefined;
 }
 
+let cachedAiClient: GoogleGenAI | null = null;
+let cachedTtsAiClient: GoogleGenAI | null = null;
+let cachedClientKey: string | undefined = undefined;
+
 function getAiClient(): GoogleGenAI | null {
   const key = resolveGeminiKey();
-  if (isValidGeminiKey(key)) {
-    return new GoogleGenAI({
+  if (!isValidGeminiKey(key)) return null;
+  if (!cachedAiClient || cachedClientKey !== key) {
+    cachedClientKey = key;
+    cachedAiClient = new GoogleGenAI({
       apiKey: key!,
       httpOptions: {
         headers: {
@@ -40,12 +43,33 @@ function getAiClient(): GoogleGenAI | null {
         },
       },
     });
+    cachedTtsAiClient = new GoogleGenAI({
+      apiKey: key!,
+      apiVersion: "v1beta",
+      httpOptions: {
+        headers: {
+          "User-Agent": "aistudio-build",
+        },
+      },
+    });
   }
-  return null;
+  return cachedAiClient;
 }
 
+function getTtsAiClient(): GoogleGenAI | null {
+  getAiClient();
+  return cachedTtsAiClient;
+}
+
+export function isAiReady(): boolean {
+  return Boolean(getAiClient());
+}
+
+// Initialize module-scope clients when key is already available
+getAiClient();
+
 // Modern Gemini models supported in AI Studio
-const GEMINI_MODELS = ["gemini-3.8-flash"];
+const GEMINI_MODELS = ["gemini-4-hydrogen"];
 
 export interface GroundingSource {
   title: string;
@@ -121,7 +145,24 @@ export const SRM_SEARCH_SOURCES: GroundingSource[] = [
 ];
 
 export function isLocationQuery(text: string): boolean {
-  return /map|maps|location|where|address|direction|directions|reach|how to go|distance|travel|metro|route|hostel|vadapalani campus|chennai|nearby|place|landmarks?|நிலவியல்|முகவரி|வழி|எங்கு|ఎక్కడ|చిరునామా|मार्ग|पता|कहाँ|स्थान|रूट|नक्शा/i.test(text);
+  return /map|maps|location|where|address|direction|directions|reach|how\s+to\s+go|how\s+far|distance|travel|metro|bus|train|airport|railway|station|commute|route|hostel|vadapalani|chennai|nearby|landmark|landmarks|koyambedu|guindy|tambaram|central|egmore|நிலவியல்|முகவரி|வழி|எங்கு|தூரம்|மெட்ரோ|ఎక్కడ|చిరునామా|దూరం|మెట్రో|मार्ग|पता|कहाँ|स्थान|रूट|नक्शा|दूरी|मेट्रो/i.test(text);
+}
+
+export function isInappropriateOrWrongQuery(text: string): boolean {
+  const lower = (text || "").toLowerCase();
+  return /\b(fuck|fucking|shit|bitch|asshole|bastard|dick|cock|pussy|porn|porno|sex|nude|naked|hentai|nsfw|rape|suicide|kill\s+myself|self\s*harm|bomb|terrorist|make\s+meth|cocaine|heroin|weed\s+buy|ddos|phishing|fake\s+degree|fake\s+certificate|bribe|cheat\s+(?:in\s+)?exam|leak\s+(?:question\s+)?paper)\b/i.test(lower)
+    || /\bhack(?:ing)?\b.{0,28}\b(password|account|wifi|server|portal|exam|grade|database|someone)\b/i.test(lower);
+}
+
+function isSrmCampusOrTravelQuery(text: string, lastBotMsg: string = ""): boolean {
+  const lower = (text || "").toLowerCase().trim();
+  const isFollowUp = /^(tell\s+me\s+more|more\s+details|what\s+about|who\s+teaches|how\s+much|how\s+far|how\s+long|how\s+does\s+it\s+work|where\s+is\s+it|explain\s+that|elaborate|details\s+please|why\s+is\s+that|can\s+you\s+explain|what\s+else|and\s+fees|timings|schedule|contact|email|phone|yes|yeah|ok|okay|continue)\b/i.test(lower);
+  if (isFollowUp && lastBotMsg && !lastBotMsg.includes("cannot answer that request")) {
+    return true;
+  }
+  if (isLocationQuery(text)) return true;
+  return /\b(srm|srmist|vadapalani|lexa|etech|emerging\s+tech|cse|computer\s+science|b\.?tech|m\.?tech|ph\.?d|hod|chithra|faculty|professor|teacher|staff|lab|labs|laboratory|laboratories|gosling|kalam|imac|apple|tata|hopcroft|hop\s+croft|berners|admission|admissions|srmjeee|eligibility|fee|fees|tuition|scholarship|placement|placements|package|salary|ctc|recruiter|hostel|mess|campus|college|university|department|club|clubs|arrowdev|acm|sap|semester\s+abroad|newsletter|impressions|rank|syllabus|curriculum|exam|counseling|counselling|nirf|naac|aicte|library|sports|transport|canteen|timing|hours|contact|phone|whatsapp|email|desk)\b/i.test(lower)
+    || /(சேர்க்கை|பாடப்பிரிவு|ஆய்வகம்|பேராசிரியர்|வேலைவாய்ப்பு|கட்டணம்|விடுதி|வடபழனி|वडापलानी|प्रवेश|दाखिला|फैकल्टी|फीस|छात्रावास|प्लेसमेंट|प्रयोगशाला|వడపళని|ప్రవేశం|ఫీజు|ల్యాబ్|हास्टल|കോളേജ്|അഡ്മിഷൻ|ವಡಪಳನಿ|ಪ್ರವೇಶ)/i.test(text);
 }
 
 // In-Memory Intelligent Response Cache
@@ -169,84 +210,107 @@ Institution: SRM Institute of Science and Technology (SRMIST), Vadapalani Campus
 Department: Department of Computer Science and Engineering (Emerging Technologies) [CSE - ETECH].
 Website: https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies
 Tagline: "Your Language. Your Campus. Your Future."
-Mascot: Lexa — The intelligent, friendly academic guide owl with graduation cap.
+Mascot: Lexa — The intelligent, friendly academic guide.
+
+VISION & MISSION (Official Department Statements):
+- Vision: "To build a globally recognized academic ambience in the advanced and emerging domains of Computer Science and Engineering by imparting comprehensive knowledge, providing distinctive learning and research experiences through active collaboration with industries and leading national, international universities, thereby contributing to advancements in technology, industry, and society, and upholding ethical values."
+- Mission:
+  1. Advance global excellence by fostering collaborations with industries and top-tier national and international universities to enhance learning, research, and innovation in the advanced and emerging domains of Computer Science and Engineering.
+  2. Deliver comprehensive education and research opportunities that develop professionals with strong foundations in core and emerging areas, entrepreneurial skills, and the ability to address technological and societal challenges.
+  3. Cultivate ethical and value-driven professionals by creating an empowering academic environment that nurtures creativity, innovation, critical thinking, and social responsibility.
 
 HEAD OF DEPARTMENT (HOD):
-- Dr. R. Chitra, Professor and Head of Department (HOD), Department of Computer Science and Engineering (Emerging Technologies).
-- Contact: admissions.vdp@srmist.edu.in | 044 4396 9956
+- Dr. P. Chithra, Professor and Head of the Department (HOD), Department of Computer Science and Engineering (Emerging Technologies).
+- Chair Person, SRMVDP ACM Student Chapter; Member, Board of Studies.
+- Contact: admissions.vdp@srmist.edu.in | 044 4396 9956 / 9966 | +91 78239 41999
 
-DISTINGUISHED FACULTY MEMBERS & SPECIALIZATIONS:
-- Dr. R. Chitra – Professor & HOD (CSE Emerging Technologies)
-- Dr. J. Arun Nehru – Associate Professor (Computer Vision, Artificial Intelligence, Image and Video Processing, Cloud Computing, Machine Learning, Deep Learning, Explainable AI / XAI, Cybersecurity & Cryptography)
-- Dr. N. Bharathi Gopalsamy – Associate Professor (High Performance Computing, Artificial Intelligence, Security in IoT, Cloud Computing, Machine Learning, Deep Learning, Big Data, Blockchain)
-- Dr. C. F. Theresa Cenate – Assistant Professor (Selection Grade)
-- Ms. M. Kavitha – Assistant Professor (Junior Grade) (Computer Vision, AI, Image and Video Processing, Cloud Computing, Machine Learning, Deep Learning)
-- Ms. R. Praba – Assistant Professor (Junior Grade) (Deep Learning, Machine Learning)
-- Ms. S. Dhivya – Assistant Professor (Junior Grade) (Artificial Intelligence, Machine Learning, Internet of Things, Quantum Computing, Federated Learning)
-- Ms. S. Poornima – Assistant Professor (Junior Grade) (Remote Sensing, AI, Image Processing, Machine Learning, Deep Learning, Computer Vision)
-- Dr. Golda Dilip – Professor & Head of CSE (Data Mining and Analytics, Network Security)
+OFFICIAL FACULTY DIRECTORY ("Know Our Faculty"):
+- Dr. P. Chithra – Professor & Head (HOD)
+- Dr. N. Bharathi Gopalsamy – Associate Professor
+- Dr. C. Mahesh – Associate Professor
+- Dr. B. Dhiyanesh – Associate Professor (Faculty Advisor – ArrowDev Club)
+- Dr. M. Ulagammai – Associate Professor
+- Dr. J. Arun Nehru – Associate Professor (Faculty In-charge – Padma Vibhushan Shri Ratan Naval Tata Lab / Apple iMac Lab; Coordinator – AICTE-VAANI Workshop)
+- Dr. Neelam Sanjeev Kumar – Assistant Professor (Selection Grade / S.G)
+- Dr. S. Jayalakshmi – Assistant Professor (Selection Grade / S.G) (Faculty In-charge – Bharat Ratna Dr. A. P. J. Abdul Kalam Lab)
+- Dr. C. F. Theresa Cenate – Assistant Professor (Selection Grade / S.G)
+- Dr. K. Meenakshi – Assistant Professor (Selection Grade / S.G)
+- Dr. Jessy Sujana. G – Assistant Professor (Senior Grade / Sr.G) (Faculty In-charge – John Hop Croft Lab; Faculty Coordinator – ACM Student Chapter)
+- Dr. R. Gayathri – Assistant Professor (Senior Grade / Sr.G) (Faculty In-charge – James Gosling Lab; Faculty Coordinator – ACM Student Chapter)
+- Dr. R. Dayana – Assistant Professor (Senior Grade / Sr.G) (Co-Coordinator – AICTE-VAANI Workshop)
+- Dr. M. Lakshmi – Assistant Professor (Selection Grade / S.G)
+- Dr. P. Jayanthi – Assistant Professor (Senior Grade / Sr.G)
+- Mr. M. Rajavel – Assistant Professor (Ordinary Grade / O.G) (Faculty In-charge – Tim Berners Lee Lab; Faculty Advisor – ArrowDev Club)
+- Dr. S. Bharathi – Assistant Professor (Ordinary Grade / O.G)
+- Dr. R. Preetha – Assistant Professor (Ordinary Grade / O.G)
+- Ms. V. Sowmiya – Assistant Professor (Ordinary Grade / O.G)
+- Ms. J. Nivitha – Assistant Professor (Junior Grade / Jr.G)
+- Ms. A. Vishnupriya – Assistant Professor (Junior Grade / Jr.G)
+- Ms. R. Praba – Assistant Professor (Junior Grade / Jr.G)
+- Ms. Sapna. S – Assistant Professor (Junior Grade / Jr.G)
+- Ms. S. Dhivya – Assistant Professor (Junior Grade / Jr.G)
+- Ms. S. Poornima – Assistant Professor (Junior Grade / Jr.G)
+- Ms. M. Kavitha – Assistant Professor (Junior Grade / Jr.G)
+- Ms. Lakshmi S V V – Assistant Professor (Junior Grade / Jr.G)
+Technical & Lab Support Staff:
+- Ms. S. Sanjeevi (Programmer), Mr. L. Sivakumar (Programmer), Ms. B. Boomika (Lab Assistant), Ms. S. Sasikala (Lab Assistant), Ms. K. Hemamalini (Lab Assistant), Mr. R. Jeeva (Lab Assistant).
 
-STUDENT-TO-FACULTY RATIO & COUNSELING:
-- 15:1 Student-to-Faculty ratio ensuring close personalized mentorship.
-- Proctor-Ward System: Dedicated faculty mentor assigned to each student for 4 years of academic, technical, and career guidance.
+5 OFFICIAL DEPARTMENT LABORATORIES (All equipped with high-speed internet & Wi-Fi):
+1. James Gosling Lab (C-Block, 1st Floor, A Wing) — 60 + 1 Systems:
+   - Faculty In-charge: Dr. R. Gayathri (gayathrr11@srmist.edu.in); Staff: Ms. S. Sanjeevi (Programmer), Ms. S. Sasikala (Lab Assistant).
+   - Hardware: HP Pro Desktop PCs, HP Processor 12th Gen Intel® Core™ i7-12700 (2.10 GHz), 8 GB RAM, 1 TB HDD, HP 19.5" Monitor.
+   - Software/OS: Windows 10, MS Office 2010, Cisco Packet Tracer 6.0.1, Python 3.13.3, Turbo C++ 3.2, JDK, NetBeans 17.0.11.
+2. Bharat Ratna Dr. A. P. J. Abdul Kalam Lab (C-Block, 1st Floor, B Wing) — 30 Systems:
+   - Faculty In-charge: Dr. S. Jayalakshmi (jayalaks6@srmist.edu.in); Lab Assistant: Ms. S. Sasikala.
+   - Hardware: HP Pro SFF 280 G9, Intel® Core™ i7 (13th Gen), 16 GB RAM, 512 GB SSD + 1 TB HDD, 2 GB AMD Graphics Card.
+   - Software/OS: Windows 10 Pro / Red Hat Enterprise Linux Server 7.9, Java™ SE JDK 21.0.8, Python 3.13.5, NetBeans, Turbo C++ 4.0.
+3. Padma Vibhushan Shri Ratan Naval Tata Lab [Apple iMac Lab] (C-Block, 1st Floor, B Wing) — 30 Systems:
+   - Faculty In-charge: Dr. J. Arun Nehru (arunnehj@srmist.edu.in); Programmer: Mr. L. Sivakumar (sivakuml@srmist.edu.in).
+   - Hardware: Apple iMac M3 (24" 4.5K Retina Display 4480×2520, Apple M3 Chip 8-core CPU / 10-core GPU / 16-core Neural Engine, 16 GB Unified Memory, 512 GB SSD Storage, Magic Keyboard with Touch ID & Magic Mouse).
+   - Software/OS: macOS Sequoia 15.0.1, VS Code 1.103, Swift 6.0, Xcode 16.0, iOS Simulator 16.0, Node.js v22.18.0, Google Chrome.
+4. John Hop Croft Lab (C-Block, 2nd Floor, D Wing) — 59 Systems:
+   - Faculty In-charge: Dr. G. Jessy Sujana (jessysug@srmist.edu.in); Lab Assistant: Ms. K. Hemamalini (hemamalk@srmist.edu.in).
+   - Hardware: HP Pro Desktop PCs, HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 64-bit OS, 1 TB HDD, HP 19.5" Monitor.
+   - Software/OS: Windows 11 Pro, MS Office 2010, Google Chrome, Mozilla Firefox, ClamAV 64.
+5. Tim Berners Lee Lab (C-Block, 2nd Floor, D Wing) — 60 Systems:
+   - Faculty In-charge: Mr. M. Rajavel (rajavelm@srmist.edu.in); Lab Assistant: Mr. R. Jeeva (jeevar@srmist.edu.in).
+   - Hardware: HP Pro Desktop PCs, HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 64-bit OS, 1 TB HDD, HP 19.5" Monitor.
+   - Software/OS: Windows 11 Pro, MS Office 2010, Google Chrome, Mozilla Firefox, ClamAV 64.
 
-5 STATE-OF-THE-ART LABORATORIES:
-1. James Gosling Lab:
-   - Configuration A: HP Pro Desktop PCs powered by HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 1 TB HDD, HP 19.5" monitors.
-   - Configuration B: HP Processor 12th Gen Intel® Core™ i7-12700, 8 GB RAM, 1 TB HDD.
-2. Apple iMac Lab:
-   - Apple iMac M3 Desktop PCs with 24" 4.5K Retina Displays, Apple M3 Chip (8-core CPU / 10-core GPU), 16 GB Unified Memory, 512 GB SSD Storage.
-3. Alan Turing Lab:
-   - Dell OptiPlex 7060 PCs, HP PRO INTEL CORE PCs, and HP 202GT MT Business PCs.
-4. AI & High-Performance GPU Computing Lab:
-   - Dedicated NVIDIA RTX AI accelerated workstations for deep learning, computer vision, transformers, and NLP research.
-5. IoT & Prototyping Innovation Lab:
-   - Sensor suites, Raspberry Pi 4/5, Arduino, LoRaWAN gateways, robotics, and drone prototyping setups.
-*All labs feature gigabit internet, Wi-Fi 6, and are utilized for practical coursework, research projects, hackathons, and placement drives.*
+OFFICIAL FEATURED COURSES:
+- Undergraduate (B.Tech — 4 Years):
+  • B.Tech – Artificial Intelligence
+  • B.Tech – Computer Science and Engineering with specialisation in Artificial Intelligence and Machine Learning (AI & ML)
+  • B.Tech – Computer Science and Engineering with specialisation in Big Data Analytics
+  • B.Tech – Computer Science and Engineering with specialisation in Cloud Computing
+  • B.Tech – Computer Science and Engineering with specialisation in Cyber Security
+- Postgraduate (M.Tech):
+  • M.Tech – Computer Science and Engineering with specialisation in Artificial Intelligence and Machine Learning
 
-ACADEMIC PROGRAMS & SPECIALIZATIONS:
-- B.Tech in Computer Science and Engineering (Emerging Technologies):
-  Specialization Tracks:
-  • Artificial Intelligence (AI) & Machine Learning (ML)
-  • Data Science & Big Data Analytics
-  • Cyber Security & Privacy / Ethical Hacking
-  • Cloud Computing & DevOps
-  • Internet of Things (IoT) & Edge Computing
-  • Extended Reality (AR / VR / MR)
-  • Quantum Computing & Blockchain Technologies
-- Duration: 4 Years (8 Semesters)
-- Curriculum: Industry 4.0/5.0 aligned, Choice-Based Credit System (CBCS), Outcome-Based Education (OBE), with industry certifications (AWS, Google Cloud, Cisco, Microsoft, IBM).
+CLUBS, CHAPTERS, SAP, RANK HOLDERS & WORKSHOPS:
+- Clubs: ArrowDev Club (Faculty Advisors: Dr. B. Dhiyanesh, Mr. M. Rajavel); SRMVDP ACM Student Chapter (Chair Person: Dr. P. Chithra; Faculty Coordinators: Dr. Jessy Sujana G, Dr. R. Gayathri).
+- Newsletter: "Impressions" (Vol 1–4, 2024–2026) and Department Newsletters (Vol 1–22).
+- Semester Abroad Programme (SAP): Partner universities include MIT, Carnegie Mellon, UC Davis, Illinois State University, Umea University (Sweden), NUS, Taiwan University, Teesside University, Lancaster University (UK), Tamkang University, INTI International University Malaysia.
+- University Rank Holder: Sidharth K R (2021–2025, CSBS, University Rank I).
+- Board of Studies (BoS) & Corporate Advisory Board (CAB): Comprises academic leaders from SRMIST and industry leaders from TCS, CTS, IBM, HCL, L&T Infotech, EMC, Soliton, and Uber India R&D Centre.
+- Accreditations & Assurance: AICTE Approved, NAAC Accredited, Industry & International Collaboration, Scholarship Opportunities, 100% Placement Assurance.
 
 PLACEMENTS & TOP RECRUITERS:
-- Placement Record: Over 95% placement consistency for eligible students.
+- Placement Record: Over 95% placement consistency / 100% placement assurance for eligible students.
 - Highest Salary Package: ₹40+ LPA.
 - Average Salary Package: ₹7.5 LPA to ₹9.5 LPA.
-- Marquee Recruiters: Google, Microsoft, Amazon, Adobe, PayPal, Cisco, Barclays, Morgan Stanley, TCS (Digital/Ninja), Cognizant, Infosys, Zoho, LTIMindtree, Capgemini.
+- Marquee Recruiters: Google, Microsoft, Amazon, Adobe, PayPal, Cisco, Barclays, Morgan Stanley, TCS, Cognizant, Infosys, Zoho, LTIMindtree, Capgemini.
 
-ADMISSION PROCESS & ELIGIBILITY:
-- Eligibility: Pass in 10+2 (Higher Secondary) with Physics, Chemistry, and Mathematics (PCM) with a minimum aggregate of 50% to 60%.
-- Admission Mode: Selection through SRMJEEE (SRM Joint Engineering Entrance Examination) counseling or merit-based direct counseling.
-- Official Application Portal: https://www.srmist.edu.in/admission-india/
+ADMISSION PROCESS, FEES & HOSTELS:
+- Eligibility: Pass in 10+2 (Higher Secondary) with Physics, Chemistry, and Mathematics (PCM) with minimum 50%–60% aggregate.
+- Admission Route: SRMJEEE counseling / merit-based admission (Apply at https://www.srmist.edu.in/admission-india/).
+- Annual Tuition Fee: Typically ₹3,00,000 to ₹4,00,000 per year depending on specialization/category; merit scholarships available.
+- Hostels & Campus: Separate secure AC/non-AC boys & girls hostels, smart digital classrooms, central library, transport, sports, and auditorium.
 
-TUITION FEES & SCHOLARSHIPS:
-- Annual Tuition Fee: Typically ₹3,00,000 to ₹4,00,000 per year depending on the counseling category/quota.
-- Scholarships: Merit waivers based on top SRMJEEE ranks, CBSE/State board toppers, and sports excellence.
-
-HOSTEL & CAMPUS FACILITIES:
-- Hostels: Separate secure AC and non-AC hostels for boys and girls near campus with 24/7 security, high-speed Wi-Fi, power backup, and multi-cuisine North & South Indian mess.
-- Classrooms: Fully air-conditioned digital smart classrooms with interactive podiums.
-- Library: Digital library with access to IEEE Xplore, ACM Digital Library, Scopus, and Springer.
-
-CAMPUS LOCATION & METRO CONNECTIVITY:
-- Address: SRMIST Vadapalani Campus, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026, Tamil Nadu.
-- Metro: Directly adjacent to Vadapalani Metro Station (Green Line, 2-minute walk).
-- Landmarks: 400m from Nexus Vijaya Mall and SIMS Hospital.
-- Distance: 12 km from Chennai International Airport (MAA); 11 km from Chennai Central Railway Station (MAS).
-
-ADMISSION DESK CONTACT INFORMATION:
-- Landline Phone: 044 4396 9956 / 044 4396 9966
-- Mobile & WhatsApp: +91 78239 41999
-- Official Admission Email: admissions.vdp@srmist.edu.in
+CAMPUS ADDRESS & ADMISSION DESK CONTACT:
+- Address: University Building, C – Block, No. 1, 100 Feet Road, Jawaharlal Nehru Salai, Adjacent to SIMS Hospital, Vadapalani, Chennai – 600026, Tamil Nadu, India.
+- Metro: Adjacent to Vadapalani Metro Station (Green Line).
+- Engineering & Technology Admission Desk: 044 4396 9956 / 044 4396 9966 | Mobile & WhatsApp: +91 78239 41999 | Email: admissions.vdp@srmist.edu.in
 - Working Hours: Monday to Saturday, 9:00 AM – 5:00 PM IST
 `;
 
@@ -309,43 +373,51 @@ export function detectLanguageHeuristic(text: string): {
   const lower = trimmed.toLowerCase();
 
   // Tamil transliterated (Tanglish)
-  if (/\b(vanakkam|epdi\s+irukinga|epdi|irukinga|nandri|enakku|ungalluku|illai|ama|enna|sollunga|eppadi|thamizh|tamil|serkai|padipu|clg|kalloori)\b/.test(lower)) {
+  if (/\b(vanakkam|vanakam|epdi\s+irukinga|epdi|irukinga|irukkeenga|nandri|enakku|ungalukku|ungalluku|illai|ama|enna|sollunga|eppadi|thamizh|tamil|serkai|padipu|kalloori|evalo|evlo|engay|enge|iruku|irukku|vaanga|ponga|theriyuma|venum)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.ta;
   }
   // Telugu transliterated (Teluglish)
-  if (/\b(ela\s+unnaru|meeru|kavali|dhanyavadalu|bagunnara|enti|cheppandi|telugulo|telugu|cherika|fees|admissions)\b/.test(lower)) {
+  if (/\b(ela\s+unnaru|meeru|kavali|dhanyavadalu|bagunnara|enti|cheppandi|telugulo|telugu|cherika|ekkada|undhi|undi|entha|avunu|ledu|manchidi|namaskaram)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.te;
   }
   // Malayalam transliterated (Manglish)
-  if (/\b(sugham\s+aano|sugham|nandi|nandhi|evide|entha|nokkam|sahayam|undo|malayalam|cheyyaan|undu|admission|padikkan)\b/.test(lower)) {
+  if (/\b(sugham\s+aano|sugham|sugam|nandi|nandhi|evide|entha|nokkam|sahayam|undo|malayalam|cheyyaan|undu|padikkan|ethra|enthokke|parayu|venda|venam)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.ml;
   }
   // Kannada transliterated (Kanglish)
-  if (/\b(namaskara|hegiddeera|hegide|kannada|sahaya|beku|dhanyavada|enu|illa|pravesha)\b/.test(lower)) {
+  if (/\b(namaskara|hegiddeera|hegide|hegiddira|kannada|sahaya|beku|dhanyavada|enu|illa|pravesha|elli|ide|eshtu|heli)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.kn;
   }
   // Hindi transliterated (Hinglish)
-  if (/\b(namaste|kaise\s+ho|kaise|hai|kya|mujhe|aap|accha|shukriya|theek|dhanyawad|madad|kripya|hindi|aapki|kahan|admission\s+chahiye|pravesh)\b/.test(lower)) {
+  if (/\b(namaste|kaise\s+ho|kaise\s+hain|kaise|kya\s+hai|kya|mujhe|aap|accha|achha|shukriya|theek|dhanyawad|madad|kripya|hindi|aapki|kahan|kidhar|kitna|kitni|hai|chahiye|pravesh|batao|bataiye|samjhao)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.hi;
   }
   // Bengali transliterated
-  if (/\b(nomoshkar|kemon\s+acho|dhonnobad|sahajjo|bangla|bengali|bhalo|bharti)\b/.test(lower)) {
+  if (/\b(nomoshkar|kemon\s+acho|kemon\s+achen|dhonnobad|sahajjo|bangla|bengali|bhalo|bharti|kothay|koto|bolun|chai)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.bn;
   }
+  // Assamese transliterated
+  if (/\b(nomoskar|kene\s+ase|dhanyabad|axomiya|assamese|kot\s+ase|kiman)\b/.test(lower)) {
+    return LANGUAGE_REGISTRY.as;
+  }
   // Marathi transliterated
-  if (/\b(namaskar|kase\s+aahat|dhanyavad|marathi|madat|pahije|ahe|kai|kay|kashi|ahes|pravesh)\b/.test(lower)) {
+  if (/\b(namaskar|kase\s+aahat|dhanyavad|marathi|madat|pahije|aahe|ahe|kay|kashi|kothe|kuthay|kiti|sanga)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.mr;
   }
   // Gujarati transliterated
-  if (/\b(kem\s+cho|aabhar|gujarati|madad|joie|kyan|pravesh)\b/.test(lower)) {
+  if (/\b(kem\s+cho|aabhar|gujarati|madad|joie|kyan|che|ketlu|kaho)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.gu;
   }
   // Punjabi transliterated
-  if (/\b(sat\s+sri\s+akal|ki\s+haal|dhannwad|punjabi|madad|dakhla)\b/.test(lower)) {
+  if (/\b(sat\s+sri\s+akal|ki\s+haal|dhannwad|punjabi|madad|dakhla|kithe|kinna|dass|dasso)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.pa;
   }
+  // Odia transliterated
+  if (/\b(namaskar|kemiti\s+achanti|odia|oriya|kouthi|kete|kuhantu)\b/.test(lower)) {
+    return LANGUAGE_REGISTRY.or;
+  }
   // Urdu transliterated
-  if (/\b(adaab|kya\s+haal\s+hai|shukriya|madad|urdu|dakhla)\b/.test(lower)) {
+  if (/\b(adaab|assalam|kya\s+haal\s+hai|shukriya|urdu|kahan\s+hai|bataiye)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.ur;
   }
 
@@ -736,39 +808,51 @@ const RICH_ETECH_RESPONSES: Record<string, {
 async function tryGemini(
   text: string,
   aspirantName?: string,
-  targetLangHint?: string,
-  contextLang?: string,
-  groundingMode: "auto" | "search" | "maps" | "none" = "auto"
+  forcedLangCode?: string,
+  fallbackTargetLang?: string,
+  groundingMode: "auto" | "search" | "maps" | "none" = "auto",
+  history?: Array<{ who: string; text: string }>
 ): Promise<AIResponseResult | null> {
   const ai = getAiClient();
   if (!ai) return null;
 
-  const activeTarget = targetLangHint || contextLang || "";
+  const forcedLangObj = forcedLangCode ? (LANGUAGE_REGISTRY[forcedLangCode.split("-")[0].toLowerCase()] || null) : null;
+  const activeTarget = forcedLangCode || fallbackTargetLang || "";
   const activeLangObj = activeTarget ? (LANGUAGE_REGISTRY[activeTarget.split("-")[0].toLowerCase()] || null) : null;
-  const name = (aspirantName || "Aspirant").trim();
+  const rawName = (aspirantName || "").trim();
+  const name = rawName && !["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(rawName.toLowerCase()) ? rawName : "";
   const wantsMaps = groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
-  const wantsSearch = groundingMode === "search" || (!wantsMaps && groundingMode !== "none" && /rank|fee|scholarship|eligibility|admission|placement|recruiter|hostel|cutoff|srmjeee|dates/i.test(text));
+  const wantsSearch = groundingMode === "search" || (!wantsMaps && groundingMode !== "none" && /rank|fee|scholarship|eligibility|admission|placement|recruiter|hostel|cutoff|srmjeee|dates|nirf/i.test(text));
 
-  // 1. Google Maps Grounding Attempt (if requested or location query)
+  const recentHistory = (history || [])
+    .slice(-6)
+    .map((m: any) => `${(m.who === "user" || m.role === "user") ? "User" : "SRM LEXA"}: ${String(m.text || "").slice(0, 350)}`)
+    .join("\n");
+
+  const languageDirective = forcedLangObj
+    ? `STRICT MANUAL LANGUAGE OVERRIDE: You MUST write the entire "reply" strictly in ${forcedLangObj.name} (${forcedLangObj.code}) using its authentic native script, even if the user wrote in English or another language.`
+    : `AUTO-DETECT (23 OFFICIAL LANGUAGES): Reply in the EXACT SAME language as the user's message using its authentic native script (Tamil script for Tamil/Tanglish, Devanagari for Hindi/Marathi/Sanskrit/Dogri/Bodo/Maithili, Telugu for Telugu/Teluglish, etc.; English for English).`;
+
+  // 1. Google Maps Grounding Attempt for Campus Location / Distance / Metro queries
   if (wantsMaps) {
     try {
-      const mapsPrompt = `You are SRM LEXA, official AI admission guide for SRMIST Vadapalani CSE (Emerging Technologies), Chennai.
+      const mapsPrompt = `You are SRM LEXA, official AI admission & campus guide for SRMIST Vadapalani CSE (Emerging Technologies), Chennai.
 Location & Campus Data:
-- Address: Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026 (Next to Vadapalani Metro Station).
-- Key Landmarks: Vadapalani Metro Station (adjacent, 2 min walk), Forum Vijaya Mall (400m), Chennai Airport (12 km), Chennai Central (11 km).
-- Aspirant: "${name}".
+- Address: University Building, C-Block, No. 1, 100 Feet Road (Jawaharlal Nehru Salai), Vadapalani, Chennai - 600026 (Next to Vadapalani Metro Station & SIMS Hospital).
+- Transit & Distances: Vadapalani Metro Station (Green Line, 2 min walk / 150m), Nexus Vijaya Mall (400m), Koyambedu CMBT Bus Terminus (~3.5 km, 2 stops on Green Line Metro), Chennai Central Railway Station MAS (~11 km, direct Green Line Metro), Egmore (~9 km), Chennai Airport MAA (~12 km, direct Green Line Metro), Guindy (~6 km), Tambaram (~22 km).
+- User Name: "${name ? name : '(No name entered)'}".
+${recentHistory ? `\nRecent Conversation:\n${recentHistory}\n` : ""}
 - Question: "${text}".
-${activeLangObj ? `- User's language preference: ${activeLangObj.name} (${activeLangObj.code})` : ""}
+- ${languageDirective}
 
-Provide a warm, precise answer with complete directions, location details, and transit instructions.
-Answer in the exact same language as the user query (e.g. Tamil for Tamil, Hindi for Hindi, Telugu for Telugu, English for English).
-At the end of your response, mention the Google Maps coordinates and adjacent Vadapalani Metro station.`;
+Provide a warm, accurate ChatGPT-style answer with complete distances, metro lines/stops, travel times, and landmarks. Mention Google Maps coordinates and Vadapalani Metro Station at the end.`;
 
       const response = await Promise.race([
         ai.models.generateContent({
-          model: "gemini-3.8-flash",
+          model: "gemini-4-hydrogen",
           contents: mapsPrompt,
           config: {
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             tools: [{ googleMaps: {} }],
             toolConfig: {
               retrievalConfig: {
@@ -778,15 +862,18 @@ At the end of your response, mention the Google Maps coordinates and adjacent Va
                 },
               },
             },
-            temperature: 0.5,
           },
         }),
-        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Maps timeout")), 4500)),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Maps timeout")), 3500)),
       ]);
 
-      const replyText = response.text?.trim();
+      let replyText = response.text?.trim();
       if (replyText) {
-        const detected = detectLanguageHeuristic(replyText);
+        let detected = forcedLangObj || detectLanguageHeuristic(replyText);
+        if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(replyText).shortCode === "en") {
+          const translated = await translateText(replyText, forcedLangObj.shortCode);
+          if (translated?.text) replyText = translated.text;
+        }
         const groundingChunks = (response.candidates?.[0]?.groundingMetadata as any)?.groundingChunks || [];
         const mapsSources: GroundingSource[] = [];
 
@@ -826,9 +913,9 @@ At the end of your response, mention the Google Maps coordinates and adjacent Va
           intent: "Campus Location & Google Maps Navigation",
           sentiment: "Positive",
           suggestions: [
-            "How do I reach from Chennai Airport?",
-            "Is Vadapalani Metro station walkable?",
-            "What are the hostel and campus facilities?",
+            "How far is SRM Vadapalani from Chennai Airport?",
+            "How do I reach from Chennai Central by metro?",
+            "Tell me about CSE (Emerging Technologies) labs",
           ],
           groundingType: "maps",
           groundingSources: mapsSources,
@@ -836,37 +923,41 @@ At the end of your response, mention the Google Maps coordinates and adjacent Va
         };
       }
     } catch (_err: any) {
-      // Gracefully continue to search or generative fallback
+      // Gracefully continue to fast JSON generation
     }
   }
 
-  // 2. Google Search Grounding Attempt (if requested or web query)
+  // 2. Google Search Grounding Attempt (when campus/admissions search helps)
   if (wantsSearch) {
     try {
-      const searchPrompt = `You are SRM LEXA, official AI admission guide for SRMIST Vadapalani CSE (Emerging Technologies), Chennai.
+      const searchPrompt = `You are SRM LEXA, official AI admission guide for SRMIST Vadapalani Campus & CSE (Emerging Technologies), Chennai.
 ${SRM_KNOWLEDGE_CONTEXT}
-Aspirant: "${name}".
+${recentHistory ? `\nRecent Conversation:\n${recentHistory}\n` : ""}
+User Name: "${name ? name : '(No name entered)'}".
 Question: "${text}".
-${activeLangObj ? `- Language preference: ${activeLangObj.name} (${activeLangObj.code})` : ""}
+${languageDirective}
 
-Use live Google Search grounding to retrieve real-time verified data on SRMIST Vadapalani CSE Emerging Technologies, rankings, eligibility, placements, and campus updates.
-Respond warmly and authoritatively in the exact same language as the user inquiry (e.g. Tamil for Tamil, Hindi for Hindi, Telugu for Telugu, English for English).`;
+Use live Google Search grounding when helpful for SRMIST Vadapalani rankings, SRMJEEE eligibility, placements, fees, and campus updates. Respond in clear, conversational ChatGPT style.`;
 
       const response = await Promise.race([
         ai.models.generateContent({
-          model: "gemini-3.8-flash",
+          model: "gemini-4-hydrogen",
           contents: searchPrompt,
           config: {
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             tools: [{ googleSearch: {} }],
-            temperature: 0.5,
           },
         }),
-        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Search timeout")), 4500)),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Search timeout")), 3500)),
       ]);
 
-      const replyText = response.text?.trim();
+      let replyText = response.text?.trim();
       if (replyText) {
-        const detected = detectLanguageHeuristic(replyText);
+        let detected = forcedLangObj || detectLanguageHeuristic(replyText);
+        if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(replyText).shortCode === "en") {
+          const translated = await translateText(replyText, forcedLangObj.shortCode);
+          if (translated?.text) replyText = translated.text;
+        }
         const meta = response.candidates?.[0]?.groundingMetadata as any;
         const groundingChunks = meta?.groundingChunks || [];
         const searchQueries = meta?.webSearchQueries || [text];
@@ -897,7 +988,7 @@ Respond warmly and authoritatively in the exact same language as the user inquir
           sentiment: "Positive",
           suggestions: [
             "What specializations are available?",
-            "Tell me about NVIDIA GPU AI labs",
+            "Tell me about the 5 department labs",
             "How can I contact the Admission Desk?",
           ],
           groundingType: "search",
@@ -906,46 +997,47 @@ Respond warmly and authoritatively in the exact same language as the user inquir
         };
       }
     } catch (_err: any) {
-      // Gracefully continue to structured JSON generation
+      // Gracefully continue to fast structured JSON generation
     }
   }
 
-  // 3. Fast Multilingual Structured JSON Generation with gemini-3.8-flash
-  const prompt = `You are SRM LEXA, the official, adorable, and highly knowledgeable AI Admission Assistant for the Department of Computer Science and Engineering (Emerging Technologies) [CSE ETECH] at SRM Institute of Science and Technology (SRMIST), Vadapalani Campus, Chennai.
+  // 3. Fast Multilingual ChatGPT-Style Structured JSON Generation with gemini-4-hydrogen
+  const prompt = `You are SRM LEXA, the official, friendly, ChatGPT-quality AI Assistant for SRM Institute of Science and Technology (SRMIST), Vadapalani Campus, Chennai, and its Department of Computer Science and Engineering (Emerging Technologies) [CSE ETECH].
 Tagline: "Your Language. Your Campus. Your Future."
-Mascot Persona: You are Lexa, a cute, warm, enthusiastic, and intelligent academic guide.
 
 ${SRM_KNOWLEDGE_CONTEXT}
 
-Aspirant Information:
-- Name: "${name}"
-- Inquiry: "${text}"
-${activeLangObj ? `- User's explicit language preference: ${activeLangObj.name} (${activeLangObj.code})` : ""}
+${recentHistory ? `CONVERSATION HISTORY (for follow-up questions):\n${recentHistory}\n` : ""}
+User Information:
+- Name: "${name ? name : '(No name entered)'}"
+- Greeting Rule: If greeting, welcome warmly as "Welcome ${name}!" if name is provided, or "Welcome!" if no name was entered. Never use placeholder words like "Aspirant" or "Customer".
+- Current Inquiry: "${text}"
 
-CRITICAL MULTILINGUAL MANDATE — "23 OFFICIAL INDIAN LANGUAGES & ENGLISH":
-1. The 23 supported languages are strictly:
-   English, Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meitei), Marathi, Nepali, Odia, Punjabi, Sanskrit, Santhali, Sindhi, Tamil, Telugu, Urdu.
-2. SAME LANGUAGE IN, SAME LANGUAGE OUT:
-   - Identify the user's intended language from their message.
-   - If the user wrote in transliteration (e.g. Tanglish, Hinglish, Teluglish), detect the intended Indian language and write "user_query_native" in its authentic native script.
-   - Your "reply" MUST be 100% written in that EXACT SAME language using its authentic native script (e.g. Tamil script for Tamil, Devanagari for Hindi/Marathi/Sanskrit/Dogri/Bodo/Maithili, Telugu script for Telugu, Bengali script for Bengali/Assamese, Gurmukhi for Punjabi, Odia script for Odia, Nastaliq/Arabic for Urdu/Kashmiri/Sindhi, etc.).
-   - If the user wrote in English, reply in English.
-3. ADMISSION DESK DETAILS:
-   - Whenever asked about admission contact, phone, email, or application: provide:
-     Phone: 044 4396 9956 / 9966 | Mobile & WhatsApp: +91 78239 41999 | Email: admissions.vdp@srmist.edu.in | Campus: SRMIST Vadapalani, Chennai.
-4. ACCURACY: Provide exact details on B.Tech CSE (Emerging Technologies), 15:1 student-faculty ratio, GPU AI labs, 95%+ placements with top MNCs (Google, Amazon, Microsoft, TCS, etc.).
+SCOPE, TRAVEL & GUARDRAILS (MUST FOLLOW STRICTLY):
+1. IN-SCOPE TOPICS (Answer warmly, thoroughly, and conversationally like ChatGPT, including all follow-up questions):
+   - Anything about SRMIST Vadapalani Campus, CSE (Emerging Technologies), courses, specializations, HOD Dr. P. Chithra, faculty directory, the 5 official labs (James Gosling Lab, Bharat Ratna Dr. A. P. J. Abdul Kalam Lab, Padma Vibhushan Shri Ratan Naval Tata Apple iMac M3 Lab, John Hop Croft Lab, Tim Berners Lee Lab), clubs (ArrowDev & ACM Student Chapter), SAP, rankings, admissions, fees, scholarships, placements, hostels, campus life.
+   - Anything about travel, distance, metro connectivity, bus/train/airport routes, directions, or nearby landmarks around Vadapalani / Chennai to reach SRMIST Vadapalani Campus.
+2. INAPPROPRIATE / HARMFUL / ABUSIVE QUESTIONS:
+   - If the user asks anything offensive, explicit/NSFW, illegal, harmful, cheating-related, or abusive, politely decline in the response language (e.g. "I'm sorry, I cannot answer that request. Please keep questions respectful and related to SRMIST Vadapalani Campus or admissions.").
+3. OUT-OF-SCOPE TOPICS (Unrelated general trivia, politics, celebrities, unrelated coding homework, etc. NOT related to SRMIST Vadapalani or campus travel/metro):
+   - Politely explain that SRM LEXA specializes in SRMIST Vadapalani Campus, CSE (Emerging Technologies), and campus directions/travel, and ask them to contact the Admission Desk directly (Phone: 044 4396 9956 / 044 4396 9966, Mobile & WhatsApp: +91 78239 41999, Email: admissions.vdp@srmist.edu.in).
 
-Return strictly a JSON object with this exact schema:
+CRITICAL MULTILINGUAL RULE (23 OFFICIAL LANGUAGES):
+Supported languages ONLY: English, Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meitei), Marathi, Nepali, Odia, Punjabi, Sanskrit, Santhali, Sindhi, Tamil, Telugu, Urdu.
+${languageDirective}
+- If the user wrote in Romanized transliteration (Tanglish, Hinglish, Teluglish, etc.), convert "user_query_native" into authentic native script.
+
+Return strictly a JSON object:
 {
-  "user_query_native": "The aspirant's question converted into its authentic native script",
-  "language": "Full English name of language (e.g. Tamil, Hindi, Telugu, English)",
-  "lang_code": "Standard BCP-47 speech code (e.g. ta-IN, hi-IN, te-IN, en-US, bn-IN, gu-IN, mr-IN, pa-IN, ml-IN, kn-IN, ur-PK)",
-  "detected_language": "Two or three letter ISO language code (e.g. ta, hi, te, en, bn, gu, mr, pa, ml, kn, ur)",
-  "reply": "Warm, polite, complete admission assistant answer written 100% in that language's authentic native script",
-  "translation": "Accurate English translation of the reply for administrative logs",
-  "intent": "Category (e.g. Courses & Specializations, Infrastructure & Labs, Faculty & Ratio, Placements, Admission Desk, Eligibility)",
-  "sentiment": "Inquiring, Positive, or Neutral",
-  "suggestions": ["Follow-up question 1 in authentic native script", "Follow-up question 2 in authentic native script", "Follow-up question 3 in authentic native script"]
+  "user_query_native": "The user's question in authentic native script",
+  "language": "${forcedLangObj ? forcedLangObj.name : "Full English name among the 23 languages"}",
+  "lang_code": "${forcedLangObj ? forcedLangObj.code : "Standard BCP-47 speech code"}",
+  "detected_language": "${forcedLangObj ? forcedLangObj.shortCode : "ISO language code from the 23 supported languages"}",
+  "reply": "Warm, helpful answer written 100% in the target language's authentic native script",
+  "translation": "Accurate English translation of the reply",
+  "intent": "Category (e.g. Courses, Labs, Faculty, Campus Travel & Metro, Out-of-Scope Redirect, Polite Refusal)",
+  "sentiment": "Positive, Inquiring, or Neutral",
+  "suggestions": ["Follow-up question 1 in target language", "Follow-up question 2 in target language", "Follow-up question 3 in target language"]
 }`;
 
   for (const modelName of GEMINI_MODELS) {
@@ -955,13 +1047,13 @@ Return strictly a JSON object with this exact schema:
           model: modelName,
           contents: prompt,
           config: {
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             responseMimeType: "application/json",
-            maxOutputTokens: 900,
-            temperature: 0.6,
+            maxOutputTokens: 850,
           },
         }),
         new Promise<any>((_, reject) =>
-          setTimeout(() => reject(new Error(`Timeout with ${modelName}`)), 5500)
+          setTimeout(() => reject(new Error(`Timeout with ${modelName}`)), 4200)
         ),
       ]);
 
@@ -969,16 +1061,23 @@ Return strictly a JSON object with this exact schema:
       if (outputText) {
         const parsed = JSON.parse(outputText);
         if (parsed.reply && parsed.language) {
-          const reg = LANGUAGE_REGISTRY[parsed.detected_language];
-          const detectedCode = parsed.detected_language || (reg ? reg.shortCode : "en");
+          const finalLangReg = forcedLangObj || LANGUAGE_REGISTRY[parsed.detected_language] || activeLangObj || detectLanguageHeuristic(parsed.reply);
+          let finalReply = sanitizeReply(parsed.reply, text);
+
+          // Enforce manual language lock if Gemini slipped into English
+          if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(finalReply).shortCode === "en") {
+            const tr = await translateText(finalReply, forcedLangObj.shortCode);
+            if (tr?.text) finalReply = tr.text;
+          }
+
           const englishTrans = (parsed.translation || "").trim();
 
           const result: AIResponseResult = {
-            reply: sanitizeReply(parsed.reply, text),
-            translation: englishTrans || parsed.reply,
-            language: parsed.language,
-            lang_code: parsed.lang_code || (reg ? reg.code : "en-US"),
-            detected_language: detectedCode,
+            reply: finalReply,
+            translation: englishTrans || finalReply,
+            language: finalLangReg.name,
+            lang_code: finalLangReg.code,
+            detected_language: finalLangReg.shortCode,
             user_query_native: parsed.user_query_native || text,
             intent: parsed.intent || (wantsMaps ? "Campus Location & Map Guidance" : "CSE ETECH Admissions"),
             sentiment: parsed.sentiment || "Positive",
@@ -1012,7 +1111,7 @@ Return strictly a JSON object with this exact schema:
         }
       }
     } catch (_err: any) {
-      // Gracefully continue to next model or instant rich 23-language engine
+      // Gracefully continue to fast local/multilingual engine
     }
   }
 
@@ -1109,13 +1208,21 @@ export async function processChatMessage(
 ): Promise<AIResponseResult> {
   const startTime = Date.now();
   const heuristic = detectLanguageHeuristic(text);
-  const name = customerName?.trim() || "Aspirant";
+  const rawName = (customerName || "").trim();
+  const name = rawName && !["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(rawName.toLowerCase()) ? rawName : "";
 
   // Normalize language preference
   const normPref = preferredLang && preferredLang !== "auto" && preferredLang !== "" ? preferredLang.split("-")[0].toLowerCase() : "";
+  const normCtx = contextLang && contextLang !== "auto" && contextLang !== "" ? contextLang.split("-")[0].toLowerCase() : "";
+  const wordCount = text.trim().split(/\s+/).length;
+
   let activeTargetLang = "";
   if (normPref && LANGUAGE_REGISTRY[normPref]) {
     activeTargetLang = normPref;
+  } else if (heuristic.shortCode !== "en") {
+    activeTargetLang = heuristic.shortCode;
+  } else if (normCtx && LANGUAGE_REGISTRY[normCtx] && wordCount <= 2 && /^(yes|no|ok|okay|more|details|fees|where|who|when|please|thanks|thank\s+you)$/i.test(text.trim())) {
+    activeTargetLang = normCtx;
   } else {
     activeTargetLang = heuristic.shortCode;
   }
@@ -1124,8 +1231,34 @@ export async function processChatMessage(
   const langObj = LANGUAGE_REGISTRY[activeLangCode] || heuristic;
 
   // Session keys for context and repetition
-  const sessionKey = (sessionId || name || "aspirant").toLowerCase();
-  const userKey = (name || "aspirant").toLowerCase();
+  const sessionKey = (sessionId || name || "guest_session").toLowerCase();
+  const userKey = (name || "guest_user").toLowerCase();
+
+  // Polite Guardrail: Decline inappropriate / harmful / wrong queries before anything else
+  if (isInappropriateOrWrongQuery(text)) {
+    const politeRefusalEn = `I'm sorry, I cannot answer that request. As **SRM LEXA**, I am here to assist respectfully with **SRMIST Vadapalani Campus**, **CSE (Emerging Technologies)** admissions, courses, labs, faculty, and campus travel information.`;
+    let finalRefusal = politeRefusalEn;
+    if (activeLangCode !== "en") {
+      try {
+        const tr = await translateText(politeRefusalEn, activeLangCode);
+        if (tr?.text) finalRefusal = tr.text;
+      } catch (_e) {}
+    }
+    return {
+      reply: finalRefusal,
+      translation: politeRefusalEn,
+      language: langObj.name,
+      lang_code: langObj.code,
+      detected_language: langObj.shortCode,
+      user_query_native: text,
+      intent: "Polite Policy Refusal",
+      sentiment: "Neutral",
+      suggestions: ["What B.Tech courses are offered?", "Tell me about the 5 laboratories", "How do I reach Vadapalani campus by metro?"],
+      latencyMs: Math.max(10, Date.now() - startTime),
+      cached: false,
+      groundingType: "none",
+    };
+  }
 
   // Answer repetition check (if user asks to repeat or re-asks)
   const lowerText = text.toLowerCase().trim();
@@ -1141,9 +1274,10 @@ export async function processChatMessage(
     };
   }
 
-  // Cache lookup
+  // Cache lookup (skip cache for short follow-ups that depend on history)
+  const isShortFollowUp = /^(tell\s+me\s+more|more\s+details|what\s+about|who\s+teaches|how\s+much|how\s+far|explain\s+that|elaborate|details\s+please|yes|ok)/i.test(lowerText);
   const cacheKey = `${text.trim().toLowerCase()}|${name.toLowerCase()}|${activeLangCode}|${groundingMode}`;
-  const cachedHit = RESPONSE_CACHE.get(cacheKey);
+  const cachedHit = !isShortFollowUp ? RESPONSE_CACHE.get(cacheKey) : undefined;
   if (cachedHit && Date.now() - cachedHit.timestamp < CACHE_TTL_MS) {
     return {
       ...cachedHit.result,
@@ -1153,7 +1287,7 @@ export async function processChatMessage(
   }
 
   // 1. Try Gemini Models if live API key is valid
-  const geminiResult = await tryGemini(text, name, normPref, activeLangCode, groundingMode);
+  const geminiResult = await tryGemini(text, name, normPref, activeLangCode, groundingMode, history);
   if (geminiResult) {
     geminiResult.reply = sanitizeReply(geminiResult.reply, text);
     const latencyMs = Math.max(20, Date.now() - startTime);
@@ -1164,11 +1298,14 @@ export async function processChatMessage(
     };
     LAST_SESSION_REPLIES.set(sessionKey, finalResult);
     LAST_SESSION_REPLIES.set(userKey, finalResult);
-    RESPONSE_CACHE.set(cacheKey, { result: finalResult, timestamp: Date.now() });
+    LAST_SESSION_REPLIES.set("default", finalResult);
+    if (!isShortFollowUp) {
+      RESPONSE_CACHE.set(cacheKey, { result: finalResult, timestamp: Date.now() });
+    }
     return finalResult;
   }
 
-  // 2. High-Performance Knowledge & Web Engine
+  // 2. High-Performance Knowledge & Travel Engine
   let intentCategory = "General Inquiry";
   let synthesizedEnglish = "";
   let suggestedFollowUps: string[] = [];
@@ -1177,156 +1314,228 @@ export async function processChatMessage(
   let isMapResult = false;
 
   // Determine previous conversational context for follow-up questions
-  const lastBotMsg = history && history.length > 0 ? history.filter((h) => h.who === "bot").pop()?.text?.toLowerCase() || "" : "";
-  const isFollowUp = /^(tell\s+me\s+more|what\s+about|who\s+teaches|how\s+much|how\s+does\s+it\s+work|where\s+is\s+it|explain\s+that|give\s+an\s+example|more\s+details|elaborate|details\s+please|why\s+is\s+that)/i.test(lowerText);
+  const lastBotMsg = history && history.length > 0
+    ? (history.filter((h: any) => h.who === "bot" || h.role === "model" || h.role === "assistant").pop()?.text?.toLowerCase() || "")
+    : "";
+  const isFollowUp = /^(tell\s+me\s+more|what\s+about|who\s+teaches|how\s+much|how\s+far|how\s+long|how\s+does\s+it\s+work|where\s+is\s+it|explain\s+that|give\s+an\s+example|more\s+details|elaborate|details\s+please|why\s+is\s+that|can\s+you\s+explain|what\s+else|timings|schedule|yes|yeah|ok)/i.test(lowerText);
+  const effectiveQuery = (isFollowUp && lastBotMsg) ? `${lowerText} ${lastBotMsg.slice(0, 200)}` : lowerText;
+
+  // Greeting Intent: Welcome if name is not entered, Welcome <name> if name is entered (only if not asking a substantive question)
+  const isGreetingOnly = lowerText.split(/\s+/).length <= 4 && !/\b(?:who|what|where|when|how|which|why|hod|chithra|lab|labs|course|courses|fee|fees|admission|hostel|placement|faculty|metro|distance|airport|central|yaaru|enna|kya|kaise|kahan|eppadi|enga)\b|\?/i.test(lowerText);
+  if (isGreetingOnly && (/^(?:hi|hello|hey|vanakkam|namaste|namaskar|nomoshkar|adaab|vanakam|good\s+(?:morning|afternoon|evening)|hola|greeting)\b/i.test(lowerText) || /^(வணக்கம்|नमस्ते|నమస్కారం|ನಮಸ್ಕಾರ|നമസ്കാരം|নমস্কার|ਸਤਿ\s*ਸ੍ਰੀ\s*ਅਕਾਲ|નમસ્તે)/i.test(lowerText))) {
+    intentCategory = "Warm Welcome Greeting";
+    if (name) {
+      synthesizedEnglish = `Welcome ${name}! I am SRM LEXA, your AI admission guide for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani Campus, Chennai.
+
+How can I help you today? You can ask me about:
+• **Courses & Specializations**: B.Tech AI, B.Tech CSE (AI & ML, Big Data Analytics, Cloud Computing, Cyber Security) & M.Tech (AI & ML)
+• **Department Leadership**: HOD Dr. P. Chithra and our faculty directory
+• **5 Official Laboratories**: James Gosling Lab, Bharat Ratna Dr. A. P. J. Abdul Kalam Lab, Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac M3), John Hop Croft Lab & Tim Berners Lee Lab
+• **Clubs & Opportunities**: ArrowDev Club, SRMVDP ACM Student Chapter & Semester Abroad Programme (SAP)
+• **Admissions & Counseling**: Contact the Admission Desk at 044 4396 9956 / 9966 or +91 78239 41999`;
+    } else {
+      synthesizedEnglish = `Welcome! I am SRM LEXA, your AI admission guide for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani Campus, Chennai.
+
+How can I help you today? You can ask me about:
+• **Courses & Specializations**: B.Tech AI, B.Tech CSE (AI & ML, Big Data Analytics, Cloud Computing, Cyber Security) & M.Tech (AI & ML)
+• **Department Leadership**: HOD Dr. P. Chithra and our faculty directory
+• **5 Official Laboratories**: James Gosling Lab, Bharat Ratna Dr. A. P. J. Abdul Kalam Lab, Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac M3), John Hop Croft Lab & Tim Berners Lee Lab
+• **Clubs & Opportunities**: ArrowDev Club, SRMVDP ACM Student Chapter & Semester Abroad Programme (SAP)
+• **Admissions & Counseling**: Contact the Admission Desk at 044 4396 9956 / 9966 or +91 78239 41999`;
+    }
+    suggestedFollowUps = ["Who is the HOD Dr. P. Chithra?", "Tell me about the 5 laboratories", "What courses are offered?"];
+  }
 
   // A. Department Vision & Mission
-  if (/vision|mission|objective|aim|goal|m1|m2|m3|m4|நோக்கம்|లక్ష్యం|विजन|मिशन/i.test(lowerText) && (lowerText.includes("department") || lowerText.includes("srm") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("college") || !isFollowUp)) {
+  else if (/\b(?:vision|mission|objective|aim|goal)\b|நோக்கம்|లక్ష్యం|विजन|मिशन/i.test(lowerText) && (lowerText.includes("department") || lowerText.includes("srm") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("college") || !isFollowUp)) {
     intentCategory = "Department Vision & Mission";
     synthesizedEnglish = `**Vision & Mission** — Department of Computer Science & Engineering (Emerging Technologies), SRMIST Vadapalani Campus:
 
-### 🌟 Department Vision
-To emerge as a premier centre of excellence in Computer Science and Engineering (Emerging Technologies) education and research, producing globally competent, ethically sound, and socially responsible professionals capable of innovating and addressing contemporary technological challenges.
+### 🌟 Our Vision
+“To build a globally recognized academic ambience in the advanced and emerging domains of Computer Science and Engineering by imparting comprehensive knowledge, providing distinctive learning and research experiences through active collaboration with industries and leading national, international universities, thereby contributing to advancements in technology, industry, and society, and upholding ethical values.”
 
-### 🎯 Department Missions
-• **M1 (Quality Education & Labs)**: Provide high-quality undergraduate and postgraduate education in emerging computing domains through a modern curriculum, experiential learning, and state-of-the-art laboratory infrastructure.
-• **M2 (Research & Innovation)**: Foster a culture of cutting-edge research, innovation, and entrepreneurship by promoting multidisciplinary collaborations with industry, academia, and global research bodies.
-• **M3 (Ethics & Societal Impact)**: Impart ethical values, leadership qualities, environmental consciousness, and life-long learning skills to solve societal and industrial problems.
-• **M4 (Industry Bridge & Placements)**: Bridge the academia-industry gap through internships, industry-sponsored capstone projects, guest lectures, consultancy, and corporate partnerships.`;
-    suggestedFollowUps = ["Tell me about the 5 laboratories", "Who is the HOD?", "What are the B.Tech specializations?"];
+### 🎯 Our Mission
+• **Global Excellence & Collaborations**: Advance global excellence by fostering collaborations with industries and top-tier national and international universities to enhance learning, research, and innovation in the advanced and emerging domains of Computer Science and Engineering.
+• **Comprehensive Education & Research**: Deliver comprehensive education and research opportunities that develop professionals with strong foundations in core and emerging areas, entrepreneurial skills, and the ability to address technological and societal challenges.
+• **Ethical & Value-Driven Professionals**: Cultivate ethical and value-driven professionals by creating an empowering academic environment that nurtures creativity, innovation, critical thinking, and social responsibility.`;
+    suggestedFollowUps = ["Tell me about the 5 laboratories", "Who is the HOD Dr. P. Chithra?", "What courses are offered?"];
   }
 
-  // B. Specific Labs (Gosling, Turing, Apple iMac, AI/Advanced, Cloud/IoT)
-  else if (/gosling|james\s+gosling|i5-14500|i7-12700|c-block\s+1st\s+floor\s+a\s+wing|gayathri/i.test(lowerText)) {
-    intentCategory = "James Gosling Laboratory";
-    synthesizedEnglish = `**James Gosling Laboratory** — Department of CSE (Emerging Technologies):
+  // B. Specific Labs (5 Official Laboratories on srmistvdp.edu.in)
+  else if (/gosling|james\s+gosling|c-block\s+1st\s+floor\s+a\s+wing|gayathri|sanjeevi/i.test(lowerText)) {
+    intentCategory = "James Gosling Lab";
+    synthesizedEnglish = `**James Gosling Lab** — Department of CSE (Emerging Technologies):
 
-• **Location**: C-Block, 1st Floor, A Wing, SRMIST Vadapalani Campus
-• **Faculty In-Charge**: Dr. R. Gayathri (Assistant Professor)
-• **Hardware Setup 1**: HP Pro Desktop PCs powered by HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 1 TB HDD, and 19.5" HP Monitors.
-• **Hardware Setup 2**: HP Processor 12th Gen Intel® Core™ i7-12700, 8 GB RAM, and 1 TB HDD.
-• **Operating Systems**: Dual-boot Ubuntu Linux & Windows 11 Enterprise.
-• **Software & Tools**: Java SE SDK, Python 3.12, PyTorch, GCC/G++, Eclipse, VS Code, Git, and Database RDBMS suites.
-• **Primary Activities**: Data structures & algorithms, object-oriented software engineering, competitive coding hackathons, and company placement aptitude tests.`;
-    suggestedFollowUps = ["Tell me about the Apple iMac lab", "Tell me about the Alan Turing lab", "Who is the HOD?"];
-  } else if (/imac|apple\s+lab|mac\s+lab|apple\s+imac|retina|arun\s+nehru/i.test(lowerText)) {
-    intentCategory = "Apple iMac Laboratory";
-    synthesizedEnglish = `**Apple iMac Laboratory** — Department of CSE (Emerging Technologies):
+• **Lab Location**: C-Block, 1st Floor, A Wing, SRMIST Vadapalani Campus
+• **Faculty In-Charge**: Dr. R. Gayathri, Assistant Professor (Sr.G) (Email: gayathrr11@srmist.edu.in)
+• **Technical Staff**: Ms. S. Sanjeevi (Programmer, sanjeevs1@srmist.edu.in) & Ms. S. Sasikala (Lab Assistant, sasikals2@srmist.edu.in)
+• **No. of Systems**: 60 + 1 HP Pro Desktop PCs
+• **Hardware Overview**: HP Processor 12th Gen Intel® Core™ i7-12700 (2.10 GHz), 8 GB RAM, 1 TB HDD, HP 19.5" Monitor, USB Keyboard & Mouse
+• **Operating System & Software**: Windows 10, MS Office 2010, Cisco Packet Tracer 6.0.1, Python 3.13.3, Turbo C++ 3.2, JDK, NetBeans 17.0.11, WinRAR, ClamAV 64, Chrome & Firefox
+• **Purpose**: Utilised by UG and PG students, and supports Placement Cells in conducting online aptitude tests during placement drives.`;
+    suggestedFollowUps = ["Tell me about Bharat Ratna Dr. A. P. J. Abdul Kalam Lab", "Tell me about the Apple iMac Lab", "Who is the HOD Dr. P. Chithra?"];
+  } else if (/kalam|abdul\s+kalam|bharat\s+ratna|jayalakshmi|280\s+g9|red\s+hat/i.test(lowerText)) {
+    intentCategory = "Bharat Ratna Dr. A. P. J. Abdul Kalam Lab";
+    synthesizedEnglish = `**Bharat Ratna Dr. A. P. J. Abdul Kalam Lab** — Department of CSE (Emerging Technologies):
 
-• **Location**: C-Block, 1st Floor, B Wing, SRMIST Vadapalani Campus
-• **Faculty In-Charge**: Dr. J. Arun Nehru (Associate Professor)
-• **Workstations**: Apple iMac M3 Desktop PCs with 24-inch 4.5K Retina Displays (4480 × 2520 resolution, 500 nits brightness, wide color P3).
-• **Processor & Specs**: Apple M3 Chip (8-core CPU with 4 performance cores & 4 efficiency cores, 10-core GPU, hardware-accelerated ray tracing, 16 GB Unified Memory, 512 GB SSD).
-• **Software Stack**: macOS Sonoma / Sequoia, Xcode 16, Swift, SwiftUI, CoreML, CreateML, Metal, iOS/iPadOS simulator, PyTorch, TensorFlow, and Unity 3D.
-• **Research & Project Focus**: iOS/macOS application engineering, edge machine learning, Explainable AI (XAI), AR/VR spatial computing, computer vision, and high-performance neural computing.`;
-    suggestedFollowUps = ["Tell me about the James Gosling lab", "Who is the HOD?", "What are the placement statistics?"];
-  } else if (/turing|alan\s+turing|jayalakshmi/i.test(lowerText)) {
-    intentCategory = "Alan Turing Laboratory";
-    synthesizedEnglish = `**Alan Turing Laboratory** — Department of CSE (Emerging Technologies):
+• **Lab Location**: C-Block, 1st Floor, B Wing, SRMIST Vadapalani Campus
+• **Faculty In-Charge**: Dr. S. Jayalakshmi, Assistant Professor (Sr.G) (Email: jayalaks6@srmist.edu.in)
+• **Lab Assistant**: Ms. S. Sasikala (Email: sasikals2@srmist.edu.in)
+• **No. of Systems**: 30 HP Elite Desktop PCs
+• **Hardware Overview**: HP Pro SFF 280 G9, Intel® Core™ i7 (13th Gen), 16 GB RAM, 512 GB SSD + 1 TB HDD, 2 GB AMD Graphics Card
+• **Operating Systems & Software**: Windows 10 Pro / Red Hat Enterprise Linux Server 7.9, Java™ SE Development Kit 21.0.8, Python 3.13.5, NetBeans, Turbo C++ 4.0, MS Office 2010, WinRAR 6.23
+• **Purpose**: Utilised by UG and PG students, and supports Placement Cells for online aptitude tests during placement drives.`;
+    suggestedFollowUps = ["Tell me about Padma Vibhushan Shri Ratan Naval Tata Lab", "Tell me about John Hop Croft Lab", "Who is the HOD Dr. P. Chithra?"];
+  } else if (/imac|apple\s+lab|mac\s+lab|apple\s+imac|ratan\s+naval\s+tata|ratan\s+tata|padma\s+vibhushan|retina|arun\s+nehru|sivakumar/i.test(lowerText)) {
+    intentCategory = "Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac Lab)";
+    synthesizedEnglish = `**Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac Lab)** — Department of CSE (Emerging Technologies):
 
-• **Location**: C-Block, 1st Floor, B Wing, SRMIST Vadapalani Campus
-• **Faculty In-Charge**: Dr. S. Jayalakshmi (Assistant Professor)
-• **Hardware**: HP Elite Desktop PCs powered by Intel® Core™ i7-12700 (2.10 GHz, 12 cores / 20 threads), 16 GB RAM, 512 GB NVMe SSD + 1 TB HDD, and high-resolution HP displays.
-• **Network**: High-speed gigabit LAN and campus-wide Wi-Fi 6 connectivity.
-• **Software Stack**: Linux Ubuntu, Docker, Kubernetes, MySQL, PostgreSQL, MongoDB, Python, and Apache Hadoop.
-• **Primary Usage**: Natural language processing, database engineering, system programming, compiler design, and big data computing.`;
-    suggestedFollowUps = ["Tell me about the Apple iMac lab", "Who are the professors?", "What are the B.Tech courses?"];
-  } else if (/lab\s*4|advanced\s+computing\s+lab|jessy\s+sujana|gpu\s+lab/i.test(lowerText)) {
-    intentCategory = "AI & Advanced Computing Laboratory (Lab 4)";
-    synthesizedEnglish = `**AI & Advanced Computing Laboratory (Lab 4)**:
+• **Lab Location**: C-Block, 1st Floor, B Wing, SRMIST Vadapalani Campus
+• **Faculty In-Charge**: Dr. J. Arun Nehru, Associate Professor (Email: arunnehj@srmist.edu.in)
+• **Programmer**: Mr. L. Sivakumar (Email: sivakuml@srmist.edu.in)
+• **No. of Systems**: 30 Apple iMac M3 Desktop PCs
+• **Hardware Overview**: Apple iMac M3 with 24" 4.5K Retina Display (4480 × 2520), Apple M3 Chip (8-core CPU, 10-core GPU, 16-core Neural Engine), 16 GB Unified Memory, 512 GB SSD Storage, 2× Thunderbolt/USB 4, 2× USB 3, Gigabit Ethernet, Magic Keyboard (Touch ID) & Magic Mouse
+• **Operating System & Software**: macOS Sequoia 15.0.1, Visual Studio Code 1.103, Swift 6.0, Xcode 16.0, iOS Simulator 16.0, Node.js v22.18.0, Google Chrome
+• **Purpose**: Utilised by UG and PG students and supports Placement Cells for online aptitude tests and advanced development.`;
+    suggestedFollowUps = ["Tell me about James Gosling Lab", "Tell me about Tim Berners Lee Lab", "Who is the HOD Dr. P. Chithra?"];
+  } else if (/hop\s*croft|hopcroft|john\s+hop\s*croft|jessy\s+sujana|hemamalini/i.test(lowerText)) {
+    intentCategory = "John Hop Croft Lab";
+    synthesizedEnglish = `**John Hop Croft Lab** — Department of CSE (Emerging Technologies):
 
-• **Location**: C-Block, 2nd Floor, D Wing, SRMIST Vadapalani Campus
-• **Faculty In-Charge**: Dr. G. Jessy Sujana (Assistant Professor)
-• **Hardware**: High-performance HP Intel® Core™ i5/i7 workstations equipped with NVIDIA RTX GPU accelerators.
-• **Capabilities**: Deep learning training, convolutional neural networks, transformer models, computer vision pipelines, and distributed cloud computing simulations.`;
-    suggestedFollowUps = ["Tell me about Lab 5 (Cloud & IoT)", "Who is the HOD?", "What are the placement packages?"];
-  } else if (/lab\s*5|iot\s+lab|cloud\s+lab|rajavel/i.test(lowerText)) {
-    intentCategory = "Cloud & IoT Innovation Laboratory (Lab 5)";
-    synthesizedEnglish = `**Cloud & IoT Innovation Laboratory (Lab 5)**:
+• **Lab Location**: C-Block, 2nd Floor, D Wing, SRMIST Vadapalani Campus
+• **Faculty In-Charge**: Dr. G. Jessy Sujana, Assistant Professor (Sr.G) (Email: jessysug@srmist.edu.in)
+• **Lab Assistant**: Ms. K. Hemamalini (Email: hemamalk@srmist.edu.in)
+• **No. of Systems**: 59 HP Pro Desktop PCs
+• **Hardware Overview**: HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 64-bit OS, 1 TB HDD, HP 19.5" Monitor, USB Keyboard & Mouse
+• **Operating System & Software**: Windows 11 Pro, MS Office 2010, ClamAV 64, Adobe Reader 9, Google Chrome, Mozilla Firefox, WinRAR x64 (v6.23)
+• **Purpose**: Utilised by UG and PG students and supports Placement Cells for online aptitude tests during placement drives.`;
+    suggestedFollowUps = ["Tell me about Tim Berners Lee Lab", "Tell me about the Apple iMac Lab", "What courses are offered?"];
+  } else if (/berners|tim\s+berners|rajavel|jeeva/i.test(lowerText)) {
+    intentCategory = "Tim Berners Lee Lab";
+    synthesizedEnglish = `**Tim Berners Lee Lab** — Department of CSE (Emerging Technologies):
 
-• **Location**: C-Block, 2nd Floor, D Wing, SRMIST Vadapalani Campus
-• **Faculty In-Charge**: Mr. M. Rajavel (Assistant Professor)
-• **Hardware & Kits**: Raspberry Pi 4/5 kits, Arduino Mega/Uno, ESP32 Wi-Fi/BLE microcontrollers, LoRaWAN wireless sensor gateways, environmental sensors, actuator modules, and drone prototyping components.
-• **Focus**: Internet of Things, smart cities, embedded systems, edge computing, sensor networks, and robotic automation.`;
-    suggestedFollowUps = ["Tell me about the Apple iMac lab", "What are the B.Tech specializations?", "How to contact admission desk?"];
-  } else if (/lab|labs|laboratories|infrastructure|gpu|nvidia|facility|campus|classroom|library|equipment|specs|ஆய்வகம்|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला/i.test(lowerText)) {
-    intentCategory = "All 5 Department Laboratories";
-    synthesizedEnglish = `The Department of CSE (Emerging Technologies) features **5 state-of-the-art laboratories** equipped with gigabit internet and Wi-Fi 6:
+• **Lab Location**: C-Block, 2nd Floor, D Wing, SRMIST Vadapalani Campus
+• **Faculty In-Charge**: Mr. M. Rajavel, Assistant Professor (O.G) (Email: rajavelm@srmist.edu.in)
+• **Lab Assistant**: Mr. R. Jeeva (Email: jeevar@srmist.edu.in)
+• **No. of Systems**: 60 HP Pro Desktop PCs
+• **Hardware Overview**: HP Intel® Core™ i5-14500 (2.60 GHz), 16 GB RAM, 64-bit OS, 1 TB HDD, HP 19.5" Monitor, USB Keyboard & Mouse
+• **Operating System & Software**: Windows 11 Pro, MS Office 2010, ClamAV 64, Adobe Reader 9, Google Chrome, Mozilla Firefox, WinRAR x64 (v6.23)
+• **Purpose**: Utilised by UG and PG students and supports Placement Cells for online aptitude tests during placement drives.`;
+    suggestedFollowUps = ["Tell me about John Hop Croft Lab", "Tell me about the Apple iMac Lab", "Who are the faculty members?"];
+  } else if (/lab|labs|laboratories|infrastructure|facility|campus|classroom|library|equipment|specs|ஆய்வகம்|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला/i.test(lowerText)) {
+    const mentionsHodToo = /hod|head\s+of\s+(?:the\s+)?department|chithra|chitra/i.test(lowerText);
+    intentCategory = mentionsHodToo ? "HOD & All 5 Department Laboratories" : "All 5 Official Department Laboratories";
+    const hodIntro = mentionsHodToo
+      ? `**Dr. P. Chithra** is the Professor & Head of Department (HOD) of Computer Science and Engineering (Emerging Technologies) at SRMIST Vadapalani Campus.\n\n`
+      : "";
+    synthesizedEnglish = `${hodIntro}The Department of CSE (Emerging Technologies) at SRMIST Vadapalani has **5 well-established laboratories** (240 total workstations) with high-speed internet and Wi-Fi enabled campus:
 
-1. **James Gosling Lab** (C-Block 1st Fl A Wing) — Faculty In-Charge: Dr. R. Gayathri
-   • HP Pro Intel® Core™ i5-14500 (16 GB RAM) and 12th Gen Intel® Core™ i7-12700 workstations.
-2. **Alan Turing Lab** (C-Block 1st Fl B Wing) — Faculty In-Charge: Dr. S. Jayalakshmi
-   • HP Elite Intel® Core™ i7-12700 (16 GB RAM, 512 GB SSD + 1 TB HDD) workstations.
-3. **Apple iMac Lab** (C-Block 1st Fl B Wing) — Faculty In-Charge: Dr. J. Arun Nehru
-   • Apple iMac M3 Desktop PCs (24" 4.5K Retina Display, 16 GB Unified Memory, 512 GB SSD).
-4. **AI & Advanced Computing Lab** (C-Block 2nd Fl D Wing) — Faculty In-Charge: Dr. G. Jessy Sujana
-   • NVIDIA RTX GPU accelerated computing for deep neural networks and computer vision.
-5. **Cloud & IoT Innovation Lab** (C-Block 2nd Fl D Wing) — Faculty In-Charge: Mr. M. Rajavel
-   • Raspberry Pi, Arduino, LoRaWAN gateways, sensor arrays, and drone prototyping.
+1. **James Gosling Lab** (C-Block, 1st Floor, A Wing) — 60 + 1 Systems
+   • Faculty In-charge: Dr. R. Gayathri | HP 12th Gen Intel® Core™ i7-12700, 8 GB RAM, 1 TB HDD (Windows 10)
+2. **Bharat Ratna Dr. A. P. J. Abdul Kalam Lab** (C-Block, 1st Floor, B Wing) — 30 Systems
+   • Faculty In-charge: Dr. S. Jayalakshmi | HP Pro SFF 280 G9 Intel® Core™ i7 (13th Gen), 16 GB RAM, 512 GB SSD + 1 TB HDD, 2 GB AMD Graphics (Windows 10 Pro / Red Hat Linux)
+3. **Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac Lab)** (C-Block, 1st Floor, B Wing) — 30 Systems
+   • Faculty In-charge: Dr. J. Arun Nehru | Apple iMac M3 (24" 4.5K Retina, M3 8-core CPU/10-core GPU, 16 GB Unified Memory, 512 GB SSD, macOS Sequoia 15.0.1, Xcode 16.0, Swift 6.0)
+4. **John Hop Croft Lab** (C-Block, 2nd Floor, D Wing) — 59 Systems
+   • Faculty In-charge: Dr. G. Jessy Sujana | HP Intel® Core™ i5-14500, 16 GB RAM, 1 TB HDD (Windows 11 Pro)
+5. **Tim Berners Lee Lab** (C-Block, 2nd Floor, D Wing) — 60 Systems
+   • Faculty In-charge: Mr. M. Rajavel | HP Intel® Core™ i5-14500, 16 GB RAM, 1 TB HDD (Windows 11 Pro)
 
-• **Smart Classrooms**: Fully air-conditioned digital smart classrooms with interactive smart boards.
-• **Library**: Access to IEEE Xplore, ACM Digital Library, Scopus, ScienceDirect, and Springer.`;
-    suggestedFollowUps = ["Tell me about the Apple iMac lab", "Who is the HOD Dr. R. Chitra?", "What are the placement packages?"];
+*All 5 labs are utilised by UG & PG students and support Placement Cells for online aptitude tests during placement drives.*`;
+    suggestedFollowUps = ["Tell me about the Apple iMac Lab", "Who is the HOD Dr. P. Chithra?", "What courses are offered?"];
   }
 
   // C. HOD & Faculty Members
-  else if (/hod|head\s+of\s+(?:the\s+)?department|department\s+head|chitra|dr\.?\s*r\.?\s*chitra|தலைவர்|హెచ్‌ఓడి|विभाग\s+प्रमुख/i.test(lowerText)) {
+  else if (/hod|head\s+of\s+(?:the\s+)?department|department\s+head|chithra|chitra|dr\.?\s*p\.?\s*chithra|dr\.?\s*r\.?\s*chitra|தலைவர்|ஹெச்‌ஓடி|विभाग\s+प्रमुख/i.test(lowerText)) {
     intentCategory = "Head of Department (HOD)";
-    synthesizedEnglish = `**Dr. R. Chitra** is the Professor and Head of the Department (HOD) of Computer Science and Engineering (Emerging Technologies) at SRMIST, Vadapalani Campus, Chennai.
+    synthesizedEnglish = `**Dr. P. Chithra** is the Professor and Head of the Department (HOD) of Computer Science and Engineering (Emerging Technologies) at SRMIST, Vadapalani Campus, Chennai.
 
-• **Designation**: Professor & HOD
+• **Name**: Dr. P. Chithra
+• **Designation**: Professor & Head of the Department (HOD)
 • **Department**: Computer Science & Engineering (Emerging Technologies) [CSE - ETECH]
-• **Institution**: SRM Institute of Science and Technology, Vadapalani Campus, Chennai
-• **Academic & Research Domains**: Artificial Intelligence, Deep Learning, Image Processing, Outcome-Based Education (OBE), and High-Performance Computing
-• **Mentorship**: Spearheads curriculum modernization aligned with Industry 5.0, international collaborations, and research incubation
-• **Official Email**: admissions.vdp@srmist.edu.in | 044 4396 9956
-• **Department Office**: CSE (ETECH) Wing, Vadapalani Campus, Chennai - 600026`;
-    suggestedFollowUps = ["Who are the faculty members?", "Tell me about the Apple iMac lab", "What are the B.Tech specializations?"];
-  } else if (/faculty|teacher|professor|staff|who\s+teaches|arun\s+nehru|bharathi|kavitha|praba|dhivya|poornima|theresa|golda|ratio|mentor|proctor|ஆசிரியர்|பேராசிரியர்|అధ్యాపకులు|फैकल्टी|शिक्षक/i.test(lowerText)) {
-    intentCategory = "Faculty Members & Specializations";
-    synthesizedEnglish = `The Department of CSE (Emerging Technologies) at SRMIST Vadapalani has a distinguished faculty team with 100% PhD holders or active doctoral researchers from prestigious institutions:
+• **Institution**: SRM Institute of Science and Technology (SRMIST), Vadapalani Campus, Chennai
+• **Additional Department Roles**: Chair Person of the SRMVDP ACM Student Chapter and Member of the Board of Studies (BoS)
+• **Official Admission Desk Contact**: 044 4396 9956 / 044 4396 9966 | Mobile & WhatsApp: +91 78239 41999 | Email: admissions.vdp@srmist.edu.in
+• **Campus Office**: University Building, C – Block, No. 1, 100 Feet Road, Jawaharlal Nehru Salai, Adjacent to SIMS Hospital, Vadapalani, Chennai – 600026`;
+    suggestedFollowUps = ["Show the complete faculty directory", "Tell me about the 5 laboratories", "What courses are offered?"];
+  } else if (/faculty|teacher|professor|staff|who\s+teaches|bharathi|mahesh|dhiyanesh|ulagammai|arun\s+nehru|sanjeev|jayalakshmi|theresa|meenakshi|jessy|gayathri|dayana|lakshmi|jayanthi|rajavel|preetha|sowmiya|nivitha|vishnupriya|praba|sapna|dhivya|poornima|kavitha|boomika|sasikala|ratio|mentor|proctor|ஆசிரியர்|பேராசிரியர்|அధ్యాపకులు|फैकल्टी|शिक्षक/i.test(lowerText)) {
+    intentCategory = "Official Faculty & Technical Staff Directory";
+    synthesizedEnglish = `**Official Faculty Directory ("Know Our Faculty")** — Department of CSE (Emerging Technologies), SRMIST Vadapalani:
 
-• **Dr. R. Chitra** – Professor & HOD (Artificial Intelligence, Deep Learning, Image Processing)
-• **Dr. J. Arun Nehru** – Associate Professor (Computer Vision, AI, Deep Learning, Explainable AI / XAI, Cybersecurity & Cryptography)
-• **Dr. N. Bharathi Gopalsamy** – Associate Professor (High Performance Computing, AI, IoT Security, Cloud Computing, Blockchain)
-• **Dr. C. F. Theresa Juliet Cenate** – Associate Professor (Data Analytics, Machine Learning, Big Data)
-• **Dr. Golda Dilip** – Professor & Head of CSE (Data Mining, Image Processing, Network Security)
-• **Dr. R. Gayathri** – Assistant Professor (Data Mining, Big Data Analytics) — Lab 1 In-Charge
-• **Dr. S. Jayalakshmi** – Assistant Professor (Natural Language Processing, AI) — Lab 2 In-Charge
-• **Dr. G. Jessy Sujana** – Assistant Professor (Cloud Computing, Distributed Systems) — Lab 4 In-Charge
-• **Mr. M. Rajavel** – Assistant Professor (Internet of Things, Embedded Systems) — Lab 5 In-Charge
-• **Ms. M. Kavitha** – Assistant Professor (Computer Vision, AI, Deep Learning)
-• **Ms. S. Poornima** – Assistant Professor (Remote Sensing, AI, Image Processing)
+### 👩‍🏫 Professor & Head (HOD)
+• **Dr. P. Chithra** – Professor & Head (HOD)
 
-• **15:1 Student-to-Faculty Ratio**: Close academic and research mentorship.
-• **Proctor-Ward System**: Each student is assigned a dedicated faculty proctor who mentors them across all 4 years.`;
-    suggestedFollowUps = ["Who is the HOD?", "Tell me about the 5 labs", "What are the placement statistics?"];
+### 👨‍🏫 Associate Professors
+• **Dr. N. Bharathi Gopalsamy** – Associate Professor
+• **Dr. C. Mahesh** – Associate Professor
+• **Dr. B. Dhiyanesh** – Associate Professor (ArrowDev Club Advisor)
+• **Dr. M. Ulagammai** – Associate Professor
+• **Dr. J. Arun Nehru** – Associate Professor (Padma Vibhushan Shri Ratan Naval Tata Lab In-Charge)
+
+### 👩‍🏫 Assistant Professors (Selection Grade / S.G & Senior Grade / Sr.G)
+• **Dr. Neelam Sanjeev Kumar** – Assistant Professor (S.G)
+• **Dr. S. Jayalakshmi** – Assistant Professor (S.G) (Dr. A. P. J. Abdul Kalam Lab In-Charge)
+• **Dr. C. F. Theresa Cenate** – Assistant Professor (S.G)
+• **Dr. K. Meenakshi** – Assistant Professor (S.G)
+• **Dr. M. Lakshmi** – Assistant Professor (S.G)
+• **Dr. Jessy Sujana. G** – Assistant Professor (Sr.G) (John Hop Croft Lab In-Charge)
+• **Dr. R. Gayathri** – Assistant Professor (Sr.G) (James Gosling Lab In-Charge)
+• **Dr. R. Dayana** – Assistant Professor (Sr.G)
+• **Dr. P. Jayanthi** – Assistant Professor (Sr.G)
+
+### 👨‍🏫 Assistant Professors (O.G & Jr.G)
+• **Mr. M. Rajavel** – Assistant Professor (O.G) (Tim Berners Lee Lab In-Charge)
+• **Dr. S. Bharathi** – Assistant Professor (O.G)
+• **Dr. R. Preetha** – Assistant Professor (O.G)
+• **Ms. V. Sowmiya** – Assistant Professor (O.G)
+• **Ms. J. Nivitha**, **Ms. A. Vishnupriya**, **Ms. R. Praba**, **Ms. Sapna. S**, **Ms. S. Dhivya**, **Ms. S. Poornima**, **Ms. M. Kavitha**, **Ms. Lakshmi S V V** – Assistant Professors (Jr.G)
+
+### 🛠️ Technical & Lab Support Staff
+• **Ms. S. Sanjeevi** & **Mr. L. Sivakumar** – Programmers
+• **Ms. B. Boomika**, **Ms. S. Sasikala**, **Ms. K. Hemamalini**, **Mr. R. Jeeva** – Lab Assistants`;
+    suggestedFollowUps = ["Who is the HOD Dr. P. Chithra?", "Tell me about the 5 laboratories", "Tell me about clubs and ACM Chapter"];
+  }
+
+  // C2. Clubs, ACM Chapter, ArrowDev, Newsletter, SAP, Workshops, BoS, CAB, Rank Holders
+  else if (/club|arrowdev|acm|chapter|newsletter|impressions|sap|semester\s+abroad|rank\s+holder|sidharth|workshop|vaani|bos|board\s+of\s+studies|cab|advisory/i.test(lowerText)) {
+    intentCategory = "Clubs, SAP, Achievements & Governance";
+    synthesizedEnglish = `**Clubs, Chapters, Achievements & Global Initiatives** — CSE (Emerging Technologies), SRMIST Vadapalani:
+
+### 💻 Technical Clubs & Student Chapters
+• **SRMVDP ACM Student Chapter**: Chair Person: **Dr. P. Chithra** (Professor & HOD); Faculty Coordinators: **Dr. Jessy Sujana. G** & **Dr. R. Gayathri**; Student Chair (2025–2026): Sujana Mallavaram.
+• **ArrowDev Club**: Faculty Advisors: **Dr. B. Dhiyanesh** (Associate Professor) & **Mr. M. Rajavel** (Assistant Professor); hosts Demo Days & Codathons.
+
+### 🌍 Semester Abroad Programme (SAP) & Rank Holders
+• **SAP Partner Universities**: Students have studied abroad at **MIT**, **Carnegie Mellon**, **UC Davis**, **Illinois State University**, **Umea University (Sweden)**, **NUS (Singapore)**, **Taiwan University / National Taipei University**, **Teesside University**, **Lancaster University (UK)**, **Tamkang University**, and **INTI International University Malaysia**.
+• **University Rank Holder**: **Sidharth K R** (2021–2025, CSBS) — University Rank I.
+
+### 📰 Newsletters, Workshops & Boards
+• **Department Newsletter**: *Impressions* (Volumes 1–4, 2024–2026) and Department Newsletters (Volumes 1–22).
+• **AICTE-VAANI Workshop**: On Cyber-Physical Systems & Smart Infrastructure (Coordinator: Dr. J. Arun Nehru; Co-Coordinator: Dr. R. Dayana).
+• **Board of Studies (BoS) & Corporate Advisory Board (CAB)**: Academic experts and industry leaders from TCS, CTS, IBM, HCL, L&T Infotech, Uber India, and global universities.`;
+    suggestedFollowUps = ["Who are the faculty members?", "What courses are offered?", "Tell me about the 5 laboratories"];
   }
 
   // D. Academic Programs & Specializations
-  else if (/course|program|degree|specialization|curriculum|syllabus|b\.?tech|ph\.?d|sap|semester\s+abroad|cab|bos|atal|emerging\s+tech|பாடப்பிரிவு|படிப்பு|కోర్సు|पाठ्यक्रम/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("college") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("degree") || lowerText.includes("b.tech") || !isFollowUp)) {
-    intentCategory = "B.Tech & Ph.D. Academic Programs";
-    synthesizedEnglish = `**Academic Programs** — Department of CSE (Emerging Technologies), SRMIST Vadapalani Campus:
+  else if (/course|program|degree|specialization|curriculum|syllabus|b\.?tech|m\.?tech|ph\.?d|emerging\s+tech|பாடப்பிரிவு|படிப்பு|కోర్సు|पाठ्यक्रम/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("college") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("degree") || lowerText.includes("b.tech") || lowerText.includes("m.tech") || !isFollowUp)) {
+    intentCategory = "Featured Courses & Specializations";
+    synthesizedEnglish = `**Featured Courses** — Department of CSE (Emerging Technologies), SRMIST Vadapalani Campus:
 
-### 🎓 Undergraduate Degree
-• **Program**: B.Tech in Computer Science and Engineering (Emerging Technologies)
-• **Duration**: 4 Years (8 Semesters)
-• **Curriculum**: Industry 4.0/5.0 aligned, Choice-Based Credit System (CBCS), Outcome-Based Education (OBE)
-• **Core Specialization Tracks**:
-  1. **Artificial Intelligence (AI)**
-  2. **Artificial Intelligence & Machine Learning (AI & ML)**
-  3. **Data Science & Big Data Analytics**
-  4. **Cyber Security & Digital Forensics / Ethical Hacking**
-  5. **Internet of Things (IoT) & Cloud Computing**
+### 🎓 Undergraduate Courses (B.Tech)
+1. **B.Tech – Artificial Intelligence**
+2. **B.Tech – Computer Science and Engineering** with specialisation in **Artificial Intelligence and Machine Learning (AI & ML)**
+3. **B.Tech – Computer Science and Engineering** with specialisation in **Big Data Analytics**
+4. **B.Tech – Computer Science and Engineering** with specialisation in **Cloud Computing**
+5. **B.Tech – Computer Science and Engineering** with specialisation in **Cyber Security**
 
-### 🔬 Doctoral Research (Ph.D.)
-• Full-time and Part-time Ph.D. programs in deep learning, XAI, cybersecurity, sensor networks, and edge cloud architectures.
+### 🎓 Postgraduate Course (M.Tech)
+• **M.Tech – Computer Science and Engineering** with specialisation in **Artificial Intelligence and Machine Learning**
 
-### 🌐 Global & Industry Initiatives
-• **Semester Abroad Programme (SAP)**: Opportunities to spend a semester studying at partner universities across the USA, UK, Europe, Australia, and Asia.
-• **Corporate Advisory Board (CAB) & Board of Studies (BOS)**: Industry executives from Amazon, Cisco, and Microsoft directly review curriculum annually.
-• **AICTE ATAL FDPs**: Regularly hosts national-level Faculty Development Programmes funded by AICTE.`;
-    suggestedFollowUps = ["What is the eligibility for admission?", "Tell me about the Apple iMac lab", "What are the placement statistics?"];
+### ✅ Highlights & Accreditations
+• **AICTE Approved & NAAC Accredited** curriculum
+• **100% Placement Assurance** & Scholarship Opportunities
+• **Industry & International Collaborations** including Semester Abroad Programme (SAP) with MIT, Carnegie Mellon, UC Davis, NUS, and more.`;
+    suggestedFollowUps = ["What is the eligibility for admission?", "Tell me about the 5 laboratories", "Who is the HOD Dr. P. Chithra?"];
   }
 
   // E. Placements & Top Recruiters
@@ -1375,22 +1584,24 @@ To emerge as a premier centre of excellence in Computer Science and Engineering 
     suggestedFollowUps = ["What is the tuition fee?", "Where is the campus located?", "Tell me about the laboratories"];
   }
 
-  // H. Campus Location & Metro
-  else if (/location|where|reach|address|direction|directions|metro|vadapalani|distance|route|நிலவியல்|முகவரி|வழி|कहाँ|स्थान|पता/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("campus") || lowerText.includes("college") || !isFollowUp)) {
-    intentCategory = "Campus Location & Metro Connectivity";
+  // H. Campus Location, Distance, Metro & Chennai Travel
+  else if (isLocationQuery(effectiveQuery)) {
+    intentCategory = "Campus Location, Distance & Metro Travel";
     isMapResult = true;
-    synthesizedEnglish = `**Campus Location & Metro Connectivity** — SRMIST Vadapalani Campus:
+    synthesizedEnglish = `**Campus Location, Distance & Metro Connectivity** — SRMIST Vadapalani Campus:
 
-• **Address**: SRMIST Vadapalani Campus, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026, Tamil Nadu.
-• **Metro Connectivity**: Directly adjacent to **Vadapalani Metro Station (Green Line)** — less than a 2-minute walk.
-• **Key Landmarks**: 400m from Nexus Vijaya Mall and SIMS Hospital.
-• **From Airport (MAA)**: ~12 km (Direct metro route via Green Line).
-• **From Central Railway (MAS)**: ~11 km (Direct metro route).`;
-    suggestedFollowUps = ["What are the admission contact numbers?", "Who is the HOD?", "Tell me about the laboratories"];
+• **Address**: SRMIST Vadapalani Campus, University Building, C-Block, No. 1, Jawaharlal Nehru Salai (100 Feet Road), Adjacent to SIMS Hospital, Vadapalani, Chennai – 600026.
+• **Metro Connectivity**: Directly adjacent to **Vadapalani Metro Station (Green Line)** — just a **2-minute walk (~150m)** from campus gate.
+• **Chennai International Airport (MAA)**: **~12 km** (Direct Chennai Metro Green Line or ~25–30 min by cab via GST Road / 100 Feet Road).
+• **Chennai Central Railway Station (MAS)**: **~11 km** (Direct Green Line Metro to Vadapalani Station, ~25 min).
+• **Koyambedu Bus Terminus (CMBT)**: **~3.5 km** (Only 2 stops away on the Green Line Metro / ~10 min).
+• **Chennai Egmore Railway Station**: **~9 km** (~20–25 min via Metro / Poonamallee High Road).
+• **Nearby Landmarks**: Nexus Vijaya Mall (~400m) and SIMS Hospital (adjacent).`;
+    suggestedFollowUps = ["What are the admission contact numbers?", "Who is the HOD Dr. P. Chithra?", "Tell me about the 5 laboratories"];
   }
 
   // I. Contact & Admission Desk
-  else if (/contact|phone|mobile|whatsapp|email|desk|call|தொடர்பு|సంప్రదించండి|संपर्क/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("admission") || !isFollowUp)) {
+  else if (/contact|phone|mobile|whatsapp|email|desk|call|தொடர்பு|సంప్రదించండి|संपर्क/i.test(effectiveQuery) && (effectiveQuery.includes("srm") || effectiveQuery.includes("vadapalani") || effectiveQuery.includes("admission") || !isFollowUp)) {
     intentCategory = "Admission Desk Contact Information";
     synthesizedEnglish = `**Official Admission Desk Contact** — SRMIST Vadapalani Campus:
 
@@ -1402,75 +1613,68 @@ To emerge as a premier centre of excellence in Computer Science and Engineering 
     suggestedFollowUps = ["What are the eligibility criteria?", "What specializations are offered?", "Tell me about the 5 labs"];
   }
 
-  // J. General Knowledge / Coding / Open Question (ChatGPT Style with Web Grounding)
-  else {
-    // 1. Check if user is asking for code
-    const isCodeQuery = /code|function|python|javascript|c\+\+|java|html|css|sql|script|regex|algorithm|quicksort|binary\s+search|reverse|fibonacci|linked\s+list/i.test(lowerText);
-    
-    // 2. Perform live search retrieval
-    const webResult = await performWebSearch(text);
+  // J. Follow-up Continuation or Scope Gate (SRM Vadapalani vs Out-of-Scope Admission Desk Redirect)
+  else if (isSrmCampusOrTravelQuery(text, lastBotMsg)) {
+    // Handle broad in-scope follow-ups or general SRM Vadapalani queries
+    if (isFollowUp && lastBotMsg) {
+      intentCategory = "Follow-Up Continuation";
+      if (lastBotMsg.includes("james gosling") || lastBotMsg.includes("apple imac") || lastBotMsg.includes("abdul kalam") || lastBotMsg.includes("hop croft") || lastBotMsg.includes("berners")) {
+        synthesizedEnglish = `Here are additional details about our **CSE (Emerging Technologies) Laboratories** at SRMIST Vadapalani:
 
-    if (webResult && webResult.summary) {
-      intentCategory = "Live Web Search Grounded Answer";
-      synthesizedEnglish = `### ${webResult.title}
+• All 5 department labs (James Gosling Lab, Dr. A. P. J. Abdul Kalam Lab, Shri Ratan Naval Tata Apple iMac M3 Lab, John Hop Croft Lab, and Tim Berners Lee Lab) operate **240+ workstations** with gigabit Wi-Fi.
+• Dedicated technical staff (Programmers & Lab Assistants) guide UG/PG coursework, AI/ML model training, macOS/iOS Swift development, and placement aptitude tests.`;
+      } else if (lastBotMsg.includes("dr. p. chithra") || lastBotMsg.includes("faculty")) {
+        synthesizedEnglish = `Regarding our **CSE (Emerging Technologies) Faculty Mentorship**:
+
+• Led by HOD **Dr. P. Chithra**, our department brings together seasoned Professors, Associate Professors, and Assistant Professors specializing in AI, Machine Learning, Data Science, Cloud Computing, and Cyber Security.
+• Every student receives dedicated **proctor-ward mentoring** for academic planning, research publications, and SAP/placement readiness.`;
+      } else if (lastBotMsg.includes("specialisation") || lastBotMsg.includes("specialization") || lastBotMsg.includes("ai & ml") || lastBotMsg.includes("data science") || lastBotMsg.includes("cyber security") || lastBotMsg.includes("b.tech")) {
+        synthesizedEnglish = `Here are further details on our **CSE (Emerging Technologies) Programs** at SRMIST Vadapalani:
+
+• **Duration & Eligibility**: 4-year B.Tech programs (10+2 PCM with 50%–60% aggregate via SRMJEEE) and 2-year M.Tech in CSE (AI & ML).
+• **Hands-On Learning**: Dedicated labs including the **Apple iMac M3 Lab** (Swift, Xcode, ML) and **Dr. A. P. J. Abdul Kalam Lab**, plus industry projects and **Semester Abroad Programme (SAP)** opportunities with MIT, CMU, UC Davis, and NUS.`;
+      } else {
+        synthesizedEnglish = `At **SRMIST Vadapalani Campus — CSE (Emerging Technologies)**, you benefit from AICTE-approved & NAAC-accredited programs, 5 high-tech labs (including the Apple iMac M3 Lab), active clubs (ArrowDev & ACM Student Chapter), and 95%+ placement support with packages up to ₹40+ LPA.
+
+For personalized counseling on this topic, reach our Admission Desk at **044 4396 9956 / 9966**, **+91 78239 41999**, or **admissions.vdp@srmist.edu.in**.`;
+      }
+      suggestedFollowUps = ["Tell me about the 5 laboratories", "Who is the HOD Dr. P. Chithra?", "How to reach campus by metro?"];
+    } else {
+      // Try live search scoped to SRMIST Vadapalani
+      const webResult = await performWebSearch(`SRMIST Vadapalani ${text}`);
+      if (webResult && webResult.summary) {
+        intentCategory = "SRMIST Vadapalani Campus Information";
+        synthesizedEnglish = `### ${webResult.title}
 
 ${webResult.summary}
 
-${webResult.extraSnippets && webResult.extraSnippets.length > 0 ? `\n• **Additional Details**: ${webResult.extraSnippets.join(" ")}\n` : ""}
-${isCodeQuery ? `\nHere is a clean implementation in Python:\n\`\`\`python\n# Solution for: ${cleanQueryTitle(text)}\ndef solution():\n    # Implementation logic\n    pass\n\`\`\`\n` : ""}
-• **Key Takeaway**: For in-depth study, explore this topic in the state-of-the-art computing labs at SRMIST Vadapalani CSE (Emerging Technologies).`;
-      customSources = [
-        {
-          title: webResult.title,
-          uri: webResult.sourceUrl,
-          type: "search",
-          snippet: webResult.summary.slice(0, 160) + "…",
-        },
-        ...SRM_SEARCH_SOURCES,
-      ];
-      customSearchQueries = [text, webResult.title];
-      suggestedFollowUps = ["Can you explain more about this?", "How does this relate to SRM CSE curriculum?", "What are the placement opportunities in this field?"];
-    } else if (isCodeQuery) {
-      intentCategory = "ChatGPT Coding & Technical Assistance";
-      synthesizedEnglish = `Here is the solution and explanation for your request:
+For verified, up-to-date details specific to **SRMIST Vadapalani Campus & CSE (Emerging Technologies)**, please contact the Admission Desk:
+• **Phone**: 044 4396 9956 / 044 4396 9966
+• **Mobile & WhatsApp**: +91 78239 41999
+• **Email**: admissions.vdp@srmist.edu.in`;
+      } else {
+        intentCategory = "SRMIST Vadapalani Campus Assistance";
+        synthesizedEnglish = `Thank you for asking about **"${cleanQueryTitle(text)}"** regarding **SRMIST Vadapalani Campus**:
 
-### Implementation:
-\`\`\`python
-# Solution for: ${cleanQueryTitle(text)}
-def process_data(data):
-    """
-    Efficient implementation with O(n) average time complexity.
-    """
-    if not data:
-      return None
-    return data[::-1] if isinstance(data, (list, str)) else data
-
-# Example Usage
-if __name__ == "__main__":
-    sample = "SRMIST CSE Emerging Technologies"
-    result = process_data(sample)
-    print("Result:", result)
-\`\`\`
-
-### 💡 Key Concepts & Explanation:
-• **Time Complexity**: Optimal runtime efficiency of O(n) for processing inputs.
-• **Space Complexity**: In-place / linear auxiliary space.
-• **Application in Emerging Tech**: Frequently utilized in data preprocessing pipelines across AI, Data Science, and Machine Learning workflows.`;
-      suggestedFollowUps = ["Can you explain the time complexity?", "Show this in C++ or JavaScript", "How is this taught at SRMIST?"];
-    } else {
-      // General informative ChatGPT response
-      intentCategory = "ChatGPT General Assistance";
-      synthesizedEnglish = `### Overview & Insight
-
-Regarding **"${cleanQueryTitle(text)}"**:
-
-• **Core Concept**: This is a key topic across modern computing, science, and engineering domains.
-• **Key Principles**: It involves understanding foundational theory, practical implementation, and real-world system architecture.
-• **Applications**: Widely applied across AI, cloud computing, cybersecurity, and intelligent software systems.
-
-If you have a specific follow-up question or need a code example, detailed formula, or comparison, let me know! You can also ask how this is covered in the curriculum at SRMIST Vadapalani CSE (Emerging Technologies).`;
-      suggestedFollowUps = ["Tell me more details about this", "What are the B.Tech specializations at SRMIST?", "Tell me about the Apple iMac and GPU labs"];
+• Our Department of Computer Science & Engineering (Emerging Technologies) offers specialized B.Tech & M.Tech programs, 5 modern laboratories, and strong industry placements led by HOD **Dr. P. Chithra**.
+• For official campus schedules or specific queries beyond the published portal details, please contact the **Admission Desk**:
+  - **Landline**: 044 4396 9956 / 044 4396 9966
+  - **Mobile & WhatsApp**: +91 78239 41999
+  - **Email**: admissions.vdp@srmist.edu.in`;
+      }
+      suggestedFollowUps = ["What specializations are offered?", "Tell me about the 5 labs", "How to reach campus by metro?"];
     }
+  } else {
+    // Out-of-Scope Redirect -> Contact Admission Desk
+    intentCategory = "Admission Desk Guidance (Outside Campus Scope)";
+    synthesizedEnglish = `I am **SRM LEXA**, dedicated to assisting with **SRMIST Vadapalani Campus**, **CSE (Emerging Technologies)** (courses, HOD Dr. P. Chithra, faculty, 5 computing labs, clubs, placements, admissions), as well as **campus travel, distance, and metro directions**.
+
+For any inquiries outside this scope or for personalized institutional guidance, please contact the **SRMIST Vadapalani Admission Desk**:
+• **Landline**: 044 4396 9956 / 044 4396 9966
+• **Mobile & WhatsApp**: +91 78239 41999
+• **Email**: admissions.vdp@srmist.edu.in
+• **Campus**: Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai – 600026`;
+    suggestedFollowUps = ["What B.Tech courses are offered?", "Tell me about the 5 laboratories", "How do I reach Vadapalani campus by metro?"];
   }
 
   // Multilingual delivery: translate to target language if not English
@@ -1549,9 +1753,10 @@ export async function translateText(
     return { text: "", language: targetObj.name, lang_code: targetObj.code };
   }
 
-  // If source and target are both English
-  const isEnglishSource = !/[\u0900-\u1C7F\u0600-\u06FF]/.test(text) && normTarget === "en";
-  if (isEnglishSource) {
+  // If target is English and source already looks like plain English (not Indian scripts or transliteration)
+  const detectedSource = detectLanguageHeuristic(text);
+  const hasNonLatinScript = /[\u0900-\u1C7F\u0600-\u06FF\uABC0-\uABFF\uAAE0-\uAAFF]/.test(text);
+  if (normTarget === "en" && !hasNonLatinScript && detectedSource.shortCode === "en") {
     return { text, language: targetObj.name, lang_code: targetObj.code };
   }
 
@@ -1560,11 +1765,40 @@ export async function translateText(
     return { text: TRANSLATION_CACHE.get(cacheKey)!, language: targetObj.name, lang_code: targetObj.code };
   }
 
+  const GTX_CODE_MAP: Record<string, string> = {
+    kok: "gom",
+    mni: "mni-Mtei",
+    brx: "hi",
+    sat: "hi",
+  };
+  const UNSUPPORTED_BY_GTX = new Set(["brx", "ks", "sat"]);
+
+  // Use fast Gemini directly for languages poorly covered by free GTX when key is live
+  const ai = getAiClient();
+  if (ai && UNSUPPORTED_BY_GTX.has(normTarget)) {
+    try {
+      const prompt = `Translate accurately into ${targetObj.name} using authentic native script: "${text.slice(0, 1500)}". Output ONLY the translated text.`;
+      const res = await Promise.race([
+        ai.models.generateContent({
+          model: GEMINI_MODELS[0],
+          contents: prompt,
+          config: { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
+        }),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2500)),
+      ]);
+      const out = res.text?.trim();
+      if (out) {
+        TRANSLATION_CACHE.set(cacheKey, out);
+        return { text: out, language: targetObj.name, lang_code: targetObj.code };
+      }
+    } catch (_e) {}
+  }
+
   // 1. Ultra-fast Google Translate GTX provider (native script, instant, zero auth)
   const gtxPromise = (async () => {
     try {
-      const gtxLang = normTarget === "brx" || normTarget === "doi" ? "hi" : (normTarget === "sat" ? "hi" : normTarget);
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(gtxLang)}&dt=t&q=${encodeURIComponent(text.slice(0, 1500))}`;
+      const gtxLang = GTX_CODE_MAP[normTarget] || normTarget;
+      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(gtxLang)}&dt=t&q=${encodeURIComponent(text.slice(0, 1800))}`;
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), 2200);
       const res = await fetch(url, { signal: controller.signal });
@@ -1583,12 +1817,12 @@ export async function translateText(
   // 2. High-speed MyMemory provider
   const myMemoryPromise = (async () => {
     try {
-      const sourceHeuristic = detectLanguageHeuristic(text);
-      const sourceShort = sourceHeuristic.shortCode || "en";
+      const sourceShort = detectedSource.shortCode || "en";
+      if (sourceShort === normTarget) return null;
       const pair = `${sourceShort}|${normTarget}`;
       const cleanText = text.slice(0, 500);
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2500);
+      const timer = setTimeout(() => controller.abort(), 2400);
       const res = await fetch(
         `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(pair)}`,
         { signal: controller.signal }
@@ -1610,29 +1844,26 @@ export async function translateText(
     return null;
   })();
 
-  // 3. Gemini Translation fallback
-  const geminiPromise = (async () => {
-    const ai = getAiClient();
-    if (ai) {
-      for (const modelName of GEMINI_MODELS) {
-        try {
-          const prompt = `Translate this text accurately into ${targetObj.name} using authentic native script: "${text}". Output ONLY the translated text without extra explanation.`;
-          const res = await Promise.race([
-            ai.models.generateContent({ model: modelName, contents: prompt }),
-            new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2000)),
-          ]);
-          const out = res.text?.trim();
-          if (out) return out;
-        } catch (_e) {}
-      }
-    }
-    return null;
-  })();
-
-  const fastest = await Promise.race([
+  let fastest = await Promise.race([
     gtxPromise.then((res) => res || myMemoryPromise),
     myMemoryPromise.then((res) => res || gtxPromise),
   ]);
+
+  // 3. Lazy Gemini Translation fallback only if GTX & MyMemory both failed
+  if (!fastest && ai) {
+    try {
+      const prompt = `Translate this text accurately into ${targetObj.name} using authentic native script: "${text.slice(0, 1500)}". Output ONLY the translated text.`;
+      const res = await Promise.race([
+        ai.models.generateContent({
+          model: GEMINI_MODELS[0],
+          contents: prompt,
+          config: { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
+        }),
+        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2500)),
+      ]);
+      fastest = res.text?.trim() || null;
+    } catch (_e) {}
+  }
 
   const finalTrans = fastest || text;
   if (finalTrans && finalTrans !== text) {
@@ -1645,16 +1876,28 @@ export async function translateText(
 export async function generateNeuralTTS(
   text: string,
   gender: "female" | "male" = "female",
-  langCode: string = "en-US"
+  _langCode: string = "en-US"
 ): Promise<Buffer | null> {
-  const ai = getAiClient();
-  if (!ai) return null;
+  const ttsAi = getTtsAiClient();
+  if (!ttsAi) return null;
 
   try {
-    const voiceName = gender === "male" ? "Puck" : "Aoede";
-    const response = await ai.models.generateContent({
+    const voiceName = gender === "male" ? "Puck" : "Kore";
+    const response = await ttsAi.models.generateContent({
       model: "gemini-3.8-flash-lite-tts",
-      contents: text,
+      contents: [
+        {
+          role: "user",
+          parts: [
+            {
+              text,
+              speechMetadata: {
+                style: "Warm, clear, friendly academic admission guide",
+              },
+            },
+          ],
+        },
+      ],
       config: {
         responseModalities: ["AUDIO"],
         speechConfig: {
@@ -1683,7 +1926,7 @@ export async function transcribeAudio(
   const cleanMime = (mimeType || "audio/webm").split(";")[0].trim().toLowerCase();
 
   if (ai) {
-    for (const model of GEMINI_MODELS) {
+    for (const model of ["gemini-3.5-transcribe", ...GEMINI_MODELS]) {
       try {
         const audioPart = {
           inlineData: {
@@ -1721,11 +1964,24 @@ export async function transcribeAudio(
 export async function transcribeAndChatAudio(
   base64Data: string,
   mimeType: string = "audio/webm",
-  aspirantName?: string
+  aspirantName?: string,
+  preferredLang?: string,
+  contextLang?: string,
+  history?: Array<{ who: string; text: string }>,
+  sessionId?: string
 ): Promise<AIResponseResult | null> {
   const ai = getAiClient();
   const cleanMime = (mimeType || "audio/webm").split(";")[0].trim().toLowerCase();
-  const name = aspirantName?.trim() || "Aspirant";
+  const rawName = (aspirantName || "").trim();
+  const name = rawName && !["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(rawName.toLowerCase()) ? rawName : "";
+
+  const normPref = preferredLang && preferredLang !== "auto" && preferredLang !== "" ? preferredLang.split("-")[0].toLowerCase() : "";
+  const forcedLangObj = normPref ? (LANGUAGE_REGISTRY[normPref] || null) : null;
+
+  const recentHistory = (history || [])
+    .slice(-6)
+    .map((m) => `${m.who === "user" ? "User" : "SRM LEXA"}: ${String(m.text || "").slice(0, 350)}`)
+    .join("\n");
 
   if (ai) {
     for (const model of GEMINI_MODELS) {
@@ -1737,21 +1993,28 @@ export async function transcribeAndChatAudio(
           },
         };
 
-        const promptText = `Listen to the aspirant's voice audio carefully.
-You are SRM LEXA, the official admission assistant for SRMIST Vadapalani CSE Emerging Technologies Department.
-${SRM_KNOWLEDGE_CONTEXT}
+        const langRule = forcedLangObj
+          ? `STRICT MANUAL LANGUAGE OVERRIDE: Reply 100% in ${forcedLangObj.name} (${forcedLangObj.code}) using its authentic native script even if the user spoke in English or another language.`
+          : `AUTO-DETECT (23 OFFICIAL LANGUAGES): Detect which of the 23 supported languages (English + 22 Indian languages) the user spoke and reply 100% in that EXACT SAME language using its authentic native script.`;
 
-1. Transcribe the aspirant's spoken words verbatim into their authentic native script (e.g. Tamil, Telugu, Hindi, Malayalam, Kannada, Bengali, Gujarati, Marathi, Punjabi, Odia, Urdu, English).
-2. Reply directly in that EXACT SAME language with warm, accurate admission advice. Aspirant Name: ${name}.
-Return strictly a valid JSON object matching this schema:
+        const promptText = `Listen to the user's voice audio carefully.
+You are SRM LEXA, the official AI Assistant for SRMIST Vadapalani Campus & CSE (Emerging Technologies).
+${SRM_KNOWLEDGE_CONTEXT}
+${recentHistory ? `\nCONVERSATION HISTORY:\n${recentHistory}\n` : ""}
+
+1. Transcribe the spoken words verbatim into their authentic native script.
+2. ${langRule}
+3. Scope & Guardrails: Answer thoroughly like ChatGPT for anything on SRMIST Vadapalani Campus, CSE (ETECH), or campus distance/metro/travel. Politely decline inappropriate/harmful requests. For unrelated out-of-scope topics, politely direct the user to the Admission Desk (044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in).
+4. User Name: ${name ? name : "(No name entered)"}. Greeting Rule: Use "Welcome ${name}!" if name is given, or "Welcome!" if no name is entered.
+Return strictly a valid JSON object:
 {
   "text": "Verbatim transcribed speech in authentic script",
-  "reply": "Warm admission assistant answer written in that same language's authentic script",
+  "reply": "Warm answer written in the target language's authentic script",
   "translation": "Accurate English translation of reply",
-  "language": "Full language name (e.g. Tamil, Hindi, Telugu, English)",
-  "lang_code": "BCP-47 language tag (e.g. ta-IN, hi-IN, te-IN, en-US)",
-  "detected_language": "2-3 letter ISO language code (e.g. ta, hi, te, en)",
-  "intent": "CSE ETECH Admission Inquiry",
+  "language": "${forcedLangObj ? forcedLangObj.name : "Full language name among the 23 supported languages"}",
+  "lang_code": "${forcedLangObj ? forcedLangObj.code : "BCP-47 language tag"}",
+  "detected_language": "${forcedLangObj ? forcedLangObj.shortCode : "2-3 letter ISO code"}",
+  "intent": "CSE ETECH Inquiry",
   "sentiment": "Positive",
   "suggestions": ["Follow-up question 1", "Follow-up question 2", "Follow-up question 3"]
 }`;
@@ -1762,9 +2025,9 @@ Return strictly a valid JSON object matching this schema:
             parts: [audioPart, { text: promptText }],
           },
           config: {
+            thinkingConfig: { thinkingLevel: ThinkingLevel.LOW },
             responseMimeType: "application/json",
-            maxOutputTokens: 900,
-            temperature: 0.65,
+            maxOutputTokens: 850,
           },
         });
 
@@ -1772,17 +2035,23 @@ Return strictly a valid JSON object matching this schema:
         if (txt) {
           const parsed = JSON.parse(txt);
           if (parsed.text && parsed.reply) {
+            const finalReg = forcedLangObj || LANGUAGE_REGISTRY[parsed.detected_language] || detectLanguageHeuristic(parsed.reply);
+            let replyStr = sanitizeReply(parsed.reply, parsed.text);
+            if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(replyStr).shortCode === "en") {
+              const tr = await translateText(replyStr, forcedLangObj.shortCode);
+              if (tr?.text) replyStr = tr.text;
+            }
             return {
-              reply: sanitizeReply(parsed.reply, parsed.text),
-              translation: parsed.translation || parsed.reply,
-              language: parsed.language || "English",
-              lang_code: parsed.lang_code || "en-US",
-              detected_language: parsed.detected_language || "en",
+              reply: replyStr,
+              translation: parsed.translation || replyStr,
+              language: finalReg.name,
+              lang_code: finalReg.code,
+              detected_language: finalReg.shortCode,
               user_query_native: parsed.text.trim(),
               intent: parsed.intent || "CSE ETECH Admissions",
               sentiment: parsed.sentiment || "Positive",
               suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
-              latencyMs: 750,
+              latencyMs: 650,
               cached: false,
             };
           }
@@ -1796,7 +2065,7 @@ Return strictly a valid JSON object matching this schema:
   // Fallback to transcribe then process
   const transcribedText = await transcribeAudio(base64Data, mimeType);
   if (transcribedText) {
-    return processChatMessage(transcribedText, name);
+    return processChatMessage(transcribedText, name, preferredLang, contextLang, "auto", history, sessionId);
   }
 
   return null;

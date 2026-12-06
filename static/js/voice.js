@@ -8,15 +8,8 @@
   let activeUtterance = null;
   let cachedVoices = [];
 
-  // Voice gender persona setting
-  window.voiceGender = localStorage.getItem("srm_lexa_voice_gender") || "female";
-
-  window.setVoiceGender = function (gender) {
-    window.voiceGender = (gender === "male" ? "male" : "female");
-    try {
-      localStorage.setItem("srm_lexa_voice_gender", window.voiceGender);
-    } catch (_e) {}
-  };
+  // Default natural studio voice preference
+  window.voiceGender = "female";
 
   const FEMALE_VOICE_NAMES = [
     "female", "woman", "zira", "samantha", "victoria", "karen", "susan", "fiona",
@@ -131,52 +124,48 @@
 
   let activeAudioElement = null;
   let isExplicitlyStopped = false;
+  let speechGenerationId = 0;
 
   /* ================= TEXT TO SPEECH (SYNTHESIS & HYBRID TTS) ================= */
   window.speak = function (text, langCode, onEnd) {
     if (window.autoSpeak === false && !onEnd) return;
 
-    isExplicitlyStopped = false;
     window.stopSpeaking();
+    speechGenerationId += 1;
+    const myGen = speechGenerationId;
     isExplicitlyStopped = false;
 
-    const cleanText = text.replace(/[*_#`~[\]]/g, "").trim();
+    const cleanText = String(text || "").replace(/[*_#`~[\]]/g, " ").replace(/\s+/g, " ").trim();
     if (!cleanText) return;
 
     const targetLang = langCode || (window.voiceLang && window.voiceLang !== "" ? window.voiceLang : "en-US");
     const shortCode = targetLang.split("-")[0].toLowerCase();
-    
-    // Strictly preserve user gender selection
-    const genderPref = (localStorage.getItem("voxbridge_voice_gender") || window.voiceGender || "female").toLowerCase();
-    window.voiceGender = genderPref;
 
-    const voice = getBestVoice(targetLang, genderPref);
+    const voice = getBestVoice(targetLang, "female");
 
-    // If browser doesn't have an authentic native voice installed for this language (e.g. Telugu, Malayalam, Tamil, Kannada, Hindi, Korean, Japanese, Arabic, Bengali), use Neural Accented TTS!
+    // If browser doesn't have an authentic native voice installed for this language, use server/neural TTS
     if (!voice) {
-      playStreamingTTS(cleanText, shortCode, onEnd);
+      playStreamingTTS(cleanText, shortCode, onEnd, myGen);
       return;
     }
 
     try {
       if (synth && synth.paused) synth.resume();
-    } catch (e) {}
+    } catch (_e) {}
 
     const utterance = new SpeechSynthesisUtterance(cleanText);
     utterance.rate = window.speechRate || 1.0;
     utterance.lang = targetLang;
-    if (voice) {
-      utterance.voice = voice;
-    }
-
-    utterance.pitch = 1.0; // Standard natural female voice tone
-    utterance.rate = window.speechRate || 1.0;
+    utterance.voice = voice;
+    utterance.pitch = 1.0;
 
     let finished = false;
     const finishCallback = () => {
-      if (finished || isExplicitlyStopped) return;
+      if (finished || isExplicitlyStopped || myGen !== speechGenerationId) return;
       finished = true;
-      activeUtterance = null;
+      if (activeUtterance === utterance) {
+        activeUtterance = null;
+      }
       window.dispatchEvent(
         new CustomEvent("vox-speak-end", { detail: { text: cleanText, langCode: targetLang } })
       );
@@ -185,9 +174,9 @@
         onEnd();
       }
 
-      if (window.handsFree && !isListening && !isExplicitlyStopped) {
+      if (window.handsFree && !isListening && !isExplicitlyStopped && myGen === speechGenerationId) {
         setTimeout(() => {
-          if (window.handsFree && !isListening && !isExplicitlyStopped) {
+          if (window.handsFree && !isListening && !isExplicitlyStopped && myGen === speechGenerationId) {
             window.startVoiceRecognition();
           }
         }, 400);
@@ -195,7 +184,10 @@
     };
 
     utterance.onstart = function () {
-      if (isExplicitlyStopped) return;
+      if (isExplicitlyStopped || myGen !== speechGenerationId) {
+        try { if (synth) synth.cancel(); } catch (_e) {}
+        return;
+      }
       activeUtterance = utterance;
       window.dispatchEvent(
         new CustomEvent("vox-speak-start", { detail: { text: cleanText, langCode: targetLang } })
@@ -205,20 +197,23 @@
     utterance.onend = finishCallback;
 
     utterance.onerror = function (err) {
-      // Do NOT trigger fallback if user explicitly clicked Stop!
-      if (isExplicitlyStopped) return;
+      if (isExplicitlyStopped || myGen !== speechGenerationId) return;
       console.warn("Browser speech synthesis error, falling back to neural audio:", err);
-      playStreamingTTS(cleanText, shortCode, onEnd);
+      playStreamingTTS(cleanText, shortCode, onEnd, myGen);
     };
 
-    synth.speak(utterance);
+    if (synth) {
+      synth.speak(utterance);
+    } else {
+      playStreamingTTS(cleanText, shortCode, onEnd, myGen);
+    }
   };
 
-  function playStreamingTTS(text, langShortCode, onEnd) {
-    if (isExplicitlyStopped) return;
+  function playStreamingTTS(text, langShortCode, onEnd, genId) {
+    const myGen = typeof genId === "number" ? genId : speechGenerationId;
+    if (isExplicitlyStopped || myGen !== speechGenerationId) return;
 
-    const genderPref = (localStorage.getItem("voxbridge_voice_gender") || window.voiceGender || "female").toLowerCase();
-    const ttsUrl = `/api/tts?text=${encodeURIComponent(text.substring(0, 300))}&lang=${encodeURIComponent(langShortCode)}&gender=${encodeURIComponent(genderPref)}`;
+    const ttsUrl = `/api/tts?text=${encodeURIComponent(text.substring(0, 300))}&lang=${encodeURIComponent(langShortCode)}`;
     const audio = new Audio(ttsUrl);
     activeAudioElement = audio;
 
@@ -226,7 +221,7 @@
 
     let finished = false;
     const finishAudio = () => {
-      if (finished || isExplicitlyStopped) return;
+      if (finished || isExplicitlyStopped || myGen !== speechGenerationId) return;
       finished = true;
       if (activeAudioElement === audio) {
         activeAudioElement = null;
@@ -239,9 +234,9 @@
         onEnd();
       }
 
-      if (window.handsFree && !isListening && !isExplicitlyStopped) {
+      if (window.handsFree && !isListening && !isExplicitlyStopped && myGen === speechGenerationId) {
         setTimeout(() => {
-          if (window.handsFree && !isListening && !isExplicitlyStopped) {
+          if (window.handsFree && !isListening && !isExplicitlyStopped && myGen === speechGenerationId) {
             window.startVoiceRecognition();
           }
         }, 400);
@@ -249,8 +244,8 @@
     };
 
     audio.onplay = function () {
-      if (isExplicitlyStopped) {
-        try { audio.pause(); } catch(e){}
+      if (isExplicitlyStopped || myGen !== speechGenerationId) {
+        try { audio.pause(); audio.currentTime = 0; } catch (_e) {}
         return;
       }
       window.dispatchEvent(
@@ -260,7 +255,7 @@
 
     audio.onended = finishAudio;
     audio.onerror = function (e) {
-      if (isExplicitlyStopped) return;
+      if (isExplicitlyStopped || myGen !== speechGenerationId) return;
       console.warn("TTS audio streaming playback error:", e);
       finishAudio();
     };
@@ -268,7 +263,7 @@
     const playPromise = audio.play();
     if (playPromise !== undefined) {
       playPromise.catch((err) => {
-        if (!isExplicitlyStopped) {
+        if (!isExplicitlyStopped && myGen === speechGenerationId) {
           console.warn("Audio autoplay blocked or error:", err);
           finishAudio();
         }
@@ -277,20 +272,27 @@
   }
 
   window.stopSpeaking = function () {
+    speechGenerationId += 1;
     isExplicitlyStopped = true;
 
     if (activeAudioElement) {
       try {
+        activeAudioElement.onplay = null;
+        activeAudioElement.onended = null;
+        activeAudioElement.onerror = null;
         activeAudioElement.pause();
         activeAudioElement.currentTime = 0;
-      } catch (e) {}
+        activeAudioElement.src = "";
+      } catch (_e) {}
       activeAudioElement = null;
     }
 
-    if (synth && (synth.speaking || synth.pending)) {
+    if (synth) {
       try {
-        synth.cancel();
-      } catch(e) {}
+        if (synth.speaking || synth.pending) {
+          synth.cancel();
+        }
+      } catch (_e) {}
       activeUtterance = null;
     }
 
@@ -322,7 +324,7 @@
       maxRecordTimeout = null;
     }
     if (audioContext) {
-      try { audioContext.close(); } catch (e) {}
+      try { audioContext.close(); } catch (_e) {}
       audioContext = null;
     }
     analyser = null;
@@ -335,7 +337,7 @@
     if (isRecording) return;
     window.stopSpeaking();
 
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia || typeof MediaRecorder === "undefined") {
       isRecording = false;
       isListening = false;
       window.dispatchEvent(
@@ -344,7 +346,6 @@
       return;
     }
 
-    // Enhanced audio constraints for studio voice clarity
     const audioConstraints = {
       echoCancellation: true,
       noiseSuppression: true,
@@ -353,7 +354,7 @@
 
     navigator.mediaDevices.getUserMedia({ audio: audioConstraints })
       .then((stream) => {
-        let selectedMime = "audio/webm";
+        let selectedMime = "";
         if (typeof MediaRecorder.isTypeSupported === "function") {
           if (MediaRecorder.isTypeSupported("audio/webm;codecs=opus")) {
             selectedMime = "audio/webm;codecs=opus";
@@ -361,12 +362,14 @@
             selectedMime = "audio/webm";
           } else if (MediaRecorder.isTypeSupported("audio/mp4")) {
             selectedMime = "audio/mp4";
+          } else if (MediaRecorder.isTypeSupported("audio/ogg")) {
+            selectedMime = "audio/ogg";
           }
         }
 
         try {
           mediaRecorder = new MediaRecorder(stream, selectedMime ? { mimeType: selectedMime } : undefined);
-        } catch (e) {
+        } catch (_e) {
           mediaRecorder = new MediaRecorder(stream);
         }
 
@@ -376,7 +379,6 @@
 
         window.dispatchEvent(new CustomEvent("vox-listen-start"));
 
-        // Setup live audio silence detection via Web Audio API
         let hasSpokenAudio = false;
         let silenceStartTime = 0;
         try {
@@ -402,8 +404,7 @@
               } else if (hasSpokenAudio) {
                 if (!silenceStartTime) {
                   silenceStartTime = Date.now();
-                } else if (Date.now() - silenceStartTime > 1100) {
-                  // User finished speaking! Auto-stop quickly after 1.1s of silence
+                } else if (Date.now() - silenceStartTime > 1050) {
                   clearInterval(silenceCheckInterval);
                   silenceCheckInterval = null;
                   stopMediaRecorder();
@@ -411,9 +412,8 @@
               }
             }, 100);
           }
-        } catch (e) {}
+        } catch (_e) {}
 
-        // Generous maximum timeout of 60 seconds
         maxRecordTimeout = setTimeout(() => {
           if (isRecording) {
             stopMediaRecorder();
@@ -441,7 +441,6 @@
 
           window.dispatchEvent(new CustomEvent("vox-transcribing-start"));
 
-          // Convert to base64 and send to unified single-pass voice-chat endpoint for hyper-fast response
           const reader = new FileReader();
           reader.readAsDataURL(audioBlob);
           reader.onloadend = () => {
@@ -452,10 +451,23 @@
             }
 
             const activeName = (window.voxCustomerName || "").trim();
+            const preferredLang = (window.voiceLang || "").trim();
+            const contextLang = (window.voxActiveContextLang || "").trim();
+            const sessionId = (window.voxActiveSessionId || "").trim();
+            const history = typeof window.getVoxChatHistory === "function" ? window.getVoxChatHistory() : [];
+
             fetch("/api/voice-chat", {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ audio: base64, mimeType: mime, name: activeName }),
+              body: JSON.stringify({
+                audio: base64,
+                mimeType: mime,
+                name: activeName,
+                lang: preferredLang,
+                context_lang: contextLang,
+                sessionId,
+                history,
+              }),
             })
               .then((res) => {
                 if (!res.ok) throw new Error("HTTP " + res.status);
@@ -477,7 +489,6 @@
           };
         };
 
-        // Start recording with 250ms chunks
         mediaRecorder.start(250);
       })
       .catch((err) => {
@@ -494,7 +505,7 @@
         if (isPermissionDenied) {
           window.dispatchEvent(
             new CustomEvent("vox-listen-error", {
-              detail: { error: "permission-denied", message: "Microphone blocked. Click the lock icon in the address bar to Allow Microphone." }
+              detail: { error: "permission-denied", message: "Microphone blocked. Allow microphone permission in your browser settings." }
             })
           );
         } else {
@@ -522,7 +533,7 @@
           mediaRecorder.requestData();
         }
         mediaRecorder.stop();
-      } catch (e) {}
+      } catch (_e) {}
     }
   }
 
@@ -565,16 +576,15 @@
         })
       );
 
-      // Fast responsiveness: 1.1s of silence before auto-submitting
       if (speechSilenceTimeout) clearTimeout(speechSilenceTimeout);
       if (liveText) {
         speechSilenceTimeout = setTimeout(() => {
           if (isListening && recognition) {
             try {
               recognition.stop();
-            } catch (e) {}
+            } catch (_e) {}
           }
-        }, 1100);
+        }, 1050);
       }
     };
 
@@ -582,18 +592,21 @@
       console.warn("Speech recognition error:", event.error);
       if (speechSilenceTimeout) clearTimeout(speechSilenceTimeout);
       isListening = false;
-      if (event.error === "no-speech") {
+      if (event.error === "no-speech" || event.error === "aborted") {
         window.dispatchEvent(new CustomEvent("vox-listen-end", { detail: { text: "" } }));
         return;
       }
       if (event.error === "not-allowed" || event.error === "service-not-allowed") {
         window.dispatchEvent(
-          new CustomEvent("vox-listen-error", { detail: { error: event.error, message: "Microphone blocked. Click the lock icon in address bar to allow mic." } })
+          new CustomEvent("vox-listen-error", { detail: { error: event.error, message: "Microphone blocked. Allow microphone permission in your browser." } })
         );
         return;
       }
-      // Fallback to MediaRecorder on other errors
-      startMediaRecorder();
+      if (window.srmAiReady) {
+        startMediaRecorder();
+      } else {
+        window.dispatchEvent(new CustomEvent("vox-listen-end", { detail: { text: "" } }));
+      }
     };
 
     recognition.onend = function () {
@@ -606,17 +619,28 @@
     };
   }
 
+  const BROWSER_SPEECH_LIMITED_LANGS = new Set(["brx", "doi", "ks", "kok", "mai", "mni", "sa", "sat", "sd", "as", "or"]);
+
   window.startVoiceRecognition = function () {
     if (isListening || isRecording) return;
     window.stopSpeaking();
 
-    // 1. High-Speed Web Speech API for instant 0ms streaming
+    const preferred = (window.voiceLang && window.voiceLang.trim() !== "")
+      ? window.voiceLang.trim()
+      : "";
+    const shortPref = preferred ? preferred.split("-")[0].toLowerCase() : "";
+
+    // Use Neural Studio MediaRecorder when Gemini audio AI is live and user wants Auto-Detect (all 23 languages)
+    // or a regional language not supported well by Web Speech API
+    if (window.srmAiReady && (!preferred || BROWSER_SPEECH_LIMITED_LANGS.has(shortPref))) {
+      startMediaRecorder();
+      return;
+    }
+
+    // Use Web Speech API for fast manual language streaming or when server audio fallback isn't active
     if (recognition) {
       try {
-        const preferred = (window.voiceLang && window.voiceLang.trim() !== "")
-          ? window.voiceLang.trim()
-          : "";
-        recognition.lang = preferred;
+        recognition.lang = preferred || (navigator.language || "en-IN");
         recognition.start();
         return;
       } catch (err) {
@@ -624,7 +648,6 @@
       }
     }
 
-    // 2. Studio MediaRecorder + Gemini Neural Multilingual Acoustic Transcriber
     startMediaRecorder();
   };
 
@@ -643,7 +666,7 @@
     if (recognition && isListening) {
       try {
         recognition.stop();
-      } catch (e) {}
+      } catch (_e) {}
     }
     isListening = false;
     isRecording = false;

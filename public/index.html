@@ -63,14 +63,14 @@
         </div>
 
         <p class="hero-description">
-          Welcome to <strong>SRM LEXA</strong>, your AI admission assistant for the Department of Computer Science &amp; Engineering (Emerging Technologies) at SRMIST Vadapalani Campus. Explore courses, GPU AI computing labs, distinguished faculty, 15:1 student ratio, achievements, and 95%+ placements — in English or any of the 22 Indian regional languages natively!
+          Welcome to <strong>SRM LEXA</strong>, your AI admission assistant for the Department of Computer Science &amp; Engineering (Emerging Technologies) at SRMIST Vadapalani Campus. Explore B.Tech &amp; M.Tech courses, 5 computing laboratories (including the Apple iMac M3 Lab), faculty directory led by HOD Dr. P. Chithra, clubs, and placements — in English or any of the 22 Indian regional languages natively!
         </p>
 
-        <!-- Aspirant Name Input Box before Starting (Mandatory or Guest Gate) -->
+        <!-- Name Input Box before Starting (Optional or Guest Gate) -->
         <div class="hero-name-card" id="hero-name-card">
           <div class="name-input-header">
-            <label for="home-user-name" class="name-input-label">Enter your name to begin:</label>
-            <span class="required-pill">Personalized or Guest Entry</span>
+            <label for="home-user-name" class="name-input-label">Enter your name (optional):</label>
+            <span class="required-pill">Personalized Welcome or Guest</span>
           </div>
           <div class="name-input-row">
             <input type="text" id="home-user-name" class="name-text-input" placeholder="Your name (e.g. Rahul, Sneha, Ananya)…" maxlength="50" autocomplete="name" autofocus>
@@ -101,7 +101,7 @@
             <span class="feature-icon">🎓</span>
             <div class="feature-text">
               <strong>CSE (ETECH) Admissions</strong>
-              <span>Specializations, GPU Labs &amp; Faculty Ratio</span>
+              <span>Specializations, 5 Labs &amp; Faculty</span>
             </div>
           </div>
           <div class="feature-item">
@@ -220,9 +220,9 @@
                 <button id="edit-chat-title-btn" class="chat-title-edit-btn" type="button" title="Edit / Rename this conversation">
                   <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </button>
-                <button id="user-display-chip" class="user-name-tag" type="button" title="Click to change your aspirant name">
+                <button id="user-display-chip" class="user-name-tag" type="button" title="Click to change your name">
                   <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                  <span id="current-user-name">Aspirant</span>
+                  <span id="current-user-name">Welcome</span>
                   <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
                 </button>
               </div>
@@ -276,12 +276,9 @@
             </div>
 
             <!-- Header Action Icons -->
-            <button id="header-theme-toggle" class="studio-icon-btn" type="button" title="Toggle Light/Dark Mode">
+            <button id="header-theme-toggle" class="studio-icon-btn" type="button" title="Toggle Light/Dark Mode (Alt+T)">
               <svg id="theme-sun-icon" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
               <svg id="theme-moon-icon" class="hidden" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
-            </button>
-            <button id="shortcuts-btn" class="studio-icon-btn" type="button" title="Keyboard Shortcuts (Esc to close)">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
             </button>
             <button id="export-chat-btn" class="studio-icon-btn" type="button" title="Download admission chat transcript">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
@@ -289,7 +286,7 @@
             <button id="clear-btn" class="studio-icon-btn" type="button" title="Clear chat messages">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
             </button>
-            <button id="settings-btn" class="studio-icon-btn" type="button" title="Speech & UI Settings">
+            <button id="settings-btn" class="studio-icon-btn" type="button" title="Settings & Shortcuts (Alt+S)">
               <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
             </button>
           </div>
@@ -307,36 +304,36 @@
               <span class="crest-badge">SRMIST Vadapalani · CSE (ETECH) Admission Assistant</span>
             </div>
 
-            <h3 class="hero-heading">Welcome, <span id="hero-greeting-name">Aspirant</span>!</h3>
+            <h3 class="hero-heading" id="hero-greeting-heading">Welcome!</h3>
             <p class="hero-body">
               “Your Language. Your Campus. Your Future.”<br>
-              Ask me anything about our B.Tech CSE Emerging Technologies courses, GPU computing labs, faculty, student ratio, achievements, or admissions in any of the 23 languages!
+              Ask me anything about our B.Tech &amp; M.Tech CSE (Emerging Technologies) courses, 5 computing laboratories, HOD Dr. P. Chithra &amp; faculty, clubs, or admissions in any of the 23 languages!
             </p>
 
             <div class="prompt-shelf">
               <div class="prompts-matrix">
-                <button class="prompt-tile" type="button" data-text="What specializations are offered under B.Tech CSE (Emerging Technologies)?">
+                <button class="prompt-tile" type="button" data-text="What specializations are offered under CSE (Emerging Technologies)?">
                   <div class="tile-header">
                     <span class="tile-lang">🇬🇧 Courses &amp; Specializations</span>
                     <span class="tile-arrow">↗</span>
                   </div>
-                  <div class="tile-text">"What specializations are offered under B.Tech CSE (Emerging Technologies)?"</div>
+                  <div class="tile-text">"What specializations are offered under CSE (Emerging Technologies)?"</div>
                 </button>
 
-                <button class="prompt-tile" type="button" data-text="department infrastructure மற்றும் GPU labs வசதிகள் பற்றி கூறவும்.">
+                <button class="prompt-tile" type="button" data-text="department infrastructure மற்றும் 5 computing labs வசதிகள் பற்றி கூறவும்.">
                   <div class="tile-header">
                     <span class="tile-lang">🇮🇳 Tamil (தமிழ்) · Labs</span>
                     <span class="tile-arrow">↗</span>
                   </div>
-                  <div class="tile-text">"department infrastructure மற்றும் GPU labs வசதிகள் பற்றி கூறவும்."</div>
+                  <div class="tile-text">"department infrastructure மற்றும் 5 computing labs வசதிகள் பற்றி கூறவும்."</div>
                 </button>
 
-                <button class="prompt-tile" type="button" data-text="CSE ETECH department के faculty members और student-faculty ratio क्या है?">
+                <button class="prompt-tile" type="button" data-text="CSE ETECH department के HOD और faculty members कौन हैं?">
                   <div class="tile-header">
-                    <span class="tile-lang">🇮🇳 Hindi (हिन्दी) · Faculty</span>
+                    <span class="tile-lang">🇮🇳 Hindi (हिन्दी) · HOD &amp; Faculty</span>
                     <span class="tile-arrow">↗</span>
                   </div>
-                  <div class="tile-text">"CSE ETECH department के faculty members और student-faculty ratio क्या है?"</div>
+                  <div class="tile-text">"CSE ETECH department के HOD और faculty members कौन हैं?"</div>
                 </button>
 
                 <button class="prompt-tile" type="button" data-text="How can I contact the admission desk and what are the contact numbers?">
@@ -525,7 +522,7 @@
           <span class="modal-crest-icon">🎓</span>
           <div>
             <h3>SRMIST Vadapalani — CSE (ETECH)</h3>
-            <p>Admission Desk &amp; Aspirant Counseling Office</p>
+            <p>Admission Desk &amp; Counseling Office</p>
           </div>
         </div>
         <button id="admission-close-btn" class="studio-icon-btn" type="button" aria-label="Close Admission Desk">✕</button>
@@ -577,107 +574,38 @@
               <strong>Campus Location</strong>
               <p class="campus-address-text">
                 SRM Institute of Science and Technology, Vadapalani Campus,<br>
-                c, Jawaharlal Nehru Salai (100 Feet Road), Vadapalani, Chennai - 600026.<br>
+                University Building, C – Block, No. 1, 100 Feet Road, Jawaharlal Nehru Salai, Adjacent to SIMS Hospital, Vadapalani, Chennai - 600026.<br>
                 <em>(Centrally located in Chennai, directly next to Vadapalani Metro Station)</em>
               </p>
             </div>
           </div>
 
         </div>
-
-        <div class="admission-modal-brochure-box">
-          <div class="brochure-meta">
-            <strong>Download CSE (ETECH) Admission Guide</strong>
-            <span>Complete course specializations, GPU labs, faculty ratio &amp; scholarship info.</span>
-          </div>
-          <a href="/api/download-documentation-pdf" class="nav-primary-btn download-brochure-cta" download>
-            📥 Download PDF Brochure
-          </a>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- Name Entry / Change Aspirant Name Modal -->
+  <!-- Name Entry / Change Name Modal -->
   <div id="name-modal" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card name-modal-card">
       <div class="modal-header">
         <div class="modal-title-wrap">
           <span class="modal-crest-icon">👤</span>
           <div>
-            <h3 id="name-modal-title">Update Your Aspirant Name</h3>
-            <p id="name-modal-sub">Personalize your admission chats and export transcripts</p>
+            <h3 id="name-modal-title">Update Your Name</h3>
+            <p id="name-modal-sub">Personalize your greeting and chat transcripts</p>
           </div>
         </div>
         <button id="name-modal-close-btn" class="modal-close-btn" type="button" aria-label="Close name modal">✕</button>
       </div>
       <div class="modal-body">
-        <label for="modal-user-name-input" class="modal-label">Aspirant / Candidate Name:</label>
+        <label for="modal-user-name-input" class="modal-label">Your Name (leave blank for Welcome):</label>
         <input type="text" id="modal-user-name-input" class="modal-text-input" placeholder="Enter your name (e.g. Rahul, Sneha, Ananya)…" maxlength="50" autocomplete="name">
-        <div id="name-error-msg" class="modal-error-msg hidden">⚠️ Please enter your name.</div>
+        <div id="name-error-msg" class="modal-error-msg hidden">⚠️ Please enter a valid name or leave blank for Welcome.</div>
       </div>
       <div class="modal-footer">
         <button id="name-modal-cancel-btn" class="nav-ghost-btn" type="button">Cancel</button>
         <button id="modal-name-submit-btn" class="nav-primary-btn" type="button">Save Changes</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Keyboard Shortcuts Modal -->
-  <div id="shortcuts-modal" class="modal-backdrop" aria-hidden="true">
-    <div class="modal-card shortcuts-modal-card">
-      <div class="modal-header">
-        <div class="modal-title-wrap">
-          <span class="modal-crest-icon">⌨️</span>
-          <div>
-            <h3>Keyboard Shortcuts</h3>
-            <p>Fast navigation &amp; controls</p>
-          </div>
-        </div>
-        <button id="shortcuts-modal-close" class="modal-close-btn" type="button" aria-label="Close shortcuts">✕</button>
-      </div>
-      <div class="modal-body">
-        <div class="shortcuts-list">
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Send message</span>
-            <kbd class="shortcut-kbd">Enter</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">New line in prompt</span>
-            <kbd class="shortcut-kbd">Shift + Enter</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Start new conversation</span>
-            <kbd class="shortcut-kbd">Alt + N</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Toggle Voice / Mic</span>
-            <kbd class="shortcut-kbd">Alt + M</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Toggle Dark / Light Theme</span>
-            <kbd class="shortcut-kbd">Alt + T</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Toggle Sidebar</span>
-            <kbd class="shortcut-kbd">Alt + B</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Open Settings</span>
-            <kbd class="shortcut-kbd">Alt + S</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Clear current chat</span>
-            <kbd class="shortcut-kbd">Alt + C</kbd>
-          </div>
-          <div class="shortcut-row">
-            <span class="shortcut-desc">Close any modal or stop audio</span>
-            <kbd class="shortcut-kbd">Esc</kbd>
-          </div>
-        </div>
-      </div>
-      <div class="modal-footer">
-        <button id="shortcuts-modal-done" class="nav-primary-btn" type="button">Got it</button>
       </div>
     </div>
   </div>
@@ -815,7 +743,7 @@
       </div>
       <div class="modal-body">
         <label for="rename-title-input" class="modal-label">Chat Session Title:</label>
-        <input type="text" id="rename-title-input" class="modal-text-input" placeholder="e.g. GPU Labs & Placements Inquiry" maxlength="80">
+        <input type="text" id="rename-title-input" class="modal-text-input" placeholder="e.g. Labs & Admissions Inquiry" maxlength="80">
         <div id="rename-error-msg" class="modal-error-msg hidden">⚠️ Please enter a title for this chat.</div>
       </div>
       <div class="modal-footer">
@@ -825,15 +753,15 @@
     </div>
   </div>
 
-  <!-- Settings & Preferences Modal -->
+  <!-- Settings & Preferences Modal (Short & Sweet) -->
   <div id="settings-backdrop" class="modal-backdrop" aria-hidden="true">
     <div class="modal-card settings-modal-card" id="settings-panel">
       <div class="modal-header">
         <div class="modal-title-wrap">
           <span class="modal-crest-icon">⚙️</span>
           <div>
-            <h3>SRM LEXA Configuration</h3>
-            <p>Audio, Voice &amp; UI Preferences</p>
+            <h3>Settings</h3>
+            <p>Quick Audio &amp; Display Preferences</p>
           </div>
         </div>
         <button id="settings-close" class="modal-close-btn" type="button" aria-label="Close settings">✕</button>
@@ -841,28 +769,19 @@
       <div class="modal-body settings-body">
         
         <div class="settings-group">
-          <label class="setting-label" for="settings-user-name">Your Aspirant / Candidate Name:</label>
-          <input type="text" id="settings-user-name" class="modal-text-input" placeholder="Enter your name…">
-        </div>
-
-        <div class="settings-group">
-          <label class="setting-label">Voice Tone Persona:</label>
-          <div class="gender-picker-row" id="modal-gender-selector">
-            <button type="button" class="gender-chip active" id="modal-gender-female" data-gender="female">👩 Female Voice</button>
-            <button type="button" class="gender-chip" id="modal-gender-male" data-gender="male">👨 Male Voice</button>
-          </div>
-          <button type="button" id="test-voice-btn" class="test-voice-btn">🔊 Test Voice Tone</button>
+          <label class="setting-label" for="settings-user-name">Your Name:</label>
+          <input type="text" id="settings-user-name" class="modal-text-input" placeholder="Enter your name (leave blank for Welcome)…">
         </div>
 
         <div class="settings-group">
           <div class="slider-header-row">
-            <label class="setting-label" for="speed-slider">Audio Speech Speed:</label>
+            <label class="setting-label" for="speed-slider">Speech Speed:</label>
             <span id="speed-display" class="speed-badge">1.0x</span>
           </div>
           <input type="range" id="speed-slider" class="studio-range" min="0.75" max="1.5" step="0.25" value="1.0">
           <div class="slider-scale">
             <span>0.75x</span>
-            <span>1.0x (Normal)</span>
+            <span>1.0x</span>
             <span>1.25x</span>
             <span>1.5x</span>
           </div>
@@ -871,7 +790,7 @@
         <div class="settings-group row-toggle">
           <div>
             <strong>Dark Theme</strong>
-            <p>Switch between celestial dark amethyst and soft pearlescent lavender light mode.</p>
+            <p>Toggle dark amethyst or light mode.</p>
           </div>
           <label class="switch">
             <input type="checkbox" id="dark-toggle" checked>
@@ -882,7 +801,7 @@
         <div class="settings-group row-toggle">
           <div>
             <strong>Auto-Speak Response</strong>
-            <p>Automatically voice out Lexa's replies in native accent.</p>
+            <p>Read replies aloud automatically.</p>
           </div>
           <label class="switch">
             <input type="checkbox" id="autospeak-toggle" checked>
@@ -892,8 +811,8 @@
 
         <div class="settings-group row-toggle">
           <div>
-            <strong>Hands-Free Continuous Voice</strong>
-            <p>Automatically listen for your next question after speaking.</p>
+            <strong>Hands-Free Voice</strong>
+            <p>Listen automatically after each reply.</p>
           </div>
           <label class="switch">
             <input type="checkbox" id="handsfree-toggle">
@@ -901,13 +820,25 @@
           </label>
         </div>
 
-        <div class="settings-group">
-          <div class="download-spec-box">
-            <div>
-              <strong>CSE (ETECH) Admission PDF Brochure</strong>
-              <p>Download complete course, infrastructure, and admission brochure.</p>
+        <div class="settings-shortcuts-card">
+          <div class="settings-shortcuts-header">⌨️ Keyboard Shortcuts</div>
+          <div class="settings-shortcuts-grid">
+            <div class="settings-shortcut-item">
+              <span>Send</span>
+              <kbd class="settings-kbd">Enter</kbd>
             </div>
-            <a href="/api/download-documentation-pdf" class="download-pdf-btn" download>📥 Download PDF</a>
+            <div class="settings-shortcut-item">
+              <span>Voice Mic</span>
+              <kbd class="settings-kbd">Alt + M</kbd>
+            </div>
+            <div class="settings-shortcut-item">
+              <span>New Chat</span>
+              <kbd class="settings-kbd">Alt + N</kbd>
+            </div>
+            <div class="settings-shortcut-item">
+              <span>Stop / Close</span>
+              <kbd class="settings-kbd">Esc</kbd>
+            </div>
           </div>
         </div>
 
@@ -1000,7 +931,7 @@
       <div class="voice-conv-starters">
         <button class="voice-starter-chip" type="button" data-prompt="What B.Tech CSE Emerging Technologies specializations are offered?">🎓 Specializations</button>
         <button class="voice-starter-chip" type="button" data-prompt="Where is SRMIST Vadapalani campus on Google Maps and how to reach by metro?">🗺️ Campus Location</button>
-        <button class="voice-starter-chip" type="button" data-prompt="Tell me about NVIDIA GPU computing lab facilities">⚡ GPU AI Labs</button>
+        <button class="voice-starter-chip" type="button" data-prompt="Tell me about the 5 computing laboratories including the Apple iMac Lab">💻 5 Computing Labs</button>
         <button class="voice-starter-chip" type="button" data-prompt="What are the highest placement packages and top recruiters?">💼 Placements (40+ LPA)</button>
         <button class="voice-starter-chip" type="button" data-prompt="How can I contact the Admission Desk?">📞 Admission Desk</button>
       </div>

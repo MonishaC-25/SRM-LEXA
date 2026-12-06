@@ -68,15 +68,6 @@
   const showTranslationsToggle = document.getElementById("show-translations-toggle");
   const darkToggle = document.getElementById("dark-toggle");
 
-  // Voice Gender Tone Selectors
-  const headerGenderPicker = document.getElementById("header-gender-picker");
-  const homeVoiceGenderPicker = document.getElementById("home-voice-gender-picker");
-  const modalGenderFemale = document.getElementById("modal-gender-female");
-  const modalGenderMale = document.getElementById("modal-gender-male");
-  const genderBtnFemale = document.getElementById("gender-btn-female");
-  const genderBtnMale = document.getElementById("gender-btn-male");
-  const testVoiceBtn = document.getElementById("test-voice-btn");
-
   const clearModal = document.getElementById("clear-modal");
   const clearCancel = document.getElementById("clear-cancel");
   const clearConfirm = document.getElementById("clear-confirm");
@@ -98,25 +89,46 @@
   let conversations = [];
   let activeConvId = null;
   let currentSpeakingButton = null;
-  let customerName = localStorage.getItem(CUSTOMER_NAME_KEY) || "Aspirant";
-  if (!customerName || customerName === "Guest Aspirant" || customerName === "Customer") {
-    customerName = "Aspirant";
-    localStorage.setItem(CUSTOMER_NAME_KEY, "Aspirant");
+  let customerName = (localStorage.getItem(CUSTOMER_NAME_KEY) || "").trim();
+  if (["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(customerName.toLowerCase())) {
+    customerName = "";
+    localStorage.removeItem(CUSTOMER_NAME_KEY);
   }
 
   /* ================= CUSTOMER NAME MANAGEMENT ================= */
-  function updateCustomerName(newName) {
-    if (newName && newName.trim() && newName.trim() !== "Guest Aspirant" && newName.trim() !== "Customer") {
-      customerName = newName.trim();
-    } else {
-      customerName = "Aspirant";
+  function syncNameDisplays() {
+    window.voxCustomerName = customerName;
+    if (currentUserNameSpan) {
+      currentUserNameSpan.textContent = customerName ? `Welcome ${customerName}` : "Welcome";
     }
-    localStorage.setItem(CUSTOMER_NAME_KEY, customerName);
+    const heroHeading = document.getElementById("hero-greeting-heading");
+    if (heroHeading) {
+      heroHeading.textContent = customerName ? `Welcome ${customerName}!` : "Welcome!";
+    } else if (heroGreetingName) {
+      heroGreetingName.textContent = customerName ? `Welcome ${customerName}` : "Welcome";
+    }
+    if (homeUserNameInput && document.activeElement !== homeUserNameInput) {
+      homeUserNameInput.value = customerName;
+    }
+    if (settingsUserNameInput && document.activeElement !== settingsUserNameInput) {
+      settingsUserNameInput.value = customerName;
+    }
+    document.querySelectorAll(".message-row.user .meta-origin").forEach((el) => {
+      el.textContent = `👤 ${customerName || "You"}`;
+    });
+  }
 
-    if (currentUserNameSpan) currentUserNameSpan.textContent = customerName;
-    if (heroGreetingName) heroGreetingName.textContent = customerName;
-    if (homeUserNameInput) homeUserNameInput.value = customerName === "Aspirant" ? "" : customerName;
-    if (settingsUserNameInput) settingsUserNameInput.value = customerName === "Aspirant" ? "" : customerName;
+  function updateCustomerName(newName) {
+    const trimmed = (newName || "").trim();
+    if (trimmed && !["guest aspirant", "customer", "aspirant", "welcome", "guest"].includes(trimmed.toLowerCase())) {
+      customerName = trimmed;
+      localStorage.setItem(CUSTOMER_NAME_KEY, customerName);
+    } else {
+      customerName = "";
+      localStorage.removeItem(CUSTOMER_NAME_KEY);
+    }
+
+    syncNameDisplays();
 
     // Update active conversation's customer name
     const conv = getActiveConversation();
@@ -128,19 +140,19 @@
 
   function openNameModal(isEditingName = false) {
     if (modalUserNameInput) {
-      modalUserNameInput.value = (customerName && customerName !== "Customer" && customerName !== "Aspirant") ? customerName : "";
+      modalUserNameInput.value = customerName || "";
     }
     const titleEl = document.getElementById("name-modal-title");
     const subEl = document.getElementById("name-modal-sub");
     const submitBtn = document.getElementById("modal-name-submit-btn");
 
     if (isEditingName || (chatView && chatView.classList.contains("active"))) {
-      if (titleEl) titleEl.textContent = "Update Your Aspirant Name";
-      if (subEl) subEl.textContent = "Personalize your admission chats and export transcripts";
+      if (titleEl) titleEl.textContent = "Update Your Name";
+      if (subEl) subEl.textContent = "Personalize your greeting and chat transcripts";
       if (submitBtn) submitBtn.textContent = "Save Changes";
     } else {
       if (titleEl) titleEl.textContent = "Welcome to SRM LEXA";
-      if (subEl) subEl.textContent = "Enter your candidate name to begin chat";
+      if (subEl) subEl.textContent = "Enter your name (optional) to begin chat";
       if (submitBtn) submitBtn.textContent = "Start Chatting";
     }
 
@@ -166,17 +178,11 @@
 
   function handleNameModalSubmit() {
     const val = modalUserNameInput ? modalUserNameInput.value.trim() : "";
-    if (!val) {
-      if (nameErrorMsg) nameErrorMsg.classList.remove("hidden");
-      if (modalUserNameInput) modalUserNameInput.focus();
-      return;
-    }
-
     updateCustomerName(val);
     closeNameModal();
 
     if (chatView && chatView.classList.contains("active")) {
-      showToast(`✓ Name updated to "${customerName}"`);
+      showToast(customerName ? `✓ Welcome ${customerName}!` : "✓ Welcome!");
     } else {
       showChatViewDirect();
     }
@@ -199,7 +205,7 @@
       }
     });
     modalUserNameInput.addEventListener("input", () => {
-      if (modalUserNameInput.value.trim() && nameErrorMsg) {
+      if (nameErrorMsg) {
         nameErrorMsg.classList.add("hidden");
       }
     });
@@ -218,30 +224,32 @@
 
   if (userDisplayChip) userDisplayChip.addEventListener("click", promptChangeName);
   if (settingsUserNameInput) {
-    settingsUserNameInput.addEventListener("change", () => {
+    settingsUserNameInput.addEventListener("input", () => {
       updateCustomerName(settingsUserNameInput.value);
+    });
+    settingsUserNameInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        updateCustomerName(settingsUserNameInput.value);
+        closeSettings();
+        showToast(customerName ? `✓ Welcome ${customerName}!` : "✓ Welcome!");
+      }
     });
   }
 
   /* ================= VIEW NAVIGATION (HOME <-> CHAT) ================= */
   function showHomeView() {
+    if (window.stopSpeaking) window.stopSpeaking();
+    if (window.isListening && window.isListening() && window.stopVoiceRecognition) {
+      window.stopVoiceRecognition();
+    }
     chatView.classList.remove("active");
     homeView.classList.add("active");
   }
 
   function showChatView() {
     const fromInput = homeUserNameInput ? homeUserNameInput.value.trim() : "";
-    const savedName = (customerName && customerName !== "Customer") ? customerName : "";
-    const activeName = fromInput || savedName || "Aspirant";
-
-    updateCustomerName(activeName);
-
-    // Sync selected voice gender tone
-    if (homeVoiceGenderPicker && window.setVoiceGender) {
-      window.setVoiceGender(homeVoiceGenderPicker.value);
-      handleGenderChange(homeVoiceGenderPicker.value);
-    }
-
+    updateCustomerName(fromInput);
     showChatViewDirect();
   }
 
@@ -455,7 +463,8 @@
     if (handsfreeToggle) handsfreeToggle.checked = !!settings.handsFree;
     if (speedSlider) {
       speedSlider.value = settings.speed || 1.0;
-      if (speedDisplay) speedDisplay.textContent = parseFloat(speedSlider.value).toFixed(1) + "x";
+      const spdVal = parseFloat(speedSlider.value);
+      if (speedDisplay) speedDisplay.textContent = (spdVal === 1 ? "1.0" : String(spdVal)) + "x";
     }
     if (showTranslationsToggle) showTranslationsToggle.checked = settings.showTranslations !== false;
 
@@ -464,62 +473,7 @@
     window.speechRate = speedSlider ? parseFloat(speedSlider.value) : 1.0;
     window.showTranslations = showTranslationsToggle ? showTranslationsToggle.checked : true;
 
-    const savedGender = settings.voiceGender || localStorage.getItem("voxbridge_voice_gender") || "female";
-    if (window.setVoiceGender) {
-      window.setVoiceGender(savedGender);
-    } else {
-      window.voiceGender = savedGender;
-    }
-    updateGenderButtonUI(savedGender);
     updateHandsfreeUI();
-  }
-
-  function updateGenderButtonUI(gender) {
-    const isMale = gender === "male";
-    if (genderBtnFemale && genderBtnMale) {
-      if (isMale) {
-        genderBtnMale.classList.add("active");
-        genderBtnFemale.classList.remove("active");
-      } else {
-        genderBtnFemale.classList.add("active");
-        genderBtnMale.classList.remove("active");
-      }
-    }
-    if (modalGenderFemale && modalGenderMale) {
-      if (isMale) {
-        modalGenderMale.classList.add("active");
-        modalGenderFemale.classList.remove("active");
-      } else {
-        modalGenderFemale.classList.add("active");
-        modalGenderMale.classList.remove("active");
-      }
-    }
-    const starterFemale = document.getElementById("starter-gender-female");
-    const starterMale = document.getElementById("starter-gender-male");
-    if (starterFemale && starterMale) {
-      if (isMale) {
-        starterMale.classList.add("active");
-        starterFemale.classList.remove("active");
-      } else {
-        starterFemale.classList.add("active");
-        starterMale.classList.remove("active");
-      }
-    }
-    if (headerGenderPicker) headerGenderPicker.value = isMale ? "male" : "female";
-  }
-
-  function handleGenderChange(gender, showToastMessage = true) {
-    const valid = gender === "male" ? "male" : "female";
-    if (window.setVoiceGender) {
-      window.setVoiceGender(valid);
-    } else {
-      window.voiceGender = valid;
-    }
-    updateGenderButtonUI(valid);
-    persistCurrentSettings();
-    if (showToastMessage) {
-      showToast(`AI voice set to ${valid === "male" ? "👨 Male Voice" : "👩 Female Voice"}`);
-    }
   }
 
   function updateHandsfreeUI() {
@@ -543,7 +497,6 @@
       handsFree: handsfreeToggle ? handsfreeToggle.checked : false,
       speed: speedSlider ? parseFloat(speedSlider.value) : 1.0,
       showTranslations: showTranslationsToggle ? showTranslationsToggle.checked : true,
-      voiceGender: window.voiceGender || "female",
     };
     saveSettings(current);
     applySettings(current);
@@ -579,6 +532,11 @@
     if (!Array.isArray(conversations) || conversations.length === 0) {
       createNewConversation(false);
     } else {
+      conversations.forEach((c) => {
+        if (c.customerName && ["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(String(c.customerName).trim().toLowerCase())) {
+          c.customerName = "";
+        }
+      });
       const savedActive = localStorage.getItem(ACTIVE_CONV_KEY);
       const exists = conversations.find((c) => c.id === savedActive);
       activeConvId = exists ? exists.id : conversations[0].id;
@@ -598,23 +556,38 @@
     return conversations.find((c) => c.id === activeConvId);
   }
 
+  function syncActiveVoiceContext() {
+    const conv = getActiveConversation();
+    window.voxActiveSessionId = activeConvId || "";
+    window.voxActiveContextLang = conv?.activeLang || "";
+    window.getVoxChatHistory = () => {
+      const c = getActiveConversation();
+      return c && Array.isArray(c.messages)
+        ? c.messages.slice(-6).map((m) => ({ who: m.who, text: m.text }))
+        : [];
+    };
+  }
+
   function createNewConversation(shouldSave = true) {
+    if (window.stopSpeaking) window.stopSpeaking();
     const newId = "session_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
     const newConv = {
       id: newId,
       customerName: customerName,
-      title: "Multilingual Support Session",
+      title: "CSE (ETECH) Admission Query",
       createdAt: Date.now(),
       updatedAt: Date.now(),
-      primaryLanguage: "Auto-detect",
-      flag: "🌐",
+      primaryLanguage: "Auto-detect (23 Languages)",
+      flag: "🇮🇳",
       intent: "Inquiry",
       sentiment: "Neutral",
+      activeLang: "",
       messages: [],
     };
 
     conversations.unshift(newConv);
     activeConvId = newId;
+    syncActiveVoiceContext();
 
     if (shouldSave) {
       saveConversations();
@@ -626,11 +599,13 @@
     if (window.innerWidth <= 768) {
       closeSidebar();
     }
-    messageInput.focus();
+    if (messageInput) messageInput.focus();
   }
 
   function selectConversation(id) {
+    if (window.stopSpeaking) window.stopSpeaking();
     activeConvId = id;
+    syncActiveVoiceContext();
     saveConversations();
     renderSidebarHistory();
     renderActiveConversation();
@@ -638,7 +613,7 @@
     if (window.innerWidth <= 768) {
       closeSidebar();
     }
-    messageInput.focus();
+    if (messageInput) messageInput.focus();
   }
 
   let pendingDeleteConvId = null;
@@ -674,15 +649,18 @@
 
   function executeDeleteConversation() {
     if (!pendingDeleteConvId) return;
+    if (window.stopSpeaking) window.stopSpeaking();
     const id = pendingDeleteConvId;
 
     if (conversations.length <= 1) {
       const conv = conversations[0];
       conv.messages = [];
-      conv.title = "Multilingual Support Session";
-      conv.primaryLanguage = "Auto-detect";
-      conv.flag = "🌐";
+      conv.title = "CSE (ETECH) Admission Query";
+      conv.primaryLanguage = "Auto-detect (23 Languages)";
+      conv.flag = "🇮🇳";
       conv.intent = "Inquiry";
+      conv.activeLang = "";
+      syncActiveVoiceContext();
       saveConversations();
       renderSidebarHistory();
       renderActiveConversation();
@@ -696,6 +674,7 @@
       activeConvId = conversations[0].id;
     }
 
+    syncActiveVoiceContext();
     saveConversations();
     renderSidebarHistory();
     renderActiveConversation();
@@ -738,11 +717,12 @@
   }
 
   function executeDeleteAllConversations() {
+    if (window.stopSpeaking) window.stopSpeaking();
     conversations = [];
     try {
       localStorage.removeItem(CONVERSATIONS_STORAGE_KEY);
       localStorage.removeItem(ACTIVE_CONV_KEY);
-    } catch (e) {}
+    } catch (_e) {}
     createNewConversation(true);
     closeDeleteAllModal();
     showToast("🗑️ All conversations deleted successfully.");
@@ -931,11 +911,7 @@
     detectedFlag.textContent = conv.flag || "🌐";
     detectedLangLabel.textContent = conv.primaryLanguage ? `Language: ${conv.primaryLanguage}` : "Auto-detecting";
 
-    if (conv.customerName) {
-      customerName = conv.customerName;
-      if (currentUserNameSpan) currentUserNameSpan.textContent = customerName;
-      if (heroGreetingName) heroGreetingName.textContent = customerName;
-    }
+    syncNameDisplays();
 
     // Clear message feed (preserve starter-view)
     const existingRows = chatBox.querySelectorAll(".message-row");
@@ -1000,7 +976,7 @@
 
       const origin = document.createElement("span");
       origin.className = "meta-origin";
-      origin.textContent = `👤 ${customerName || "Aspirant"}`;
+      origin.textContent = `👤 ${customerName || "You"}`;
 
       const time = document.createElement("span");
       time.className = "meta-timestamp";
@@ -1012,10 +988,10 @@
       card.appendChild(metaHeader);
     }
 
-    // Message body text
-    const textP = document.createElement("p");
+    // Message body text (safe ChatGPT-style formatting)
+    const textP = document.createElement("div");
     textP.className = "message-text";
-    textP.textContent = msg.text;
+    textP.innerHTML = formatSafeMessageHtml(msg.text || "");
     card.appendChild(textP);
 
     // Message actions bar: Listen, Copy, Translate to 23 Indian languages
@@ -1188,7 +1164,7 @@
         chip.type = "button";
         chip.className = "suggestion-capsule";
         chip.textContent = sug;
-        chip.onclick = () => sendQuery(sug, msg.detected_language || conv.activeLang);
+        chip.onclick = () => sendQuery(sug);
         flow.appendChild(chip);
       });
       row.appendChild(flow);
@@ -1198,12 +1174,29 @@
   }
 
   function escapeHtml(str) {
-    return str
+    return String(str || "")
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
       .replace(/"/g, "&quot;")
       .replace(/'/g, "&#039;");
+  }
+
+  function formatSafeMessageHtml(raw) {
+    let safe = escapeHtml(raw);
+    const codeBlocks = [];
+    safe = safe.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_match, code) => {
+      const token = `__CODE_BLOCK_${codeBlocks.length}__`;
+      codeBlocks.push(`<pre class="message-code-block"><code>${code.trim()}</code></pre>`);
+      return token;
+    });
+    safe = safe.replace(/^###\s+(.+)$/gm, '<span class="message-heading">$1</span>');
+    safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
+    safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a class="message-link" href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    codeBlocks.forEach((html, idx) => {
+      safe = safe.replace(`__CODE_BLOCK_${idx}__`, html);
+    });
+    return safe;
   }
 
   function addTypingBubble() {
@@ -1281,26 +1274,36 @@
     }
   }
 
-  let isSending = false;
+  let activeChatAbortController = null;
+  let activeQuerySeq = 0;
 
   /* ================= SENDING MESSAGES ================= */
   async function sendQuery(rawText, preprocessedData) {
     const text = (rawText || (messageInput ? messageInput.value : "") || "").trim();
-    if (!text || isSending) return;
+    if (!text) return;
 
-    isSending = true;
+    // Immediately stop any active answer vocalization so two answers never talk together
+    if (window.stopSpeaking) window.stopSpeaking();
+
+    // Supersede any still-pending previous chat request cleanly
+    if (activeChatAbortController) {
+      try { activeChatAbortController.abort(); } catch (_e) {}
+      activeChatAbortController = null;
+    }
+    chatBox.querySelectorAll(".typing-row").forEach((el) => el.remove());
+
+    activeQuerySeq += 1;
+    const mySeq = activeQuerySeq;
+    const abortController = new AbortController();
+    activeChatAbortController = abortController;
+
     if (messageInput) {
       messageInput.value = "";
       messageInput.style.height = "auto";
     }
-    if (sendBtn) sendBtn.disabled = true;
 
     const conv = getActiveConversation();
-    if (!conv) {
-      isSending = false;
-      if (sendBtn) sendBtn.disabled = false;
-      return;
-    }
+    if (!conv) return;
 
     const userMsg = {
       id: "u_" + Date.now(),
@@ -1313,7 +1316,7 @@
 
     if (conv.messages.length === 1) {
       conv.title = text.length > 34 ? text.substring(0, 34) + "…" : text;
-      currentChatTitle.textContent = conv.title;
+      if (currentChatTitle) currentChatTitle.textContent = conv.title;
     }
 
     saveConversations();
@@ -1329,14 +1332,16 @@
 
       if (!data) {
         const preferredLang = (langPicker && langPicker.value) ? langPicker.value : "";
-        const historySlice = (conv.messages || []).slice(-6).map((m) => ({ who: m.who, text: m.text }));
+        const historySlice = (conv.messages || []).slice(-7, -1).map((m) => ({ who: m.who, text: m.text }));
         const res = await fetch("/chat", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
+          signal: abortController.signal,
           body: JSON.stringify({
             message: text,
             name: customerName,
             lang: preferredLang,
+            context_lang: conv.activeLang || "",
             sessionId: conv.id,
             history: historySlice,
           }),
@@ -1349,20 +1354,25 @@
         data = await res.json();
       }
 
+      if (mySeq !== activeQuerySeq) {
+        typingBubble.remove();
+        return;
+      }
+
       typingBubble.remove();
 
-      // If user input was Romanized or transliterated, update user bubble to show authentic native script!
       if (data.user_query_native && data.user_query_native.trim() && data.user_query_native !== userMsg.text) {
         userMsg.text = data.user_query_native.trim();
         const userRow = document.getElementById("msg-" + userMsg.id);
         if (userRow) {
           const textEl = userRow.querySelector(".message-text");
-          if (textEl) textEl.textContent = data.user_query_native.trim();
+          if (textEl) textEl.innerHTML = formatSafeMessageHtml(userMsg.text);
         }
       }
 
       if (data.detected_language) {
         conv.activeLang = data.detected_language;
+        window.voxActiveContextLang = data.detected_language;
       }
 
       const botMsg = {
@@ -1373,8 +1383,9 @@
         language: data.language,
         lang_code: data.lang_code,
         detected_language: data.detected_language,
+        flag: getFlagForLang(data.detected_language),
         intent: data.intent || "CSE ETECH Admissions",
-        sentiment: data.sentiment || "Neutral",
+        sentiment: data.sentiment || "Positive",
         suggestions: data.suggestions || [],
         latencyMs: data.latencyMs,
         cached: data.cached,
@@ -1383,26 +1394,32 @@
 
       conv.messages.push(botMsg);
       conv.primaryLanguage = data.language;
-      conv.flag = getFlagForLang(data.detected_language);
+      conv.flag = botMsg.flag;
       conv.intent = data.intent || conv.intent;
       conv.sentiment = data.sentiment || conv.sentiment;
       conv.updatedAt = Date.now();
 
       detectedFlag.textContent = conv.flag;
-      detectedLangLabel.textContent = `${data.language} (${data.detected_language.toUpperCase()})`;
-      speechCodeBadge.textContent = data.lang_code.toUpperCase();
+      detectedLangLabel.textContent = `${data.language} (${(data.detected_language || "en").toUpperCase()})`;
+      speechCodeBadge.textContent = (data.lang_code || "EN-US").toUpperCase();
 
       saveConversations();
       renderSidebarHistory();
       appendMessageElement(botMsg);
       scrollToBottom();
 
-      if (window.autoSpeak !== false) {
+      if (window.autoSpeak !== false && mySeq === activeQuerySeq) {
         window.speak(data.reply, data.lang_code);
       }
     } catch (err) {
-      console.error("Chat error:", err);
       typingBubble.remove();
+      if (err && err.name === "AbortError") {
+        return;
+      }
+      if (mySeq !== activeQuerySeq) {
+        return;
+      }
+      console.error("Chat error:", err);
 
       const errMsg = {
         id: "err_" + Date.now(),
@@ -1415,36 +1432,19 @@
       appendMessageElement(errMsg);
       scrollToBottom();
     } finally {
-      isSending = false;
+      if (activeChatAbortController === abortController) {
+        activeChatAbortController = null;
+      }
       if (sendBtn) sendBtn.disabled = false;
-      if (messageInput) messageInput.focus();
+      if (messageInput && window.innerWidth > 768) messageInput.focus();
     }
   }
 
   function getFlagForLang(shortCode) {
-    const flags = {
-      ta: "🇮🇳",
-      hi: "🇮🇳",
-      te: "🇮🇳",
-      kn: "🇮🇳",
-      ml: "🇮🇳",
-      bn: "🇧🇩",
-      fr: "🇫🇷",
-      es: "🇪🇸",
-      de: "🇩🇪",
-      en: "🇺🇸",
-      ja: "🇯🇵",
-      zh: "🇨🇳",
-      ar: "🇸🇦",
-      pt: "🇧🇷",
-      it: "🇮🇹",
-      ru: "🇷🇺",
-      nl: "🇳🇱",
-      tr: "🇹🇷",
-      vi: "🇻🇳",
-      th: "🇹🇭",
-    };
-    return flags[shortCode] || "🌐";
+    const code = (shortCode || "en").split("-")[0].toLowerCase();
+    if (code === "en") return "🇬🇧";
+    if (code === "ur") return "🇵🇰";
+    return "🇮🇳";
   }
 
   /* ================= VOICE & EVENTS INTEGRATION ================= */
@@ -1523,15 +1523,15 @@
 
   if (micLaunchStandaloneBtn) {
     micLaunchStandaloneBtn.addEventListener("click", () => {
-      window.open(window.location.href, "_blank");
       if (micPermissionModal) micPermissionModal.classList.remove("open");
+      showToast("ℹ️ Allow microphone permission in your browser address bar lock icon.");
     });
   }
 
   const standaloneModePill = document.getElementById("standalone-mode-pill");
   if (standaloneModePill) {
     standaloneModePill.addEventListener("click", () => {
-      window.open(window.location.href, "_blank");
+      showToast("ℹ️ SRM LEXA is running live in Studio Mode.");
     });
   }
 
@@ -1622,17 +1622,6 @@
     });
   }
 
-  window.addEventListener("keydown", (e) => {
-    if (e.altKey && (e.key === "m" || e.key === "M")) {
-      e.preventDefault();
-      window.toggleVoiceRecognition();
-    }
-    if (e.altKey && (e.key === "n" || e.key === "N")) {
-      e.preventDefault();
-      createNewConversation();
-    }
-  });
-
   if (currentChatTitle) {
     currentChatTitle.addEventListener("dblclick", () => {
       const conv = getActiveConversation();
@@ -1674,12 +1663,26 @@
 
   if (langPicker) {
     langPicker.addEventListener("change", () => {
-      window.voiceLang = langPicker.value || undefined;
-      showToast(
-        langPicker.value
-          ? `Speech accent set to ${langPicker.options[langPicker.selectedIndex].text}`
-          : "Speech accent set to Auto-detect"
-      );
+      const selected = langPicker.value || "";
+      window.voiceLang = selected || undefined;
+      const conv = getActiveConversation();
+      if (selected) {
+        const shortCode = selected.split("-")[0].toLowerCase();
+        const label = langPicker.options[langPicker.selectedIndex].text;
+        if (conv) conv.activeLang = shortCode;
+        window.voxActiveContextLang = shortCode;
+        if (detectedFlag) detectedFlag.textContent = getFlagForLang(shortCode);
+        if (detectedLangLabel) detectedLangLabel.textContent = label.replace(/^[^\s]+\s+/, "");
+        if (speechCodeBadge) speechCodeBadge.textContent = selected.toUpperCase();
+        showToast(`Language locked to ${label}`);
+      } else {
+        if (conv) conv.activeLang = "";
+        window.voxActiveContextLang = "";
+        if (detectedFlag) detectedFlag.textContent = "🇮🇳";
+        if (detectedLangLabel) detectedLangLabel.textContent = "Ready · Auto-Detect (23 Languages)";
+        if (speechCodeBadge) speechCodeBadge.textContent = "MULTI";
+        showToast("Language set to Auto-detect (23 Languages)");
+      }
     });
   }
 
@@ -1706,12 +1709,15 @@
   }
   if (clearConfirm) {
     clearConfirm.addEventListener("click", () => {
+      if (window.stopSpeaking) window.stopSpeaking();
       const conv = getActiveConversation();
       if (conv) {
         conv.messages = [];
         conv.title = "CSE (ETECH) Admission Query";
         conv.primaryLanguage = "Ready · Auto-Detect (23 Languages)";
         conv.flag = "🇮🇳";
+        conv.activeLang = "";
+        syncActiveVoiceContext();
         saveConversations();
         renderSidebarHistory();
         renderActiveConversation();
@@ -1724,6 +1730,7 @@
   const settingsDoneBtn = document.getElementById("settings-done-btn");
 
   function openSettings() {
+    if (settingsUserNameInput) settingsUserNameInput.value = customerName || "";
     if (settingsPanel) settingsPanel.classList.add("open");
     if (settingsBackdrop) {
       settingsBackdrop.classList.add("open");
@@ -1731,6 +1738,9 @@
     }
   }
   function closeSettings() {
+    if (settingsUserNameInput) {
+      updateCustomerName(settingsUserNameInput.value);
+    }
     if (settingsPanel) settingsPanel.classList.remove("open");
     if (settingsBackdrop) {
       settingsBackdrop.classList.remove("open");
@@ -1777,106 +1787,7 @@
   if (speedSlider) speedSlider.addEventListener("input", persistCurrentSettings);
   if (showTranslationsToggle) showTranslationsToggle.addEventListener("change", persistCurrentSettings);
 
-  // Voice Gender Tone Controls (Female / Male)
-  if (headerGenderPicker) {
-    headerGenderPicker.addEventListener("change", () => {
-      handleGenderChange(headerGenderPicker.value);
-    });
-  }
-  if (homeVoiceGenderPicker) {
-    homeVoiceGenderPicker.addEventListener("change", () => {
-      handleGenderChange(homeVoiceGenderPicker.value);
-    });
-  }
-  if (modalGenderFemale) {
-    modalGenderFemale.addEventListener("click", () => {
-      handleGenderChange("female");
-    });
-  }
-  if (modalGenderMale) {
-    modalGenderMale.addEventListener("click", () => {
-      handleGenderChange("male");
-    });
-  }
-  if (genderBtnFemale) {
-    genderBtnFemale.addEventListener("click", () => {
-      handleGenderChange("female");
-    });
-  }
-  if (genderBtnMale) {
-    genderBtnMale.addEventListener("click", () => {
-      handleGenderChange("male");
-    });
-  }
-  if (testVoiceBtn) {
-    testVoiceBtn.addEventListener("click", () => {
-      const g = window.voiceGender === "male" ? "male" : "female";
-      const sample = g === "male"
-        ? "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies. How can I help you today?"
-        : "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies. How can I help you today?";
-      const currentAccent = langPicker ? langPicker.value || "en-US" : "en-US";
-      window.speak(sample, currentAccent);
-    });
-  }
-
-  // Voice Test Previews in Header and Name Modal
-  const modalTestVoiceBtn = document.getElementById("modal-test-voice-btn");
-  const headerTestVoiceBtn = document.getElementById("header-test-voice-btn");
-
-  function playSampleVoice(gender) {
-    const g = gender || window.voiceGender || "female";
-    const sample = g === "male"
-      ? "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies."
-      : "Hello! I am Lexa, your AI admission assistant for SRMIST Vadapalani CSE Emerging Technologies.";
-    const currentAccent = langPicker ? langPicker.value || "en-US" : "en-US";
-    window.speak(sample, currentAccent);
-  }
-
-  if (modalTestVoiceBtn) {
-    modalTestVoiceBtn.addEventListener("click", () => {
-      const activeBtn = document.querySelector("#name-modal .gender-segment-btn.active");
-      const g = activeBtn ? activeBtn.dataset.gender : window.voiceGender;
-      playSampleVoice(g);
-    });
-  }
-  if (headerTestVoiceBtn) {
-    headerTestVoiceBtn.addEventListener("click", () => {
-      playSampleVoice(window.voiceGender);
-    });
-  }
-
-  /* ================= SHORTCUTS MODAL ================= */
-  const shortcutsBtn = document.getElementById("shortcuts-btn");
-  const shortcutsModal = document.getElementById("shortcuts-modal");
-  const shortcutsModalClose = document.getElementById("shortcuts-modal-close");
-  const shortcutsModalDone = document.getElementById("shortcuts-modal-done");
-
-  if (shortcutsBtn && shortcutsModal) {
-    shortcutsBtn.addEventListener("click", () => {
-      shortcutsModal.classList.add("open");
-      shortcutsModal.setAttribute("aria-hidden", "false");
-    });
-  }
-  if (shortcutsModalClose && shortcutsModal) {
-    shortcutsModalClose.addEventListener("click", () => {
-      shortcutsModal.classList.remove("open");
-      shortcutsModal.setAttribute("aria-hidden", "true");
-    });
-  }
-  if (shortcutsModalDone && shortcutsModal) {
-    shortcutsModalDone.addEventListener("click", () => {
-      shortcutsModal.classList.remove("open");
-      shortcutsModal.setAttribute("aria-hidden", "true");
-    });
-  }
-  if (shortcutsModal) {
-    shortcutsModal.addEventListener("click", (e) => {
-      if (e.target === shortcutsModal) {
-        shortcutsModal.classList.remove("open");
-        shortcutsModal.setAttribute("aria-hidden", "true");
-      }
-    });
-  }
+  /* ================= SHORTCUTS (EMBEDDED IN SETTINGS) ================= */
 
   /* ================= EXPORT TRANSCRIPTS (TXT, JSON, PRINT) ================= */
   const exportModal = document.getElementById("export-modal");
@@ -1930,9 +1841,9 @@
         showToast("No messages to save");
         return;
       }
-      let txt = `SRM LEXA ADMISSION CHAT TRANSCRIPT\nDepartment: CSE (Emerging Technologies), SRMIST Vadapalani\nAspirant: ${conv.customerName || customerName}\nSession: ${conv.title}\nPrimary Language: ${conv.primaryLanguage || "Auto-detect"}\nDate: ${new Date(conv.createdAt).toLocaleString()}\n${"-".repeat(60)}\n\n`;
+      let txt = `SRM LEXA ADMISSION CHAT TRANSCRIPT\nDepartment: CSE (Emerging Technologies), SRMIST Vadapalani\nName: ${conv.customerName || customerName || "Guest"}\nSession: ${conv.title}\nPrimary Language: ${conv.primaryLanguage || "Auto-detect"}\nDate: ${new Date(conv.createdAt).toLocaleString()}\n${"-".repeat(60)}\n\n`;
       conv.messages.forEach((m) => {
-        const who = m.who === "user" ? (conv.customerName || customerName) : "SRM LEXA";
+        const who = m.who === "user" ? (conv.customerName || customerName || "You") : "SRM LEXA";
         txt += `[${m.timestamp}] ${who}:\n${m.text}\n`;
         if (m.translation && m.translation !== m.text) {
           txt += `(English Translation: ${m.translation})\n`;
@@ -1996,14 +1907,7 @@
         handled = true;
       }
 
-      // 2. Close Shortcuts Modal
-      if (shortcutsModal && shortcutsModal.classList.contains("open")) {
-        shortcutsModal.classList.remove("open");
-        shortcutsModal.setAttribute("aria-hidden", "true");
-        handled = true;
-      }
-
-      // 3. Close Export Modal
+      // 2. Close Export Modal
       if (exportModal && exportModal.classList.contains("open")) {
         closeExportModal();
         handled = true;
@@ -2037,16 +1941,10 @@
         handled = true;
       }
 
-      // 6. Close Name Entry Modal (if customer already has a valid name saved)
+      // 6. Close Name Entry Modal
       if (nameModal && nameModal.classList.contains("open")) {
-        if (customerName && customerName !== "Customer") {
-          closeNameModal();
-          handled = true;
-        } else {
-          showToast("⚠️ Enter your name or continue as Aspirant.");
-          if (modalUserNameInput) modalUserNameInput.focus();
-          handled = true;
-        }
+        closeNameModal();
+        handled = true;
       }
 
       // 7. Close Rename Conversation Modal
@@ -2104,27 +2002,6 @@
     });
   });
 
-  /* ================= POST-ENTRY STARTER VOICE PERSONA SELECTORS ================= */
-  const starterGenderFemale = document.getElementById("starter-gender-female");
-  const starterGenderMale = document.getElementById("starter-gender-male");
-  const starterTestVoiceBtn = document.getElementById("starter-test-voice-btn");
-
-  if (starterGenderFemale) {
-    starterGenderFemale.addEventListener("click", () => {
-      handleGenderChange("female");
-    });
-  }
-  if (starterGenderMale) {
-    starterGenderMale.addEventListener("click", () => {
-      handleGenderChange("male");
-    });
-  }
-  if (starterTestVoiceBtn) {
-    starterTestVoiceBtn.addEventListener("click", () => {
-      playSampleVoice(window.voiceGender);
-    });
-  }
-
   /* ================= BUSINESS CARE DOCK CHIPS ================= */
   document.querySelectorAll(".care-quick-chip").forEach((chip) => {
     chip.addEventListener("click", () => {
@@ -2177,7 +2054,7 @@
   const guestEnterModalBtn = document.getElementById("guest-enter-modal-btn");
 
   function enterAsGuest() {
-    updateCustomerName("Aspirant");
+    updateCustomerName("");
     closeNameModal();
     showChatViewDirect();
     showToast("👋 Welcome to SRM LEXA!");
@@ -2278,11 +2155,11 @@
 
   const MASCOT_TIPS = [
     "Hi! I'm Lexa 🎓 Ask in any of the 23 languages!",
-    "SRM CSE (ETECH) has dedicated NVIDIA GPU AI labs! ⚡",
-    "We maintain a favorable 15:1 student-faculty mentorship ratio! 👩‍🏫",
+    "SRM CSE (ETECH) has 5 labs including the Apple iMac M3 Lab! 💻",
+    "HOD: Dr. P. Chithra · Professor & Head, CSE (Emerging Technologies)! 👩‍🏫",
     "95%+ placement rate with Google, Microsoft, Amazon & Zoho! 🚀",
     "Reach Admission Desk: 044 4396 9956 / +91 78239 41999! 📞",
-    "B.Tech specializations in AI, Data Science, Cyber Security & IoT! 💻",
+    "Specializations in AI, AI & ML, Big Data, Cloud & Cyber Security! 💻",
     "Drag me anywhere across your screen! ✥✨"
   ];
   let mascotTipIdx = 0;
@@ -2456,9 +2333,19 @@
   applySettings(savedSettings);
   updateCustomerName(customerName);
   loadConversations();
+  syncActiveVoiceContext();
   renderSidebarHistory();
   renderActiveConversation();
   startVisualizer();
+
+  fetch("/health")
+    .then((r) => (r.ok ? r.json() : null))
+    .then((data) => {
+      window.srmAiReady = Boolean(data && data.aiReady);
+    })
+    .catch(() => {
+      window.srmAiReady = false;
+    });
 
   if (sendBtn) sendBtn.disabled = false;
 
