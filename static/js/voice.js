@@ -135,7 +135,12 @@
     const myGen = speechGenerationId;
     isExplicitlyStopped = false;
 
-    const cleanText = String(text || "").replace(/[*_#`~[\]]/g, " ").replace(/\s+/g, " ").trim();
+    const cleanText = String(text || "")
+      .replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, "$1")
+      .replace(/https?:\/\/\S+/g, "")
+      .replace(/[*_#`~[\]🔗]/g, " ")
+      .replace(/\s+/g, " ")
+      .trim();
     if (!cleanText) return;
 
     const targetLang = langCode || (window.voiceLang && window.voiceLang !== "" ? window.voiceLang : "en-US");

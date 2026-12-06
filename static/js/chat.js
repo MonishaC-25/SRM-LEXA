@@ -994,6 +994,58 @@
     textP.innerHTML = formatSafeMessageHtml(msg.text || "");
     card.appendChild(textP);
 
+    // Google Maps Card (for campus location, distance & metro replies)
+    if (msg.who === "bot" && msg.mapLocation && msg.mapLocation.mapsUrl) {
+      const mapsCard = document.createElement("div");
+      mapsCard.className = "maps-grounding-card";
+      const landmarksHtml = Array.isArray(msg.mapLocation.landmarks)
+        ? msg.mapLocation.landmarks.slice(0, 4).map((lm) => `<span class="maps-landmark-chip">${escapeHtml(lm)}</span>`).join("")
+        : "";
+      mapsCard.innerHTML = `
+        <div class="maps-card-header">
+          <div class="maps-card-title"><span>📍</span><span>${escapeHtml(msg.mapLocation.name || "SRMIST Vadapalani Campus")}</span></div>
+          <span class="grounding-badge">Google Maps</span>
+        </div>
+        <div class="maps-address-box">${escapeHtml(msg.mapLocation.address || "")}</div>
+        <div class="maps-actions-row">
+          <a class="maps-btn-primary" href="${escapeHtml(msg.mapLocation.mapsUrl)}" target="_blank" rel="noopener noreferrer">🗺️ Open Google Maps</a>
+          ${msg.mapLocation.directionsUrl ? `<a class="maps-btn-secondary" href="${escapeHtml(msg.mapLocation.directionsUrl)}" target="_blank" rel="noopener noreferrer">🚇 Get Directions</a>` : ""}
+        </div>
+        ${landmarksHtml ? `<div class="maps-landmarks-list">${landmarksHtml}</div>` : ""}
+      `;
+      card.appendChild(mapsCard);
+    }
+
+    // Official Websites & Citations Card (ChatGPT-style external links for deeper reading)
+    if (msg.who === "bot" && Array.isArray(msg.groundingSources) && msg.groundingSources.length > 0) {
+      const uniqueSources = [];
+      const seenUris = new Set();
+      msg.groundingSources.forEach((src) => {
+        if (src && src.uri && /^https?:\/\//i.test(src.uri) && !seenUris.has(src.uri)) {
+          seenUris.add(src.uri);
+          uniqueSources.push(src);
+        }
+      });
+      if (uniqueSources.length > 0) {
+        const srcCard = document.createElement("div");
+        srcCard.className = "search-grounding-card";
+        const linksHtml = uniqueSources.slice(0, 4).map((src) => `
+          <a class="grounding-source-link" href="${escapeHtml(src.uri)}" target="_blank" rel="noopener noreferrer" title="${escapeHtml(src.snippet || src.uri)}">
+            <span class="source-link-left"><span>🌐</span><span>${escapeHtml(src.title || src.uri)}</span></span>
+            <span class="source-link-arrow">↗</span>
+          </a>
+        `).join("");
+        srcCard.innerHTML = `
+          <div class="grounding-header">
+            <div class="grounding-title"><span>🔗</span><span>Official Websites &amp; More Info</span></div>
+            <span class="grounding-badge">Verified Links</span>
+          </div>
+          <div class="grounding-sources-grid">${linksHtml}</div>
+        `;
+        card.appendChild(srcCard);
+      }
+    }
+
     // Message actions bar: Listen, Copy, Translate to 23 Indian languages
     const audioDeck = document.createElement("div");
     audioDeck.className = "audio-deck-bar";
@@ -1185,14 +1237,23 @@
   function formatSafeMessageHtml(raw) {
     let safe = escapeHtml(raw);
     const codeBlocks = [];
+    const linkTokens = [];
     safe = safe.replace(/```(?:\w+)?\n?([\s\S]*?)```/g, (_match, code) => {
       const token = `__CODE_BLOCK_${codeBlocks.length}__`;
       codeBlocks.push(`<pre class="message-code-block"><code>${code.trim()}</code></pre>`);
       return token;
     });
+    safe = safe.replace(/\[([^\]]+)\]\s*\((https?:\/\/[^\s)]+)\)/g, (_match, label, url) => {
+      const token = `__LINK_TOKEN_${linkTokens.length}__`;
+      linkTokens.push(`<a class="message-link" href="${url}" target="_blank" rel="noopener noreferrer">${label}</a>`);
+      return token;
+    });
     safe = safe.replace(/^###\s+(.+)$/gm, '<span class="message-heading">$1</span>');
     safe = safe.replace(/\*\*([^*]+)\*\*/g, "<strong>$1</strong>");
-    safe = safe.replace(/(https?:\/\/[^\s<]+)/g, '<a class="message-link" href="$1" target="_blank" rel="noopener noreferrer">$1</a>');
+    safe = safe.replace(/(https?:\/\/[^\s<]+?)([.,;!?)}\]]*(?=\s|$|<))/g, '<a class="message-link" href="$1" target="_blank" rel="noopener noreferrer">$1</a>$2');
+    linkTokens.forEach((html, idx) => {
+      safe = safe.replace(`__LINK_TOKEN_${idx}__`, html);
+    });
     codeBlocks.forEach((html, idx) => {
       safe = safe.replace(`__CODE_BLOCK_${idx}__`, html);
     });
@@ -1387,6 +1448,9 @@
         intent: data.intent || "CSE ETECH Admissions",
         sentiment: data.sentiment || "Positive",
         suggestions: data.suggestions || [],
+        groundingType: data.groundingType || "none",
+        groundingSources: data.groundingSources || [],
+        mapLocation: data.mapLocation || null,
         latencyMs: data.latencyMs,
         cached: data.cached,
         timestamp: formatTime(),

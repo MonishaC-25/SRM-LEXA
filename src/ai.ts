@@ -123,24 +123,30 @@ export const SRM_MAPS_LOCATION: MapLocationData = {
   ]
 };
 
+export const SRM_DEPT_URL = "https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies";
+export const SRM_CAMPUS_URL = "https://www.srmistvdp.edu.in/";
+export const SRM_ADMISSION_URL = "https://www.srmist.edu.in/admission-india/";
+export const SRM_PLACEMENT_URL = "https://www.srmist.edu.in/placement/";
+export const CMRL_METRO_URL = "https://chennaimetrorail.org/";
+
 export const SRM_SEARCH_SOURCES: GroundingSource[] = [
   {
     title: "SRMIST Vadapalani CSE (Emerging Technologies) Department Portal",
-    uri: "https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies",
+    uri: SRM_DEPT_URL,
     type: "search",
-    snippet: "Official B.Tech CSE (ETECH) curriculum with AI & ML, Data Science, Cyber Security, Cloud, IoT."
+    snippet: "Official B.Tech CSE (ETECH) curriculum, 5 labs, faculty directory, clubs & SAP."
   },
   {
     title: "SRMIST Joint Engineering Entrance Exam (SRMJEEE) & Admission Portal",
-    uri: "https://www.srmist.edu.in/admission-india/",
+    uri: SRM_ADMISSION_URL,
     type: "search",
     snippet: "Official SRMJEEE applications, counseling schedules, eligibility criteria, and scholarships."
   },
   {
-    title: "SRMIST Vadapalani Campus Placement Cell & Marquee Recruiters",
-    uri: "https://www.srmist.edu.in/placement/",
+    title: "SRMIST Vadapalani Campus Official Website",
+    uri: SRM_CAMPUS_URL,
     type: "search",
-    snippet: "Over 95% placement consistency, ₹40+ LPA top package with Google, Microsoft, Amazon, Cisco, Adobe."
+    snippet: "Campus life, hostels, contact desk, and academic resources at Vadapalani."
   }
 ];
 
@@ -1017,10 +1023,16 @@ SCOPE, TRAVEL & GUARDRAILS (MUST FOLLOW STRICTLY):
 1. IN-SCOPE TOPICS (Answer warmly, thoroughly, and conversationally like ChatGPT, including all follow-up questions):
    - Anything about SRMIST Vadapalani Campus, CSE (Emerging Technologies), courses, specializations, HOD Dr. P. Chithra, faculty directory, the 5 official labs (James Gosling Lab, Bharat Ratna Dr. A. P. J. Abdul Kalam Lab, Padma Vibhushan Shri Ratan Naval Tata Apple iMac M3 Lab, John Hop Croft Lab, Tim Berners Lee Lab), clubs (ArrowDev & ACM Student Chapter), SAP, rankings, admissions, fees, scholarships, placements, hostels, campus life.
    - Anything about travel, distance, metro connectivity, bus/train/airport routes, directions, or nearby landmarks around Vadapalani / Chennai to reach SRMIST Vadapalani Campus.
+   - HELPFUL WEBSITE LINKS (Like ChatGPT): Always guide users to the exact official webpage for deeper reading using Markdown links when relevant:
+     * CSE (ETECH) Department / HOD / Faculty / Labs / Clubs: [CSE Emerging Technologies Portal](${SRM_DEPT_URL})
+     * Admissions / SRMJEEE / Fees / Scholarships: [SRMIST Admissions Portal](${SRM_ADMISSION_URL})
+     * Placements & Recruiters: [SRMIST Placements](${SRM_PLACEMENT_URL})
+     * SRMIST Vadapalani Campus General Info / Hostels: [SRMIST Vadapalani Campus](${SRM_CAMPUS_URL})
+     * Metro Connectivity: [Chennai Metro Rail](${CMRL_METRO_URL})
 2. INAPPROPRIATE / HARMFUL / ABUSIVE QUESTIONS:
    - If the user asks anything offensive, explicit/NSFW, illegal, harmful, cheating-related, or abusive, politely decline in the response language (e.g. "I'm sorry, I cannot answer that request. Please keep questions respectful and related to SRMIST Vadapalani Campus or admissions.").
 3. OUT-OF-SCOPE TOPICS (Unrelated general trivia, politics, celebrities, unrelated coding homework, etc. NOT related to SRMIST Vadapalani or campus travel/metro):
-   - Politely explain that SRM LEXA specializes in SRMIST Vadapalani Campus, CSE (Emerging Technologies), and campus directions/travel, and ask them to contact the Admission Desk directly (Phone: 044 4396 9956 / 044 4396 9966, Mobile & WhatsApp: +91 78239 41999, Email: admissions.vdp@srmist.edu.in).
+   - Politely explain that SRM LEXA specializes in SRMIST Vadapalani Campus, CSE (Emerging Technologies), and campus directions/travel, ask them to contact the Admission Desk directly (Phone: 044 4396 9956 / 044 4396 9966, Mobile & WhatsApp: +91 78239 41999, Email: admissions.vdp@srmist.edu.in), and share [SRMIST Vadapalani Campus](${SRM_CAMPUS_URL}).
 
 CRITICAL MULTILINGUAL RULE (23 OFFICIAL LANGUAGES):
 Supported languages ONLY: English, Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meitei), Marathi, Nepali, Odia, Punjabi, Sanskrit, Santhali, Sindhi, Tamil, Telugu, Urdu.
@@ -1422,7 +1434,7 @@ How can I help you today? You can ask me about:
 • **Operating System & Software**: Windows 11 Pro, MS Office 2010, ClamAV 64, Adobe Reader 9, Google Chrome, Mozilla Firefox, WinRAR x64 (v6.23)
 • **Purpose**: Utilised by UG and PG students and supports Placement Cells for online aptitude tests during placement drives.`;
     suggestedFollowUps = ["Tell me about John Hop Croft Lab", "Tell me about the Apple iMac Lab", "Who are the faculty members?"];
-  } else if (/lab|labs|laboratories|infrastructure|facility|campus|classroom|library|equipment|specs|ஆய்வகம்|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला/i.test(lowerText)) {
+  } else if (/\b(?:lab|labs|laboratories|infrastructure|facility|facilities|classroom|classrooms|library|equipment|specs|workstation|workstations)\b|ஆய்வகம்|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला/i.test(lowerText) || (/\bcampus\b/i.test(lowerText) && !isLocationQuery(lowerText) && !/\b(?:admission|admissions|fee|fees|hostel|placement|placements|course|courses|hod|faculty|club|clubs)\b/i.test(lowerText))) {
     const mentionsHodToo = /hod|head\s+of\s+(?:the\s+)?department|chithra|chitra/i.test(lowerText);
     intentCategory = mentionsHodToo ? "HOD & All 5 Department Laboratories" : "All 5 Official Department Laboratories";
     const hodIntro = mentionsHodToo
@@ -1677,7 +1689,83 @@ For any inquiries outside this scope or for personalized institutional guidance,
     suggestedFollowUps = ["What B.Tech courses are offered?", "Tell me about the 5 laboratories", "How do I reach Vadapalani campus by metro?"];
   }
 
-  // Multilingual delivery: translate to target language if not English
+  // Multilingual delivery & contextual official website link guidance
+  if (intentCategory.includes("Laboratory") || intentCategory.includes("Lab") || intentCategory.includes("HOD") || intentCategory.includes("Faculty") || intentCategory.includes("Vision") || intentCategory.includes("Courses") || intentCategory.includes("Clubs")) {
+    customSources = [
+      {
+        title: "CSE (Emerging Technologies) Official Portal — SRMIST Vadapalani",
+        uri: SRM_DEPT_URL,
+        type: "search",
+        snippet: "Full curriculum, faculty directory, laboratories, clubs & SAP"
+      },
+      {
+        title: "SRMIST Vadapalani Campus Homepage",
+        uri: SRM_CAMPUS_URL,
+        type: "search",
+        snippet: "Official campus announcements and student resources"
+      }
+    ];
+    if (!synthesizedEnglish.includes("http")) {
+      synthesizedEnglish += `\n\n🔗 **For more details**, explore the official [CSE (Emerging Technologies) Department Page](${SRM_DEPT_URL}).`;
+    }
+  } else if (intentCategory.includes("Placement")) {
+    customSources = [
+      {
+        title: "SRMIST Placements & Marquee Recruiters",
+        uri: SRM_PLACEMENT_URL,
+        type: "search",
+        snippet: "Placement statistics, career center & recruiter showcase"
+      },
+      {
+        title: "CSE (Emerging Technologies) Official Portal",
+        uri: SRM_DEPT_URL,
+        type: "search",
+        snippet: "Department placement readiness & industry collaborations"
+      }
+    ];
+    if (!synthesizedEnglish.includes("http")) {
+      synthesizedEnglish += `\n\n🔗 **For complete placement reports**, visit [SRMIST Placements Portal](${SRM_PLACEMENT_URL}) or [CSE (ETECH) Portal](${SRM_DEPT_URL}).`;
+    }
+  } else if (intentCategory.includes("Admission") || intentCategory.includes("Fee")) {
+    customSources = [
+      {
+        title: "SRMIST Admissions & SRMJEEE Portal",
+        uri: SRM_ADMISSION_URL,
+        type: "search",
+        snippet: "Online application, eligibility, fee details & scholarships"
+      },
+      {
+        title: "SRMIST Vadapalani Campus Official Website",
+        uri: SRM_CAMPUS_URL,
+        type: "search",
+        snippet: "Vadapalani campus admissions desk & programs"
+      }
+    ];
+    if (!synthesizedEnglish.includes("http")) {
+      synthesizedEnglish += `\n\n🔗 **Apply or view official updates** on the [SRMIST Admissions Portal](${SRM_ADMISSION_URL}) or [SRMIST Vadapalani Campus](${SRM_CAMPUS_URL}).`;
+    }
+  } else if (intentCategory.includes("Location") || intentCategory.includes("Metro") || intentCategory.includes("Hostel") || intentCategory.includes("Contact")) {
+    customSources = [
+      {
+        title: "SRMIST Vadapalani Campus Official Website",
+        uri: SRM_CAMPUS_URL,
+        type: "search",
+        snippet: "Campus address, hostels & contact details"
+      },
+      {
+        title: "Chennai Metro Rail (CMRL) Official Route Planner",
+        uri: CMRL_METRO_URL,
+        type: "search",
+        snippet: "Green Line metro fares, timings & Vadapalani station info"
+      }
+    ];
+    if (!synthesizedEnglish.includes("http")) {
+      synthesizedEnglish += isMapResult
+        ? `\n\n🔗 **Explore campus info & metro timings**: [SRMIST Vadapalani Campus](${SRM_CAMPUS_URL}) · [Chennai Metro Rail (CMRL)](${CMRL_METRO_URL})`
+        : `\n\n🔗 **Learn more** on the official [SRMIST Vadapalani Campus Website](${SRM_CAMPUS_URL}).`;
+    }
+  }
+
   let finalReply = synthesizedEnglish;
   if (activeLangCode !== "en" && activeLangCode) {
     try {
@@ -1707,6 +1795,7 @@ For any inquiries outside this scope or for personalized institutional guidance,
     groundingType: wantsMapsFallback ? "maps" : "search",
     groundingSources: wantsMapsFallback
       ? [
+          ...customSources,
           {
             title: "SRMIST Vadapalani Campus on Google Maps",
             uri: SRM_MAPS_LOCATION.mapsUrl,
