@@ -571,17 +571,22 @@
   function createNewConversation(shouldSave = true) {
     if (window.stopSpeaking) window.stopSpeaking();
     const newId = "session_" + Date.now() + "_" + Math.random().toString(36).substring(2, 6);
+    const lockedCode = langPicker && langPicker.value ? langPicker.value : "";
+    const lockedShort = lockedCode ? lockedCode.split("-")[0].toLowerCase() : "";
+    const lockedLabel = lockedCode && langPicker.selectedIndex >= 0
+      ? langPicker.options[langPicker.selectedIndex].text.replace(/^[^\s]+\s+/, "")
+      : "Auto-detect (23 Languages)";
     const newConv = {
       id: newId,
       customerName: customerName,
       title: "CSE (ETECH) Admission Query",
       createdAt: Date.now(),
       updatedAt: Date.now(),
-      primaryLanguage: "Auto-detect (23 Languages)",
-      flag: "🇮🇳",
+      primaryLanguage: lockedLabel,
+      flag: lockedShort ? getFlagForLang(lockedShort) : "🇮🇳",
       intent: "Inquiry",
       sentiment: "Neutral",
-      activeLang: "",
+      activeLang: lockedShort,
       messages: [],
     };
 
@@ -919,7 +924,16 @@
 
     if (conv.messages.length === 0) {
       starterView.style.display = "flex";
-      speechCodeBadge.textContent = "MULTI";
+      const lockedCode = langPicker && langPicker.value ? langPicker.value : "";
+      if (lockedCode) {
+        const lockedShort = lockedCode.split("-")[0].toLowerCase();
+        const lockedLabel = langPicker.options[langPicker.selectedIndex].text.replace(/^[^\s]+\s+/, "");
+        detectedFlag.textContent = getFlagForLang(lockedShort);
+        detectedLangLabel.textContent = lockedLabel;
+        speechCodeBadge.textContent = lockedCode.toUpperCase();
+      } else {
+        speechCodeBadge.textContent = "MULTI";
+      }
     } else {
       starterView.style.display = "none";
       const lastBotMsg = [...conv.messages].reverse().find((m) => m.who === "bot");
@@ -1733,18 +1747,31 @@
       if (selected) {
         const shortCode = selected.split("-")[0].toLowerCase();
         const label = langPicker.options[langPicker.selectedIndex].text;
-        if (conv) conv.activeLang = shortCode;
+        const cleanLabel = label.replace(/^[^\s]+\s+/, "");
+        if (conv) {
+          conv.activeLang = shortCode;
+          conv.primaryLanguage = cleanLabel;
+          conv.flag = getFlagForLang(shortCode);
+        }
         window.voxActiveContextLang = shortCode;
         if (detectedFlag) detectedFlag.textContent = getFlagForLang(shortCode);
-        if (detectedLangLabel) detectedLangLabel.textContent = label.replace(/^[^\s]+\s+/, "");
+        if (detectedLangLabel) detectedLangLabel.textContent = cleanLabel;
         if (speechCodeBadge) speechCodeBadge.textContent = selected.toUpperCase();
+        saveConversations();
+        renderSidebarHistory();
         showToast(`Language locked to ${label}`);
       } else {
-        if (conv) conv.activeLang = "";
+        if (conv) {
+          conv.activeLang = "";
+          conv.primaryLanguage = "Auto-detect (23 Languages)";
+          conv.flag = "🇮🇳";
+        }
         window.voxActiveContextLang = "";
         if (detectedFlag) detectedFlag.textContent = "🇮🇳";
         if (detectedLangLabel) detectedLangLabel.textContent = "Ready · Auto-Detect (23 Languages)";
         if (speechCodeBadge) speechCodeBadge.textContent = "MULTI";
+        saveConversations();
+        renderSidebarHistory();
         showToast("Language set to Auto-detect (23 Languages)");
       }
     });

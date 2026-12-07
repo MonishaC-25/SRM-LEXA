@@ -168,7 +168,7 @@ function isSrmCampusOrTravelQuery(text: string, lastBotMsg: string = ""): boolea
   }
   if (isLocationQuery(text)) return true;
   return /\b(srm|srmist|vadapalani|lexa|etech|emerging\s+tech|cse|computer\s+science|b\.?tech|m\.?tech|ph\.?d|hod|chithra|faculty|professor|teacher|staff|lab|labs|laboratory|laboratories|gosling|kalam|imac|apple|tata|hopcroft|hop\s+croft|berners|admission|admissions|srmjeee|eligibility|fee|fees|tuition|scholarship|placement|placements|package|salary|ctc|recruiter|hostel|mess|campus|college|university|department|club|clubs|arrowdev|acm|sap|semester\s+abroad|newsletter|impressions|rank|syllabus|curriculum|exam|counseling|counselling|nirf|naac|aicte|library|sports|transport|canteen|timing|hours|contact|phone|whatsapp|email|desk)\b/i.test(lower)
-    || /(சேர்க்கை|பாடப்பிரிவு|ஆய்வகம்|பேராசிரியர்|வேலைவாய்ப்பு|கட்டணம்|விடுதி|வடபழனி|वडापलानी|प्रवेश|दाखिला|फैकल्टी|फीस|छात्रावास|प्लेसमेंट|प्रयोगशाला|వడపళని|ప్రవేశం|ఫీజు|ల్యాబ్|हास्टल|കോളേജ്|അഡ്മിഷൻ|ವಡಪಳನಿ|ಪ್ರವೇಶ)/i.test(text);
+    || /(சேர்க்கை|பாடப்பிரிவு|படிப்பு|ஆய்வக|பேராசிரிய|வேலைவாய்ப்பு|கட்டணம்|விடுதி|வடபழனி|வாடபாளனி|வளாக|மெட்ரோ|பி\.டெக்|எம்\.டெக்|वडापलानी|वादापलानी|प्रवेश|दाखिला|फैकल्टी|फीस|शुल्क|छात्रावास|प्लेसमेंट|प्रयोगशाला|लैब|स्पेशलाइज़ेशन|कैंपस|मेट्रो|వడపళని|ప్రవేశం|ఫీజు|ల్యాబ్|కోర్సు|हास्टल|കോളേജ്|അഡ്മിഷൻ|വടപളനി|ലാബ്|ವಡಪಳನಿ|ಪ್ರವೇಶ|ಲ್ಯಾಬ್)/i.test(text);
 }
 
 // In-Memory Intelligent Response Cache
@@ -379,23 +379,23 @@ export function detectLanguageHeuristic(text: string): {
   const lower = trimmed.toLowerCase();
 
   // Tamil transliterated (Tanglish)
-  if (/\b(vanakkam|vanakam|epdi\s+irukinga|epdi|irukinga|irukkeenga|nandri|enakku|ungalukku|ungalluku|illai|ama|enna|sollunga|eppadi|thamizh|tamil|serkai|padipu|kalloori|evalo|evlo|engay|enge|iruku|irukku|vaanga|ponga|theriyuma|venum)\b/.test(lower)) {
+  if (/\b(vanakkam|vanakam|epdi\s+irukinga|epdi|irukinga|irukkeenga|nandri|enakku|ungalukku|ungalluku|illai|ama|enna|sollunga|sollu|eppadi|thamizh|tamil|serkai|padipu|kalloori|evalo|evlo|engay|enge|iruku|irukku|iruka|vaanga|ponga|theriyuma|venum|yaaru|yaru|pathi|kudunga|pannunga|porathu)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.ta;
   }
   // Telugu transliterated (Teluglish)
-  if (/\b(ela\s+unnaru|meeru|kavali|dhanyavadalu|bagunnara|enti|cheppandi|telugulo|telugu|cherika|ekkada|undhi|undi|entha|avunu|ledu|manchidi|namaskaram)\b/.test(lower)) {
+  if (/\b(ela\s+unnaru|meeru|kavali|dhanyavadalu|bagunnara|enti|cheppandi|cheppu|telugulo|telugu|cherika|ekkada|undhi|undi|entha|avunu|ledu|manchidi|namaskaram|evaru|gurinchi)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.te;
   }
   // Malayalam transliterated (Manglish)
-  if (/\b(sugham\s+aano|sugham|sugam|nandi|nandhi|evide|entha|nokkam|sahayam|undo|malayalam|cheyyaan|undu|padikkan|ethra|enthokke|parayu|venda|venam)\b/.test(lower)) {
+  if (/\b(sugham\s+aano|sugham|sugam|nandi|nandhi|evide|entha|nokkam|sahayam|undo|malayalam|cheyyaan|undu|padikkan|ethra|enthokke|parayu|venda|venam|aaranu|kurichu)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.ml;
   }
   // Kannada transliterated (Kanglish)
-  if (/\b(namaskara|hegiddeera|hegide|hegiddira|kannada|sahaya|beku|dhanyavada|enu|illa|pravesha|elli|ide|eshtu|heli)\b/.test(lower)) {
+  if (/\b(namaskara|hegiddeera|hegide|hegiddira|kannada|sahaya|beku|dhanyavada|enu|illa|pravesha|elli|ide|eshtu|heli|yaaru|bagge)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.kn;
   }
   // Hindi transliterated (Hinglish)
-  if (/\b(namaste|kaise\s+ho|kaise\s+hain|kaise|kya\s+hai|kya|mujhe|aap|accha|achha|shukriya|theek|dhanyawad|madad|kripya|hindi|aapki|kahan|kidhar|kitna|kitni|hai|chahiye|pravesh|batao|bataiye|samjhao)\b/.test(lower)) {
+  if (/\b(namaste|kaise\s+ho|kaise\s+hain|kaise|kya\s+hai|kya|mujhe|aap|accha|achha|shukriya|theek|dhanyawad|madad|kripya|hindi|aapki|kahan|kidhar|kitna|kitni|kitne|hai|chahiye|pravesh|batao|bataiye|bata|samjhao|kaun|kaisa|kaisi|bolo|milega|hoga)\b/.test(lower)) {
     return LANGUAGE_REGISTRY.hi;
   }
   // Bengali transliterated
@@ -446,6 +446,106 @@ export function sanitizeReply(reply: string, userText: string): string {
   }
 
   return cleaned.trim() || reply.trim();
+}
+
+const NON_LATIN_SCRIPT_REGEX = /[\u0900-\u1C7F\u0600-\u06FF\uABC0-\uABFF\uAAE0-\uAAFF]/;
+
+function countRegionalScriptChars(text: string): number {
+  const matches = text.match(/[\u0900-\u1C7F\u0600-\u06FF\uABC0-\uABFF\uAAE0-\uAAFF]/g);
+  return matches ? matches.length : 0;
+}
+
+function needsRegionalTranslation(text: string, targetShortCode: string): boolean {
+  if (!text || !text.trim() || !targetShortCode || targetShortCode === "en") return false;
+  const cleaned = text
+    .replace(/https?:\/\/\S+/g, "")
+    .replace(/[0-9+\-*/().,!?:;"'`~@#$%^&*=_\[\]{}|\\<>]/g, "")
+    .trim();
+  if (!cleaned) return false;
+  const regionalChars = countRegionalScriptChars(cleaned);
+  if (regionalChars === 0) return true;
+  const asciiLetters = (cleaned.match(/[a-zA-Z]/g) || []).length;
+  return regionalChars / Math.max(1, regionalChars + asciiLetters) < 0.22 && asciiLetters > 22;
+}
+
+async function ensureSuggestionsInLang(
+  suggestions: string[],
+  targetShortCode: string
+): Promise<string[]> {
+  const fallbackDefaults = [
+    "What courses are offered?",
+    "Tell me about the 5 laboratories",
+    "How do I reach Vadapalani campus by metro?",
+  ];
+  const baseList = Array.isArray(suggestions) && suggestions.length > 0
+    ? suggestions.filter((s) => typeof s === "string" && s.trim()).slice(0, 4)
+    : fallbackDefaults;
+  if (!targetShortCode || targetShortCode === "en") {
+    return baseList;
+  }
+  return Promise.all(
+    baseList.map(async (item) => {
+      if (!needsRegionalTranslation(item, targetShortCode)) return item;
+      try {
+        const res = await translateText(item, targetShortCode);
+        if (res?.text && res.text.trim()) return res.text.trim();
+      } catch (_e) {}
+      return item;
+    })
+  );
+}
+
+function resolveActiveTargetLang(
+  text: string,
+  heuristic: { shortCode: string },
+  normPref: string,
+  normCtx: string
+): string {
+  if (normPref && LANGUAGE_REGISTRY[normPref]) {
+    return normPref;
+  }
+  const trimmed = (text || "").trim();
+  const wordCount = trimmed ? trimmed.split(/\s+/).length : 0;
+
+  // Explicit request to speak/reply in English
+  if (/\b(in\s+english|english\s+please|reply\s+in\s+english|speak\s+in\s+english|switch\s+to\s+english)\b/i.test(trimmed)) {
+    return "en";
+  }
+
+  if (heuristic.shortCode !== "en") {
+    // Disambiguate shared Devanagari follow-ups when active context is Marathi/Nepali/Sanskrit/Maithili/Konkani/Dogri/Bodo
+    if (
+      /[\u0900-\u097F]/.test(trimmed) &&
+      ["mr", "ne", "sa", "mai", "kok", "doi", "brx"].includes(normCtx) &&
+      heuristic.shortCode === "hi" &&
+      !/\b(है|हैं|था|थी|थे|कैसे|कितना|कितनी|क्या|कहाँ|बताओ|बताइए|चाहिए|में)\b/.test(trimmed)
+    ) {
+      return normCtx;
+    }
+    // Disambiguate shared Bengali/Assamese script follow-ups when active context is Assamese
+    if (
+      /[\u0980-\u09FF]/.test(trimmed) &&
+      normCtx === "as" &&
+      heuristic.shortCode === "bn" &&
+      !/\b(আছে|কেন|কিভাবে|বলুন|করুন|নমস্কার)\b/.test(trimmed)
+    ) {
+      return "as";
+    }
+    return heuristic.shortCode;
+  }
+
+  // If current conversation is already in a non-English language and the input looks like
+  // a short follow-up, repeat command, or campus noun without full English sentence syntax, keep context language
+  if (normCtx && normCtx !== "en" && LANGUAGE_REGISTRY[normCtx]) {
+    const isClearEnglishSentence =
+      wordCount >= 4 &&
+      /\b(i\s+want|can\s+you|could\s+you|please\s+tell|please\s+explain|what\s+are\s+the|what\s+is\s+the|how\s+do\s+i|how\s+can\s+i|how\s+to\s+reach|where\s+is\s+the|who\s+is\s+the|tell\s+me\s+about|explain\s+the|show\s+me\s+the|give\s+me\s+the)\b/i.test(trimmed);
+    if (!isClearEnglishSentence) {
+      return normCtx;
+    }
+  }
+
+  return heuristic.shortCode || "en";
 }
 
 // Built-in authentic rich answers for all 23 official languages for offline & instant resilience
@@ -825,6 +925,7 @@ async function tryGemini(
   const forcedLangObj = forcedLangCode ? (LANGUAGE_REGISTRY[forcedLangCode.split("-")[0].toLowerCase()] || null) : null;
   const activeTarget = forcedLangCode || fallbackTargetLang || "";
   const activeLangObj = activeTarget ? (LANGUAGE_REGISTRY[activeTarget.split("-")[0].toLowerCase()] || null) : null;
+  const enforcedLangObj = forcedLangObj || (activeLangObj && activeLangObj.shortCode !== "en" ? activeLangObj : null);
   const rawName = (aspirantName || "").trim();
   const name = rawName && !["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(rawName.toLowerCase()) ? rawName : "";
   const wantsMaps = groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
@@ -835,9 +936,9 @@ async function tryGemini(
     .map((m: any) => `${(m.who === "user" || m.role === "user") ? "User" : "SRM LEXA"}: ${String(m.text || "").slice(0, 350)}`)
     .join("\n");
 
-  const languageDirective = forcedLangObj
-    ? `STRICT MANUAL LANGUAGE OVERRIDE: You MUST write the entire "reply" strictly in ${forcedLangObj.name} (${forcedLangObj.code}) using its authentic native script, even if the user wrote in English or another language.`
-    : `AUTO-DETECT (23 OFFICIAL LANGUAGES): Reply in the EXACT SAME language as the user's message using its authentic native script (Tamil script for Tamil/Tanglish, Devanagari for Hindi/Marathi/Sanskrit/Dogri/Bodo/Maithili, Telugu for Telugu/Teluglish, etc.; English for English).`;
+  const languageDirective = enforcedLangObj
+    ? `STRICT LANGUAGE LOCK: You MUST write BOTH the entire "reply" AND all "suggestions" strictly in ${enforcedLangObj.name} (${enforcedLangObj.code}) using its authentic native script, even if the query contains English campus terms or short follow-ups. NEVER switch to another language.`
+    : `AUTO-DETECT (23 OFFICIAL LANGUAGES): Reply (and generate all "suggestions") in the EXACT SAME language as the user's message using its authentic native script (Tamil script for Tamil/Tanglish, Devanagari for Hindi/Marathi/Sanskrit/Dogri/Bodo/Maithili, Telugu for Telugu/Teluglish, etc.; English for English).`;
 
   // 1. Google Maps Grounding Attempt for Campus Location / Distance / Metro queries
   if (wantsMaps) {
@@ -875,11 +976,19 @@ Provide a warm, accurate ChatGPT-style answer with complete distances, metro lin
 
       let replyText = response.text?.trim();
       if (replyText) {
-        let detected = forcedLangObj || detectLanguageHeuristic(replyText);
-        if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(replyText).shortCode === "en") {
-          const translated = await translateText(replyText, forcedLangObj.shortCode);
-          if (translated?.text) replyText = translated.text;
-        }
+        let detected = enforcedLangObj || detectLanguageHeuristic(replyText);
+        const baseMapsSuggestions = [
+          "How far is SRM Vadapalani from Chennai Airport?",
+          "How do I reach from Chennai Central by metro?",
+          "Tell me about CSE (Emerging Technologies) labs",
+        ];
+        const [translatedReply, localizedSuggestions] = await Promise.all([
+          detected.shortCode !== "en" && needsRegionalTranslation(replyText, detected.shortCode)
+            ? translateText(replyText, detected.shortCode).then((t) => (t?.text ? t.text : replyText)).catch(() => replyText)
+            : Promise.resolve(replyText),
+          ensureSuggestionsInLang(baseMapsSuggestions, detected.shortCode),
+        ]);
+        replyText = translatedReply;
         const groundingChunks = (response.candidates?.[0]?.groundingMetadata as any)?.groundingChunks || [];
         const mapsSources: GroundingSource[] = [];
 
@@ -918,11 +1027,7 @@ Provide a warm, accurate ChatGPT-style answer with complete distances, metro lin
           user_query_native: text,
           intent: "Campus Location & Google Maps Navigation",
           sentiment: "Positive",
-          suggestions: [
-            "How far is SRM Vadapalani from Chennai Airport?",
-            "How do I reach from Chennai Central by metro?",
-            "Tell me about CSE (Emerging Technologies) labs",
-          ],
+          suggestions: localizedSuggestions,
           groundingType: "maps",
           groundingSources: mapsSources,
           mapLocation: SRM_MAPS_LOCATION,
@@ -959,11 +1064,19 @@ Use live Google Search grounding when helpful for SRMIST Vadapalani rankings, SR
 
       let replyText = response.text?.trim();
       if (replyText) {
-        let detected = forcedLangObj || detectLanguageHeuristic(replyText);
-        if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(replyText).shortCode === "en") {
-          const translated = await translateText(replyText, forcedLangObj.shortCode);
-          if (translated?.text) replyText = translated.text;
-        }
+        let detected = enforcedLangObj || detectLanguageHeuristic(replyText);
+        const baseSearchSuggestions = [
+          "What specializations are available?",
+          "Tell me about the 5 department labs",
+          "How can I contact the Admission Desk?",
+        ];
+        const [translatedReply, localizedSuggestions] = await Promise.all([
+          detected.shortCode !== "en" && needsRegionalTranslation(replyText, detected.shortCode)
+            ? translateText(replyText, detected.shortCode).then((t) => (t?.text ? t.text : replyText)).catch(() => replyText)
+            : Promise.resolve(replyText),
+          ensureSuggestionsInLang(baseSearchSuggestions, detected.shortCode),
+        ]);
+        replyText = translatedReply;
         const meta = response.candidates?.[0]?.groundingMetadata as any;
         const groundingChunks = meta?.groundingChunks || [];
         const searchQueries = meta?.webSearchQueries || [text];
@@ -992,11 +1105,7 @@ Use live Google Search grounding when helpful for SRMIST Vadapalani rankings, SR
           user_query_native: text,
           intent: "CSE ETECH Admissions & Search Grounding",
           sentiment: "Positive",
-          suggestions: [
-            "What specializations are available?",
-            "Tell me about the 5 department labs",
-            "How can I contact the Admission Desk?",
-          ],
+          suggestions: localizedSuggestions,
           groundingType: "search",
           groundingSources: searchSources,
           searchQueries,
@@ -1037,19 +1146,20 @@ SCOPE, TRAVEL & GUARDRAILS (MUST FOLLOW STRICTLY):
 CRITICAL MULTILINGUAL RULE (23 OFFICIAL LANGUAGES):
 Supported languages ONLY: English, Assamese, Bengali, Bodo, Dogri, Gujarati, Hindi, Kannada, Kashmiri, Konkani, Maithili, Malayalam, Manipuri (Meitei), Marathi, Nepali, Odia, Punjabi, Sanskrit, Santhali, Sindhi, Tamil, Telugu, Urdu.
 ${languageDirective}
+- Both "reply" AND every item inside "suggestions" MUST be written strictly in that SAME target language (authentic native script; never mix or output English suggestions when replying in a regional language).
 - If the user wrote in Romanized transliteration (Tanglish, Hinglish, Teluglish, etc.), convert "user_query_native" into authentic native script.
 
 Return strictly a JSON object:
 {
   "user_query_native": "The user's question in authentic native script",
-  "language": "${forcedLangObj ? forcedLangObj.name : "Full English name among the 23 languages"}",
-  "lang_code": "${forcedLangObj ? forcedLangObj.code : "Standard BCP-47 speech code"}",
-  "detected_language": "${forcedLangObj ? forcedLangObj.shortCode : "ISO language code from the 23 supported languages"}",
+  "language": "${enforcedLangObj ? enforcedLangObj.name : "Full English name among the 23 languages"}",
+  "lang_code": "${enforcedLangObj ? enforcedLangObj.code : "Standard BCP-47 speech code"}",
+  "detected_language": "${enforcedLangObj ? enforcedLangObj.shortCode : "ISO language code from the 23 supported languages"}",
   "reply": "Warm, helpful answer written 100% in the target language's authentic native script",
   "translation": "Accurate English translation of the reply",
   "intent": "Category (e.g. Courses, Labs, Faculty, Campus Travel & Metro, Out-of-Scope Redirect, Polite Refusal)",
   "sentiment": "Positive, Inquiring, or Neutral",
-  "suggestions": ["Follow-up question 1 in target language", "Follow-up question 2 in target language", "Follow-up question 3 in target language"]
+  "suggestions": ["Follow-up question 1 strictly in the target language", "Follow-up question 2 strictly in the target language", "Follow-up question 3 strictly in the target language"]
 }`;
 
   for (const modelName of GEMINI_MODELS) {
@@ -1073,14 +1183,18 @@ Return strictly a JSON object:
       if (outputText) {
         const parsed = JSON.parse(outputText);
         if (parsed.reply && parsed.language) {
-          const finalLangReg = forcedLangObj || LANGUAGE_REGISTRY[parsed.detected_language] || activeLangObj || detectLanguageHeuristic(parsed.reply);
+          const finalLangReg = enforcedLangObj || LANGUAGE_REGISTRY[parsed.detected_language] || activeLangObj || detectLanguageHeuristic(parsed.reply);
           let finalReply = sanitizeReply(parsed.reply, text);
+          const rawSuggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
 
-          // Enforce manual language lock if Gemini slipped into English
-          if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(finalReply).shortCode === "en") {
-            const tr = await translateText(finalReply, forcedLangObj.shortCode);
-            if (tr?.text) finalReply = tr.text;
-          }
+          // Enforce target language on BOTH reply and suggestions if Gemini slipped into English
+          const [enforcedReply, enforcedSuggestions] = await Promise.all([
+            finalLangReg.shortCode !== "en" && needsRegionalTranslation(finalReply, finalLangReg.shortCode)
+              ? translateText(finalReply, finalLangReg.shortCode).then((tr) => (tr?.text ? tr.text : finalReply)).catch(() => finalReply)
+              : Promise.resolve(finalReply),
+            ensureSuggestionsInLang(rawSuggestions, finalLangReg.shortCode),
+          ]);
+          finalReply = enforcedReply;
 
           const englishTrans = (parsed.translation || "").trim();
 
@@ -1093,7 +1207,7 @@ Return strictly a JSON object:
             user_query_native: parsed.user_query_native || text,
             intent: parsed.intent || (wantsMaps ? "Campus Location & Map Guidance" : "CSE ETECH Admissions"),
             sentiment: parsed.sentiment || "Positive",
-            suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+            suggestions: enforcedSuggestions,
           };
 
           if (wantsMaps) {
@@ -1223,23 +1337,11 @@ export async function processChatMessage(
   const rawName = (customerName || "").trim();
   const name = rawName && !["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(rawName.toLowerCase()) ? rawName : "";
 
-  // Normalize language preference
+  // Normalize language preference & sticky conversation language
   const normPref = preferredLang && preferredLang !== "auto" && preferredLang !== "" ? preferredLang.split("-")[0].toLowerCase() : "";
   const normCtx = contextLang && contextLang !== "auto" && contextLang !== "" ? contextLang.split("-")[0].toLowerCase() : "";
-  const wordCount = text.trim().split(/\s+/).length;
 
-  let activeTargetLang = "";
-  if (normPref && LANGUAGE_REGISTRY[normPref]) {
-    activeTargetLang = normPref;
-  } else if (heuristic.shortCode !== "en") {
-    activeTargetLang = heuristic.shortCode;
-  } else if (normCtx && LANGUAGE_REGISTRY[normCtx] && wordCount <= 2 && /^(yes|no|ok|okay|more|details|fees|where|who|when|please|thanks|thank\s+you)$/i.test(text.trim())) {
-    activeTargetLang = normCtx;
-  } else {
-    activeTargetLang = heuristic.shortCode;
-  }
-
-  const activeLangCode = activeTargetLang || heuristic.shortCode;
+  const activeLangCode = resolveActiveTargetLang(text, heuristic, normPref, normCtx);
   const langObj = LANGUAGE_REGISTRY[activeLangCode] || heuristic;
 
   // Session keys for context and repetition
@@ -1249,13 +1351,17 @@ export async function processChatMessage(
   // Polite Guardrail: Decline inappropriate / harmful / wrong queries before anything else
   if (isInappropriateOrWrongQuery(text)) {
     const politeRefusalEn = `I'm sorry, I cannot answer that request. As **SRM LEXA**, I am here to assist respectfully with **SRMIST Vadapalani Campus**, **CSE (Emerging Technologies)** admissions, courses, labs, faculty, and campus travel information.`;
-    let finalRefusal = politeRefusalEn;
-    if (activeLangCode !== "en") {
-      try {
-        const tr = await translateText(politeRefusalEn, activeLangCode);
-        if (tr?.text) finalRefusal = tr.text;
-      } catch (_e) {}
-    }
+    const baseRefusalSuggestions = [
+      "What B.Tech courses are offered?",
+      "Tell me about the 5 laboratories",
+      "How do I reach Vadapalani campus by metro?",
+    ];
+    const [finalRefusal, localizedSuggestions] = await Promise.all([
+      activeLangCode !== "en"
+        ? translateText(politeRefusalEn, activeLangCode).then((tr) => (tr?.text ? tr.text : politeRefusalEn)).catch(() => politeRefusalEn)
+        : Promise.resolve(politeRefusalEn),
+      ensureSuggestionsInLang(baseRefusalSuggestions, activeLangCode),
+    ]);
     return {
       reply: finalRefusal,
       translation: politeRefusalEn,
@@ -1265,7 +1371,7 @@ export async function processChatMessage(
       user_query_native: text,
       intent: "Polite Policy Refusal",
       sentiment: "Neutral",
-      suggestions: ["What B.Tech courses are offered?", "Tell me about the 5 laboratories", "How do I reach Vadapalani campus by metro?"],
+      suggestions: localizedSuggestions,
       latencyMs: Math.max(10, Date.now() - startTime),
       cached: false,
       groundingType: "none",
@@ -1278,9 +1384,26 @@ export async function processChatMessage(
 
   if (isRepeatQuery && (LAST_SESSION_REPLIES.has(sessionKey) || LAST_SESSION_REPLIES.has(userKey) || LAST_SESSION_REPLIES.has("default"))) {
     const prev = LAST_SESSION_REPLIES.get(sessionKey) || LAST_SESSION_REPLIES.get(userKey) || LAST_SESSION_REPLIES.get("default")!;
+    const targetRepeatLang = normPref ? activeLangCode : (prev.detected_language || activeLangCode);
+    const repeatLangObj = LANGUAGE_REGISTRY[targetRepeatLang] || langObj;
+    const repeatHeaderEn = "Here is the answer repeated:";
+    const needsBodyTranslate = targetRepeatLang !== prev.detected_language;
+    const [repeatHeader, repeatedBody, repeatedSuggestions] = await Promise.all([
+      targetRepeatLang !== "en"
+        ? translateText(repeatHeaderEn, targetRepeatLang).then((tr) => (tr?.text ? tr.text : repeatHeaderEn)).catch(() => repeatHeaderEn)
+        : Promise.resolve(repeatHeaderEn),
+      needsBodyTranslate
+        ? translateText(prev.translation || prev.reply, targetRepeatLang).then((tr) => (tr?.text ? tr.text : prev.reply)).catch(() => prev.reply)
+        : Promise.resolve(prev.reply),
+      ensureSuggestionsInLang(prev.suggestions || [], targetRepeatLang),
+    ]);
     return {
       ...prev,
-      reply: `Here is the answer repeated:\n\n${prev.reply}`,
+      reply: `${repeatHeader}\n\n${repeatedBody}`,
+      language: repeatLangObj.name,
+      lang_code: repeatLangObj.code,
+      detected_language: repeatLangObj.shortCode,
+      suggestions: repeatedSuggestions,
       latencyMs: Math.max(10, Date.now() - startTime),
       cached: true,
     };
@@ -1434,7 +1557,7 @@ How can I help you today? You can ask me about:
 • **Operating System & Software**: Windows 11 Pro, MS Office 2010, ClamAV 64, Adobe Reader 9, Google Chrome, Mozilla Firefox, WinRAR x64 (v6.23)
 • **Purpose**: Utilised by UG and PG students and supports Placement Cells for online aptitude tests during placement drives.`;
     suggestedFollowUps = ["Tell me about John Hop Croft Lab", "Tell me about the Apple iMac Lab", "Who are the faculty members?"];
-  } else if (/\b(?:lab|labs|laboratories|infrastructure|facility|facilities|classroom|classrooms|library|equipment|specs|workstation|workstations)\b|ஆய்வகம்|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला/i.test(lowerText) || (/\bcampus\b/i.test(lowerText) && !isLocationQuery(lowerText) && !/\b(?:admission|admissions|fee|fees|hostel|placement|placements|course|courses|hod|faculty|club|clubs)\b/i.test(lowerText))) {
+  } else if (/\b(?:lab|labs|laboratories|infrastructure|facility|facilities|classroom|classrooms|library|equipment|specs|workstation|workstations)\b|ஆய்வக|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला|लैब|ലാബ്|ಲ್ಯಾಬ್/i.test(lowerText) || (/\bcampus\b/i.test(lowerText) && !isLocationQuery(lowerText) && !/\b(?:admission|admissions|fee|fees|hostel|placement|placements|course|courses|hod|faculty|club|clubs)\b/i.test(lowerText))) {
     const mentionsHodToo = /hod|head\s+of\s+(?:the\s+)?department|chithra|chitra/i.test(lowerText);
     intentCategory = mentionsHodToo ? "HOD & All 5 Department Laboratories" : "All 5 Official Department Laboratories";
     const hodIntro = mentionsHodToo
@@ -1769,17 +1892,14 @@ For any inquiries outside this scope or for personalized institutional guidance,
     }
   }
 
-  let finalReply = synthesizedEnglish;
-  if (activeLangCode !== "en" && activeLangCode) {
-    try {
-      const translated = await translateText(synthesizedEnglish, activeLangCode);
-      if (translated && translated.text && translated.text.trim()) {
-        finalReply = translated.text.trim();
-      }
-    } catch (_tErr) {
-      finalReply = synthesizedEnglish;
-    }
-  }
+  const [finalReply, localizedSuggestions] = await Promise.all([
+    activeLangCode !== "en" && activeLangCode
+      ? translateText(synthesizedEnglish, activeLangCode)
+          .then((tr) => (tr && tr.text && tr.text.trim() ? tr.text.trim() : synthesizedEnglish))
+          .catch(() => synthesizedEnglish)
+      : Promise.resolve(synthesizedEnglish),
+    ensureSuggestionsInLang(suggestedFollowUps, activeLangCode),
+  ]);
 
   const wantsMapsFallback = isMapResult || groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
 
@@ -1792,7 +1912,7 @@ For any inquiries outside this scope or for personalized institutional guidance,
     user_query_native: text,
     intent: `CSE ETECH ${intentCategory}`,
     sentiment: "Positive",
-    suggestions: suggestedFollowUps,
+    suggestions: localizedSuggestions,
     latencyMs: Math.max(15, Date.now() - startTime),
     cached: false,
     groundingType: wantsMapsFallback ? "maps" : "search",
@@ -1822,6 +1942,10 @@ For any inquiries outside this scope or for personalized institutional guidance,
   LAST_SESSION_REPLIES.set(userKey, fallbackResult);
   LAST_SESSION_REPLIES.set("default", fallbackResult);
 
+  if (RESPONSE_CACHE.size >= MAX_CACHE_ENTRIES) {
+    const oldestKey = RESPONSE_CACHE.keys().next().value;
+    if (oldestKey) RESPONSE_CACHE.delete(oldestKey);
+  }
   RESPONSE_CACHE.set(cacheKey, { result: fallbackResult, timestamp: Date.now() });
   return fallbackResult;
 }
@@ -2068,7 +2192,9 @@ export async function transcribeAndChatAudio(
   const name = rawName && !["aspirant", "guest aspirant", "customer", "welcome", "guest"].includes(rawName.toLowerCase()) ? rawName : "";
 
   const normPref = preferredLang && preferredLang !== "auto" && preferredLang !== "" ? preferredLang.split("-")[0].toLowerCase() : "";
+  const normCtx = contextLang && contextLang !== "auto" && contextLang !== "" ? contextLang.split("-")[0].toLowerCase() : "";
   const forcedLangObj = normPref ? (LANGUAGE_REGISTRY[normPref] || null) : null;
+  const ctxLangObj = normCtx && normCtx !== "en" ? (LANGUAGE_REGISTRY[normCtx] || null) : null;
 
   const recentHistory = (history || [])
     .slice(-6)
@@ -2086,8 +2212,10 @@ export async function transcribeAndChatAudio(
         };
 
         const langRule = forcedLangObj
-          ? `STRICT MANUAL LANGUAGE OVERRIDE: Reply 100% in ${forcedLangObj.name} (${forcedLangObj.code}) using its authentic native script even if the user spoke in English or another language.`
-          : `AUTO-DETECT (23 OFFICIAL LANGUAGES): Detect which of the 23 supported languages (English + 22 Indian languages) the user spoke and reply 100% in that EXACT SAME language using its authentic native script.`;
+          ? `STRICT MANUAL LANGUAGE OVERRIDE: Reply AND generate all "suggestions" 100% in ${forcedLangObj.name} (${forcedLangObj.code}) using its authentic native script even if the user spoke in English or another language.`
+          : ctxLangObj
+            ? `AUTO-DETECT WITH CONVERSATION CONTINUITY (23 OFFICIAL LANGUAGES): Detect which of the 23 supported languages (English + 22 Indian languages) the user spoke and reply (plus generate all "suggestions") 100% in that EXACT SAME language using its authentic native script. Active conversation language is ${ctxLangObj.name} (${ctxLangObj.code}): if the spoken audio is in ${ctxLangObj.name} OR is a short/ambiguous follow-up phrase, keep replying strictly in ${ctxLangObj.name}; ONLY switch languages if the speaker clearly spoke a different language.`
+            : `AUTO-DETECT (23 OFFICIAL LANGUAGES): Detect which of the 23 supported languages (English + 22 Indian languages) the user spoke and reply (plus generate all "suggestions") 100% in that EXACT SAME language using its authentic native script.`;
 
         const promptText = `Listen to the user's voice audio carefully.
 You are SRM LEXA, the official AI Assistant for SRMIST Vadapalani Campus & CSE (Emerging Technologies).
@@ -2096,8 +2224,9 @@ ${recentHistory ? `\nCONVERSATION HISTORY:\n${recentHistory}\n` : ""}
 
 1. Transcribe the spoken words verbatim into their authentic native script.
 2. ${langRule}
-3. Scope & Guardrails: Answer thoroughly like ChatGPT for anything on SRMIST Vadapalani Campus, CSE (ETECH), or campus distance/metro/travel. Politely decline inappropriate/harmful requests. For unrelated out-of-scope topics, politely direct the user to the Admission Desk (044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in).
-4. User Name: ${name ? name : "(No name entered)"}. Greeting Rule: Use "Welcome ${name}!" if name is given, or "Welcome!" if no name is entered.
+3. Both "reply" AND every item inside "suggestions" MUST be written in that exact same target language (never output English suggestions when replying in a regional language).
+4. Scope & Guardrails: Answer thoroughly like ChatGPT for anything on SRMIST Vadapalani Campus, CSE (ETECH), or campus distance/metro/travel. Politely decline inappropriate/harmful requests. For unrelated out-of-scope topics, politely direct the user to the Admission Desk (044 4396 9956 / 9966, +91 78239 41999, admissions.vdp@srmist.edu.in).
+5. User Name: ${name ? name : "(No name entered)"}. Greeting Rule: Use "Welcome ${name}!" if name is given, or "Welcome!" if no name is entered.
 Return strictly a valid JSON object:
 {
   "text": "Verbatim transcribed speech in authentic script",
@@ -2108,7 +2237,7 @@ Return strictly a valid JSON object:
   "detected_language": "${forcedLangObj ? forcedLangObj.shortCode : "2-3 letter ISO code"}",
   "intent": "CSE ETECH Inquiry",
   "sentiment": "Positive",
-  "suggestions": ["Follow-up question 1", "Follow-up question 2", "Follow-up question 3"]
+  "suggestions": ["Follow-up question 1 strictly in target language", "Follow-up question 2 strictly in target language", "Follow-up question 3 strictly in target language"]
 }`;
 
         const response = await ai.models.generateContent({
@@ -2127,22 +2256,37 @@ Return strictly a valid JSON object:
         if (txt) {
           const parsed = JSON.parse(txt);
           if (parsed.text && parsed.reply) {
-            const finalReg = forcedLangObj || LANGUAGE_REGISTRY[parsed.detected_language] || detectLanguageHeuristic(parsed.reply);
-            let replyStr = sanitizeReply(parsed.reply, parsed.text);
-            if (forcedLangObj && forcedLangObj.shortCode !== "en" && detectLanguageHeuristic(replyStr).shortCode === "en") {
-              const tr = await translateText(replyStr, forcedLangObj.shortCode);
-              if (tr?.text) replyStr = tr.text;
-            }
+            const spokenText = parsed.text.trim();
+            const transcriptDet = detectLanguageHeuristic(spokenText);
+            const parsedLangReg = LANGUAGE_REGISTRY[parsed.detected_language] || null;
+            const resolvedTargetCode = resolveActiveTargetLang(
+              spokenText,
+              transcriptDet.shortCode !== "en" ? transcriptDet : (parsedLangReg || detectLanguageHeuristic(parsed.reply)),
+              normPref,
+              normCtx
+            );
+            const finalReg = forcedLangObj || LANGUAGE_REGISTRY[resolvedTargetCode] || parsedLangReg || detectLanguageHeuristic(parsed.reply);
+            let replyStr = sanitizeReply(parsed.reply, spokenText);
+            const rawSuggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
+
+            const [enforcedReply, enforcedSuggestions] = await Promise.all([
+              finalReg.shortCode !== "en" && needsRegionalTranslation(replyStr, finalReg.shortCode)
+                ? translateText(replyStr, finalReg.shortCode).then((tr) => (tr?.text ? tr.text : replyStr)).catch(() => replyStr)
+                : Promise.resolve(replyStr),
+              ensureSuggestionsInLang(rawSuggestions, finalReg.shortCode),
+            ]);
+            replyStr = enforcedReply;
+
             return {
               reply: replyStr,
               translation: parsed.translation || replyStr,
               language: finalReg.name,
               lang_code: finalReg.code,
               detected_language: finalReg.shortCode,
-              user_query_native: parsed.text.trim(),
+              user_query_native: spokenText,
               intent: parsed.intent || "CSE ETECH Admissions",
               sentiment: parsed.sentiment || "Positive",
-              suggestions: Array.isArray(parsed.suggestions) ? parsed.suggestions : [],
+              suggestions: enforcedSuggestions,
               latencyMs: 650,
               cached: false,
             };

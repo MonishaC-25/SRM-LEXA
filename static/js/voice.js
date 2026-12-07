@@ -625,6 +625,13 @@
   }
 
   const BROWSER_SPEECH_LIMITED_LANGS = new Set(["brx", "doi", "ks", "kok", "mai", "mni", "sa", "sat", "sd", "as", "or"]);
+  const SHORT_TO_BCP47 = {
+    en: "en-US", as: "as-IN", bn: "bn-IN", brx: "brx-IN", doi: "doi-IN",
+    gu: "gu-IN", hi: "hi-IN", kn: "kn-IN", ks: "ks-IN", kok: "kok-IN",
+    mai: "mai-IN", ml: "ml-IN", mni: "mni-IN", mr: "mr-IN", ne: "ne-NP",
+    or: "or-IN", pa: "pa-IN", sa: "sa-IN", sat: "sat-IN", sd: "sd-IN",
+    ta: "ta-IN", te: "te-IN", ur: "ur-PK"
+  };
 
   window.startVoiceRecognition = function () {
     if (isListening || isRecording) return;
@@ -645,7 +652,9 @@
     // Use Web Speech API for fast manual language streaming or when server audio fallback isn't active
     if (recognition) {
       try {
-        recognition.lang = preferred || (navigator.language || "en-IN");
+        const ctxShort = (window.voxActiveContextLang || "").split("-")[0].toLowerCase();
+        const ctxBcp47 = SHORT_TO_BCP47[ctxShort] || "";
+        recognition.lang = preferred || ctxBcp47 || (navigator.language || "en-IN");
         recognition.start();
         return;
       } catch (err) {
