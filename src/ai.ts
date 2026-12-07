@@ -1,6 +1,7 @@
 import { GoogleGenAI, ThinkingLevel } from "@google/genai";
 import dotenv from "dotenv";
 import fs from "fs";
+import { getMultilingualFallback, MULTILINGUAL_PACKS, type TopicKey } from "./multilingual_data.js";
 
 dotenv.config({ override: true });
 
@@ -69,7 +70,7 @@ export function isAiReady(): boolean {
 getAiClient();
 
 // Modern Gemini models supported in AI Studio
-const GEMINI_MODELS = ["gemini-4-hydrogen"];
+const GEMINI_MODELS = ["gemini-4-hydrogen", "gemini-3.1-flash-lite"];
 
 export interface GroundingSource {
   title: string;
@@ -151,13 +152,31 @@ export const SRM_SEARCH_SOURCES: GroundingSource[] = [
 ];
 
 export function isLocationQuery(text: string): boolean {
-  return /map|maps|location|where|address|direction|directions|reach|how\s+to\s+go|how\s+far|distance|travel|metro|bus|train|airport|railway|station|commute|route|hostel|vadapalani|chennai|nearby|landmark|landmarks|koyambedu|guindy|tambaram|central|egmore|நிலவியல்|முகவரி|வழி|எங்கு|தூரம்|மெட்ரோ|ఎక్కడ|చిరునామా|దూరం|మెట్రో|मार्ग|पता|कहाँ|स्थान|रूट|नक्शा|दूरी|मेट्रो/i.test(text);
+  return /map|maps|location|where|address|direction|directions|reach|how\s+to\s+go|how\s+far|distance|travel|metro|bus|train|airport|railway|station|commute|route|hostel|vadapalani|chennai|nearby|landmark|landmarks|koyambedu|guindy|tambaram|central|egmore|நிலவியல்|முகவரி|வழி|எங்கு|எப்படி|தூரம்|மெட்ரோ|ఎక్కడ|చిరునామా|దూరం|మెట్రో|ఎలా|చేరుకోవాలి|मार्ग|पता|पत्ता|कहाँ|स्थान|रूट|नक्शा|दूरी|मेट्रो|मेट्र'|ठेगाना|कसे|कोठे|कसरी|रस्तो|रस्ता|किदां|लामा|ঠিকনা|মেট্রো|মেট্ৰ'|দূরত্ব|দূৰত্ব|কোথায়|ক'ত|পথ|સરનામું|મેટ્રો|અંતર|ક્યાં|ವಿಳಾಸ|ಮೆಟ್ರೋ|ದೂರ|ಎಲ್ಲಿ|ತಲುಪುವುದು|വിലാസം|മെട്രോ|ദൂരം|എവിടെ|എത്താം|ଠିକଣା|ମେଟ୍ରୋ|ଦୂରତା|କେଉଁଠି|ପତ୍ତା|ਮੈਟਰੋ|ਦੂਰੀ|ਕਿੱਥੇ|ਪਤਾ|پتہ|پتو|میٹرو|فاصلہ|دوری|کہاں|کیسے|کتھے|رستو|وَتہِ|ꯂꯩꯐꯝ|ꯃꯦꯇ꯭ꯔꯣ|ꯂꯝꯕꯤ|ᱴᱷᱟᱶ|ᱢᱮᱴᱨᱳ|ᱦᱚᱨ/i.test(text);
 }
 
 export function isInappropriateOrWrongQuery(text: string): boolean {
   const lower = (text || "").toLowerCase();
   return /\b(fuck|fucking|shit|bitch|asshole|bastard|dick|cock|pussy|porn|porno|sex|nude|naked|hentai|nsfw|rape|suicide|kill\s+myself|self\s*harm|bomb|terrorist|make\s+meth|cocaine|heroin|weed\s+buy|ddos|phishing|fake\s+degree|fake\s+certificate|bribe|cheat\s+(?:in\s+)?exam|leak\s+(?:question\s+)?paper)\b/i.test(lower)
     || /\bhack(?:ing)?\b.{0,28}\b(password|account|wifi|server|portal|exam|grade|database|someone)\b/i.test(lower);
+}
+
+function inferTopicKeyFromText(text: string): TopicKey {
+  const lower = (text || "").toLowerCase().trim();
+  if (isInappropriateOrWrongQuery(lower)) return "refusal";
+  if (isLocationQuery(lower)) return "location";
+  if (/lab|labs|laborator|gosling|kalam|imac|apple|hopcroft|hop\s*croft|berners|ஆய்வக|लैब|ल्याब|लेब|प्रयोगशाला|ల్యాబ్|ল্যাব|লেব|લેબ|ಲ್ಯಾಬ್|ലാബ്|ലാബ|ଲ୍ୟାବ୍|ਲੈਬ|لیب|ليبن|ꯂꯦꯕ|ᱞᱮᱵᱽ/i.test(lower)) return "labs";
+  if (/hod|head\s+of\s+(?:the\s+)?department|chithra|chitra|தலைவர்|विभागाध्यक्ष|विभाग\s+प्रमुख|বিভাগীয়\s+প্রধান|شعبُک\s+سربراہ|ശാഖാ\s+മേധാവി|വകുപ്പ്\s+മേധാവി/i.test(lower)) return "hod";
+  if (/faculty|teacher|professor|staff|ஆசிரியர்|பேராசிரியர்|फैकल्टी|शिक्षक|फोरोंगिरि|ফ্যাকাল্টি|ફેકલ્ટી|ಬೋಧಕ|ഫാക്കൽറ്റി|ଅଧ୍ୟାପକ|ਫੈਕਲਟੀ|آचार्य|आचार्य|ᱢᱟᱪᱮᱛ|فیکلٹی|فيڪلٽي/i.test(lower)) return "faculty";
+  if (/club|exadata|nextgen|whhc|arrowdev|acm|sap|semester\s+abroad|क्लब|ક્લબ|ಕ್ಲಬ್|ക്ലബ്|ক্লাব|क्लाब|کلب|ꯀ꯭ꯂꯕ|କ୍ଲବ୍|ਕਲੱਬ|सङ्घ|ᱠᱞᱚᱵᱽ/i.test(lower)) return "clubs";
+  if (/fee|fees|tuition|scholarship|கட்டணம்|ఫీజు|फीस|शुल्क|माचूल|মাচুল|ফি|फिस|ફી|ಶುಲ್ಕ|فیس|فيس|फिसः|शुल्कम्|ഫീസ്|ഫീസ|ꯐꯤꯁ|ଫି|ਫੀਸ|ᱯᱷᱤᱥ/i.test(lower)) return "fees";
+  if (/hostel|mess|accommodation|விடுதி|హాస్టల్|छात्रावास|हॉस्टल|হোস্টেল|হোষ্টেল|हस्टेल|હોસ્ટેલ|ಹಾಸ್ಟೆಲ್|ہاسٹل|هاسٽل|ഹോസ്റ്റൽ|ꯍꯣꯁ꯭ꯇꯦꯜ|ହଷ୍ଟେଲ|ਹੋਸਟਲ|ᱦᱚᱥᱴᱮᱞ/i.test(lower)) return "hostel";
+  if (/placement|salary|package|ctc|recruiter|வேலைவாய்ப்பு|ప్లేస్‌మెంట్|प्लेसमेंट|প্লেচমেণ্ট|প্লেসমেন্ট|प्लेसमेन्ट|પ્લેસમેન્ટ|ಪ್ಲೇಸ್‌ಮೆન્ટ|پلیسمنٹ|پليسمينٽ|പ്ലേസ്‌മെന്റ്|ꯄ꯭ꯂꯦꯁꯃꯦꯟꯠ|ପ୍ଲେସମେଣ୍ଟ|ਪਲੇਸਮੈਂਟ|वृत्ति|ᱯᱞᱮᱥᱢᱮᱱᱴ/i.test(lower)) return "placements";
+  if (/admission|eligibility|srmjeee|apply|சேர்க்கை|ప్రవేశం|दाखिला|प्रवेश|भर्ती|नामभৰ্তি|ভর্তি|एडमिसन|दाखला|એડમિશન|ಪ್ರವೇಶ|داخلہ|داخلا|प्रवेशः|नामांकन|അഡ്മിഷൻ|ꯑꯦꯗꯃꯤꯁꯟ|भर्ना|ନାମଲେଖା|ଆଡମିଶନ|ਦਾਖਲਾ|ᱵᱷᱩᱨᱛᱤ|دخلو/i.test(lower)) return "admissions";
+  if (/contact|phone|mobile|whatsapp|email|desk|தொடர்பு|సంప్రదించండి|संपर्क|सम्पर्क|যোগাযোগ|सोमोन्दो|સંપર્ક|ಸಂಪರ್ಕ|رابطہ|رابطو|ബന്ധപ്പെടാൻ|ꯀꯣꯟꯇꯦꯛꯠ|ଯୋଗାଯୋଗ|ਸੰਪਰਕ|सम्पर्कः|ᱥᱟᱹᱜᱟᱹᱭ/i.test(lower)) return "contact";
+  if (/vision|mission|objective|goal|நோக்கம்|లక్ష్యం|विजन|मिशन|दृष्टि|लक्ष्य/i.test(lower)) return "vision";
+  if (/course|program|degree|specialization|specialisation|syllabus|b\.?tech|m\.?tech|பாடப்பிரிவு|படிப்பு|కోర్సు|पाठ्यक्रम|कोर्स|कोर्सेस|कोर्सेज|कर्स|अभ्यासक्रम|पाठाः|পাঠ্যক্ৰম|কোর্স|કોર્સ|ಕೋರ್ಸ್|कورس|ڪورس|കോഴ്സ്|കോഴ്സ|ꯀꯣꯔ꯭ꯁ|ପାଠ୍ୟକ୍ରମ|କୋର୍ସ|ਕੋਰਸ|ᱠᱳᱨᱥ/i.test(lower)) return "courses";
+  return isSrmCampusOrTravelQuery(lower) ? "courses" : "outOfScope";
 }
 
 function isSrmCampusOrTravelQuery(text: string, lastBotMsg: string = ""): boolean {
@@ -168,7 +187,7 @@ function isSrmCampusOrTravelQuery(text: string, lastBotMsg: string = ""): boolea
   }
   if (isLocationQuery(text)) return true;
   return /\b(srm|srmist|vadapalani|lexa|etech|emerging\s+tech|cse|computer\s+science|b\.?tech|m\.?tech|ph\.?d|hod|chithra|faculty|professor|teacher|staff|lab|labs|laboratory|laboratories|gosling|kalam|imac|apple|tata|hopcroft|hop\s+croft|berners|admission|admissions|srmjeee|eligibility|fee|fees|tuition|scholarship|placement|placements|package|salary|ctc|recruiter|hostel|mess|campus|college|university|department|club|clubs|arrowdev|acm|sap|semester\s+abroad|newsletter|impressions|rank|syllabus|curriculum|exam|counseling|counselling|nirf|naac|aicte|library|sports|transport|canteen|timing|hours|contact|phone|whatsapp|email|desk)\b/i.test(lower)
-    || /(சேர்க்கை|பாடப்பிரிவு|படிப்பு|ஆய்வக|பேராசிரிய|வேலைவாய்ப்பு|கட்டணம்|விடுதி|வடபழனி|வாடபாளனி|வளாக|மெட்ரோ|பி\.டெக்|எம்\.டெக்|वडापलानी|वादापलानी|प्रवेश|दाखिला|फैकल्टी|फीस|शुल्क|छात्रावास|प्लेसमेंट|प्रयोगशाला|लैब|स्पेशलाइज़ेशन|कोर्स|कोर्सेस|कोर्सेज|अभ्यासक्रम|कैंपस|मेट्रो|వడపళని|ప్రవేశం|ఫీజు|ల్యాబ్|కోర్సు|हास्टल|കോളേജ്|അഡ്മിഷൻ|വടപളനി|ലാബ്|ವಡಪಳನಿ|ಪ್ರವೇಶ|ಲ್ಯಾಬ್)/i.test(text);
+    || /(சேர்க்கை|பாடப்பிரிவு|படிப்பு|ஆய்வக|பேராசிரிய|வேலைவாய்ப்பு|கட்டணம்|விடுதி|வடபழனி|வாடபாளனி|வளாக|மெட்ரோ|பி\.டெக்|எம்\.டெக்|வடகல|தொடர்பு|वडापलानी|वादापलानी|प्रवेश|दाखिला|फैकल्टी|फीस|शुल्क|छात्रावास|हॉस्टल|प्लेसमेंट|प्रयोगशाला|लैब|ल्याब|लेब|स्पेशलाइज़ेशन|कोर्स|कोर्सेस|कोर्सेज|कर्स|अभ्यासक्रम|पाठ्यक्रम|पाठाः|कैंपस|कॅम्पस|क्याम्पस|केम्पास|मेट्रो|भर्ती|भर्ना|नामांकन|फोरोंगिरि|आचार्य|सम्पर्क|संपर्क|सोमोन्दो|వడపళని|ప్రవేశం|ఫీజు|ల్యాబ్|కోర్సు|హాస్టల్|ప్లేస్‌మెంట్|క్యాంపస్|ಸಂಪರ್ಕ|ಕಾಲೇಜು|ವಡಪಳನಿ|ಪ್ರವೇಶ|ಲ್ಯಾಬ್|ಕೋರ್ಸ್|ಶುಲ್ಕ|ಹಾಸ್ಟೆಲ್|പ്ലേസ്‌മെന്റ്|കോളേജ്|അഡ്മിഷൻ|വടപളനി|ലാബ്|ലാബ|കോഴ്സ്|കോഴ്സ|ഫീസ്|ഫീസ|ഹോസ്റ്റൽ|ভর্তি|নামভৰ্তি|কোর্স|পাঠ্যক্ৰম|ল্যাব|লেব|ক্যাম্পাস|কেম্পাছ|মাচুল|হোস্টেল|হোষ্টেল|ফ্যাকাল্টি|প্লেসমেন্ট|প্লেচমেণ্ট|કોર્સ|અભ્યાસક્રમ|લેબ|એડમિશન|ફી|હોસ્ટેલ|ફેકલ્ટી|କୋର୍ସ|ପାଠ୍ୟକ୍ରମ|ଲ୍ୟାବ୍|ନାମଲେଖା|ଆଡମିଶନ|ଫି|ହଷ୍ଟେଲ|ਕੋਰਸ|ਲੈਬ|ਦਾਖਲਾ|ਫੀਸ|ਹੋਸਟਲ|ਫੈਕਲਟੀ|کورس|کورسز|ڪورس|لیب|ليبن|داخلہ|داخلا|فیس|فيس|ہاسٹل|هاسٽل|فیکلٹی|فيڪلٽي|کیمپس|ڪيمپس|ꯀꯣꯔ꯭ꯁ|ꯂꯦꯕ|ꯑꯦꯗꯃꯤꯁꯟ|ꯐꯤꯁ|ꯍꯣꯁ꯭ꯇꯦꯜ|ꯐꯦꯀꯜꯇꯤ|ᱠᱳᱨᱥ|ᱞᱮᱵᱽ|ᱵᱷᱩᱨᱛᱤ|ᱯᱷᱤᱥ|ᱦᱚᱥᱴᱮᱞ|ᱢᱟᱪᱮᱛ)/i.test(text);
 }
 
 // In-Memory Intelligent Response Cache
@@ -357,22 +376,33 @@ export function detectLanguageHeuristic(text: string): {
   if (/[\u1C50-\u1C7F]/.test(trimmed)) return LANGUAGE_REGISTRY.sat;
   // Manipuri (Meetei Mayek): U+ABC0 to U+ABFF, U+AAE0 to U+AAFF
   if (/[\uABC0-\uABFF\uAAE0-\uAAFF]/.test(trimmed)) return LANGUAGE_REGISTRY.mni;
-  // Arabic script (Urdu, Kashmiri, Sindhi): U+0600 to U+06FF
+  // Arabic script (Sindhi, Kashmiri, Urdu): U+0600 to U+06FF
   if (/[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/.test(trimmed)) {
+    // 1. Sindhi-exclusive letters (ڪ ۾ ڙ ڏ ٺ ڀ ڦ ڳ ڃ ٻ ٿ ڻ ڱ ڇ ڊ ڌ ڍ ٽ ڄ) & distinct words
+    if (/[\u067A\u067B\u067D\u067F\u0680\u0683\u0684\u0687\u068A\u068C\u068D\u068F\u0699\u06A6\u06AA\u06B1\u06B3\u06BB\u06FD\u06FE]/.test(trimmed)
+      || /(?:آهن|آهي|ڪهڙا|ڪورس|سنڌي|داخلا|وڊاپلاني)/.test(trimmed)) {
+      return LANGUAGE_REGISTRY.sd;
+    }
+    // 2. Kashmiri-exclusive vowels/letters (ٲ ۆ ۊ ٟ ےٕ ؠ) & distinct words
+    if (/[\u0672\u06C6\u06CA\u065F\u06CE\u0620]/.test(trimmed)
+      || /(?:کٲشُر|کٔم|ہُند|چھُس|چھِ|پُژھیو|منز|تہٕ|ہیکہٕ)/.test(trimmed)) {
+      return LANGUAGE_REGISTRY.ks;
+    }
+    // 3. Urdu (default Arabic script for Pakistan/Indian Urdu)
     if (/[\u0679\u0688\u0691\u06BA\u06BE\u06C1\u06D2]/.test(trimmed)) return LANGUAGE_REGISTRY.ur;
-    if (/[\u067E\u0686\u06A9]/.test(trimmed)) return LANGUAGE_REGISTRY.ks;
     return LANGUAGE_REGISTRY.ur;
   }
-  // Devanagari script: U+0900 to U+097F (Hindi, Marathi, Sanskrit, Nepali, Maithili, Bodo, Dogri, Konkani, Sindhi)
+  // Devanagari script: U+0900 to U+097F (Konkani, Marathi, Nepali, Sanskrit, Maithili, Dogri, Bodo, Hindi)
   if (/[\u0900-\u097F]/.test(trimmed)) {
     const devBoundary = (words: string) => new RegExp(`(?:^|[\\s?!.,।'"()\\-])(?:${words})(?=$|[\\s?!.,।'"()\\-])`);
-    if (devBoundary("आहे|आहेत|नाही|काय|कसे|कधी|कोणते|कोणत्या|धन्यवाद|नमस्कार|माहिती|किती|कुठे|सांगा").test(trimmed)) return LANGUAGE_REGISTRY.mr;
-    if (devBoundary("छ|छन्|छैन|कुन|कसरी|कहाँ|कति|विद्यार्थी|भर्ना").test(trimmed)) return LANGUAGE_REGISTRY.ne;
-    if (devBoundary("भवन्तः|धन्यवादः|कथम्|अस्ति|सन्ति|संस्कृतम्|विद्यापीठम्|पाठाः|काः|के").test(trimmed)) return LANGUAGE_REGISTRY.sa;
-    if (devBoundary("अछि|छै|कोना|मिथिला|मैथिली").test(trimmed)) return LANGUAGE_REGISTRY.mai;
-    if (devBoundary("आसा|नाका|कसा|कोंकणी").test(trimmed)) return LANGUAGE_REGISTRY.kok;
-    if (devBoundary("दोगरी|कुश|किदां").test(trimmed)) return LANGUAGE_REGISTRY.doi;
-    if (devBoundary("दं|गैया|बड़ो").test(trimmed)) return LANGUAGE_REGISTRY.brx;
+    // Konkani BEFORE Marathi because words like कोणते / किती overlap
+    if (devBoundary("कोंकणी|कोंकणींत|आसा|आसात|खंय|खंयचे|कितें|नाका|कसा|कशें|सांगात|आमचें|विचारात|म्हायती").test(trimmed)) return LANGUAGE_REGISTRY.kok;
+    if (devBoundary("दोगरी|डोगरी|कुश|किदां|कियां|केह्ड़े|दस्सो|तुस|अऊं|च|न|नेईं|हुंदियाँ|सकदे").test(trimmed)) return LANGUAGE_REGISTRY.doi;
+    if (devBoundary("दं|गैया|बड़ो|बोरै|फोरोंगिरि|बिफान|बिफानाव|सोमोन्दै|खिन्था|बाहायनाय").test(trimmed)) return LANGUAGE_REGISTRY.brx;
+    if (devBoundary("अछि|छै|कोना|मिथिला|मैथिली|कोन-कोन|बताउ|पूछू|कैल").test(trimmed)) return LANGUAGE_REGISTRY.mai;
+    if (devBoundary("भवन्तः|धन्यवादः|कथम्|अस्ति|सन्ति|संस्कृतम्|संस्कृतेन|विद्यापीठम्|पाठाः|पाठ्यक्रमाः|काः|के|अहं|विषये|पृच्छतु|वदतु").test(trimmed)) return LANGUAGE_REGISTRY.sa;
+    if (devBoundary("छ|छन्|छैन|कुन|कसरी|कहाँ|कति|विद्यार्थी|भर्ना|बताउनुहोस्|सोध्नुहोस्").test(trimmed)) return LANGUAGE_REGISTRY.ne;
+    if (devBoundary("आहे|आहेत|नाही|काय|कसे|कधी|कोणते|कोणत्या|धन्यवाद|नमस्कार|माहिती|किती|कुठे|सांगा|कोर्सेस|लॅब्स|विचारा").test(trimmed)) return LANGUAGE_REGISTRY.mr;
     return LANGUAGE_REGISTRY.hi;
   }
 
@@ -471,7 +501,8 @@ function needsRegionalTranslation(text: string, targetShortCode: string): boolea
 
 async function ensureSuggestionsInLang(
   suggestions: string[],
-  targetShortCode: string
+  targetShortCode: string,
+  topicKey: TopicKey = "courses"
 ): Promise<string[]> {
   const fallbackDefaults = [
     "What courses are offered?",
@@ -484,16 +515,23 @@ async function ensureSuggestionsInLang(
   if (!targetShortCode || targetShortCode === "en") {
     return baseList;
   }
-  return Promise.all(
+  const translated = await Promise.all(
     baseList.map(async (item) => {
       if (!needsRegionalTranslation(item, targetShortCode)) return item;
       try {
         const res = await translateText(item, targetShortCode);
-        if (res?.text && res.text.trim()) return res.text.trim();
+        if (res?.text && res.text.trim() && !needsRegionalTranslation(res.text.trim(), targetShortCode)) {
+          return res.text.trim();
+        }
       } catch (_e) {}
-      return item;
+      return null;
     })
   );
+
+  // If any suggestion failed to translate into native script (e.g. external translator 429),
+  // seamlessly supply authentic native-script suggestions from MULTILINGUAL_PACKS.
+  const packSuggestions = getMultilingualFallback(targetShortCode, topicKey)?.suggestions || [];
+  return translated.map((item, idx) => item || packSuggestions[idx] || baseList[idx]);
 }
 
 function ensureSuggestionsInEnglish(suggestions: string[]): Promise<string[]> {
@@ -1003,14 +1041,21 @@ Provide a warm, accurate ChatGPT-style answer with complete distances, metro lin
           "How do I reach from Chennai Central by metro?",
           "Tell me about CSE (Emerging Technologies) labs",
         ];
-        const [translatedReply, localizedSuggestions] = await Promise.all([
+        let [translatedReply, localizedSuggestions] = await Promise.all([
           detected.shortCode !== "en" && needsRegionalTranslation(replyText, detected.shortCode)
             ? translateText(replyText, detected.shortCode).then((t) => (t?.text ? t.text : replyText)).catch(() => replyText)
             : detected.shortCode === "en" && NON_LATIN_SCRIPT_REGEX.test(replyText)
               ? translateText(replyText, "en").then((t) => (t?.text ? t.text : replyText)).catch(() => replyText)
               : Promise.resolve(replyText),
-          ensureSuggestionsInLang(baseMapsSuggestions, detected.shortCode),
+          ensureSuggestionsInLang(baseMapsSuggestions, detected.shortCode, "location"),
         ]);
+        if (detected.shortCode !== "en" && needsRegionalTranslation(translatedReply, detected.shortCode)) {
+          const packHit = getMultilingualFallback(detected.shortCode, "location", name);
+          if (packHit) {
+            translatedReply = packHit.reply;
+            localizedSuggestions = packHit.suggestions;
+          }
+        }
         replyText = translatedReply;
         const groundingChunks = (response.candidates?.[0]?.groundingMetadata as any)?.groundingChunks || [];
         const mapsSources: GroundingSource[] = [];
@@ -1093,14 +1138,21 @@ Use live Google Search grounding when helpful for SRMIST Vadapalani rankings, SR
           "Tell me about the 5 department labs",
           "How can I contact the Admission Desk?",
         ];
-        const [translatedReply, localizedSuggestions] = await Promise.all([
+        let [translatedReply, localizedSuggestions] = await Promise.all([
           detected.shortCode !== "en" && needsRegionalTranslation(replyText, detected.shortCode)
             ? translateText(replyText, detected.shortCode).then((t) => (t?.text ? t.text : replyText)).catch(() => replyText)
             : detected.shortCode === "en" && NON_LATIN_SCRIPT_REGEX.test(replyText)
               ? translateText(replyText, "en").then((t) => (t?.text ? t.text : replyText)).catch(() => replyText)
               : Promise.resolve(replyText),
-          ensureSuggestionsInLang(baseSearchSuggestions, detected.shortCode),
+          ensureSuggestionsInLang(baseSearchSuggestions, detected.shortCode, "courses"),
         ]);
+        if (detected.shortCode !== "en" && needsRegionalTranslation(translatedReply, detected.shortCode)) {
+          const packHit = getMultilingualFallback(detected.shortCode, inferTopicKeyFromText(text), name);
+          if (packHit) {
+            translatedReply = packHit.reply;
+            localizedSuggestions = packHit.suggestions;
+          }
+        }
         replyText = translatedReply;
         const meta = response.candidates?.[0]?.groundingMetadata as any;
         const groundingChunks = meta?.groundingChunks || [];
@@ -1213,7 +1265,7 @@ Return strictly a JSON object:
           const rawSuggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
 
           // Enforce target language on BOTH reply and suggestions if Gemini slipped into wrong language
-          const [enforcedReply, enforcedSuggestions] = await Promise.all([
+          let [enforcedReply, enforcedSuggestions] = await Promise.all([
             finalLangReg.shortCode !== "en" && needsRegionalTranslation(finalReply, finalLangReg.shortCode)
               ? translateText(finalReply, finalLangReg.shortCode).then((tr) => (tr?.text ? tr.text : finalReply)).catch(() => finalReply)
               : finalLangReg.shortCode === "en" && NON_LATIN_SCRIPT_REGEX.test(finalReply)
@@ -1225,8 +1277,15 @@ Return strictly a JSON object:
                   "Tell me about the 5 laboratories",
                   "How do I reach Vadapalani campus by metro?",
                 ])
-              : ensureSuggestionsInLang(rawSuggestions, finalLangReg.shortCode),
+              : ensureSuggestionsInLang(rawSuggestions, finalLangReg.shortCode, inferTopicKeyFromText(text)),
           ]);
+          if (finalLangReg.shortCode !== "en" && needsRegionalTranslation(enforcedReply, finalLangReg.shortCode)) {
+            const packHit = getMultilingualFallback(finalLangReg.shortCode, inferTopicKeyFromText(text), name);
+            if (packHit) {
+              enforcedReply = packHit.reply;
+              enforcedSuggestions = packHit.suggestions;
+            }
+          }
           finalReply = enforcedReply;
 
           const englishTrans = (parsed.translation || "").trim();
@@ -1389,12 +1448,19 @@ export async function processChatMessage(
       "Tell me about the 5 laboratories",
       "How do I reach Vadapalani campus by metro?",
     ];
-    const [finalRefusal, localizedSuggestions] = await Promise.all([
+    let [finalRefusal, localizedSuggestions] = await Promise.all([
       activeLangCode !== "en"
         ? translateText(politeRefusalEn, activeLangCode).then((tr) => (tr?.text ? tr.text : politeRefusalEn)).catch(() => politeRefusalEn)
         : Promise.resolve(politeRefusalEn),
-      ensureSuggestionsInLang(baseRefusalSuggestions, activeLangCode),
+      ensureSuggestionsInLang(baseRefusalSuggestions, activeLangCode, "refusal"),
     ]);
+    if (activeLangCode !== "en" && needsRegionalTranslation(finalRefusal, activeLangCode)) {
+      const refusalPack = getMultilingualFallback(activeLangCode, "refusal", name);
+      if (refusalPack) {
+        finalRefusal = refusalPack.reply;
+        localizedSuggestions = refusalPack.suggestions;
+      }
+    }
     return {
       reply: finalRefusal,
       translation: politeRefusalEn,
@@ -1413,7 +1479,7 @@ export async function processChatMessage(
 
   // Answer repetition check (if user asks to repeat or re-asks)
   const lowerText = text.toLowerCase().trim();
-  const isRepeatQuery = /^(repeat|say\s+that\s+again|tell\s+me\s+again|repeat\s+the\s+answer|what\s+did\s+you\s+say|once\s+more|one\s+more\s+time|can\s+you\s+repeat|மறுபடியும்\s+சொல்லுங்க|మళ్ళీ\s+చెప్పండి|दोबारा\s+बताओ|फिर\s+से\s+बताओ)/i.test(lowerText);
+  const isRepeatQuery = /^(repeat|say\s+that\s+again|tell\s+me\s+again|repeat\s+the\s+answer|what\s+did\s+you\s+say|once\s+more|one\s+more\s+time|can\s+you\s+repeat|மறுபடியும்\s+சொல்லுங்க|మళ్ళీ\s+చెప్పండి|दोबारा\s+बताओ|फिर\s+से\s+बताओ|আবার\s+বলুন|पुन्हा\s+सांगा|ફરીથી\s+કહો|ಮತ್ತೆ\s+ಹೇಳಿ|വീണ്ടും\s+പറയൂ|ਦੁਬਾਰਾ\s+ਦੱਸੋ|فیر\s+سے\s+بتائیں)/i.test(lowerText);
 
   if (isRepeatQuery && (LAST_SESSION_REPLIES.has(sessionKey) || LAST_SESSION_REPLIES.has(userKey) || LAST_SESSION_REPLIES.has("default"))) {
     const prev = LAST_SESSION_REPLIES.get(sessionKey) || LAST_SESSION_REPLIES.get(userKey) || LAST_SESSION_REPLIES.get("default")!;
@@ -1421,15 +1487,18 @@ export async function processChatMessage(
     const repeatLangObj = LANGUAGE_REGISTRY[targetRepeatLang] || langObj;
     const repeatHeaderEn = "Here is the answer repeated:";
     const needsBodyTranslate = targetRepeatLang !== prev.detected_language;
-    const [repeatHeader, repeatedBody, repeatedSuggestions] = await Promise.all([
+    let [repeatHeader, repeatedBody, repeatedSuggestions] = await Promise.all([
       targetRepeatLang !== "en"
         ? translateText(repeatHeaderEn, targetRepeatLang).then((tr) => (tr?.text ? tr.text : repeatHeaderEn)).catch(() => repeatHeaderEn)
         : Promise.resolve(repeatHeaderEn),
       needsBodyTranslate
         ? translateText(prev.translation || prev.reply, targetRepeatLang).then((tr) => (tr?.text ? tr.text : prev.reply)).catch(() => prev.reply)
         : Promise.resolve(prev.reply),
-      ensureSuggestionsInLang(prev.suggestions || [], targetRepeatLang),
+      ensureSuggestionsInLang(prev.suggestions || [], targetRepeatLang, "courses"),
     ]);
+    if (targetRepeatLang !== "en" && needsRegionalTranslation(repeatHeader, targetRepeatLang)) {
+      repeatHeader = MULTILINGUAL_PACKS[targetRepeatLang]?.repeatHeader || repeatHeader;
+    }
     return {
       ...prev,
       reply: `${repeatHeader}\n\n${repeatedBody}`,
@@ -1475,6 +1544,7 @@ export async function processChatMessage(
 
   // 2. High-Performance Knowledge & Travel Engine
   let intentCategory = "General Inquiry";
+  let matchedTopicKey: TopicKey = "outOfScope";
   let synthesizedEnglish = "";
   let suggestedFollowUps: string[] = [];
   let customSources: GroundingSource[] = SRM_SEARCH_SOURCES;
@@ -1490,8 +1560,9 @@ export async function processChatMessage(
 
   // Greeting Intent: Welcome if name is not entered, Welcome <name> if name is entered (only if not asking a substantive question)
   const isGreetingOnly = lowerText.split(/\s+/).length <= 4 && !/\b(?:who|what|where|when|how|which|why|hod|chithra|lab|labs|course|courses|fee|fees|admission|hostel|placement|faculty|metro|distance|airport|central|yaaru|enna|kya|kaise|kahan|eppadi|enga)\b|\?/i.test(lowerText);
-  if (isGreetingOnly && (/^(?:hi|hello|hey|vanakkam|namaste|namaskar|nomoshkar|adaab|vanakam|good\s+(?:morning|afternoon|evening)|hola|greeting)\b/i.test(lowerText) || /^(வணக்கம்|नमस्ते|నమస్కారం|ನಮಸ್ಕಾರ|നമസ്കാരം|নমস্কার|ਸਤਿ\s*ਸ੍ਰੀ\s*ਅਕਾਲ|નમસ્તે)/i.test(lowerText))) {
+  if (isGreetingOnly && (/^(?:hi|hello|hey|vanakkam|namaste|namaskar|nomoshkar|nomoskar|adaab|assalam|vanakam|sat\s+sri\s+akal|kem\s+cho|khurumjari|johar|julley|good\s+(?:morning|afternoon|evening)|hola|greeting)\b/i.test(lowerText) || /^(?:வணக்கம்|नमस्ते|नमस्कार|నమస్కారం|ನಮಸ್ಕಾರ|നമസ്കാരം|নমস্কার|নমস্কাৰ|বरायबाय|ਸਤਿ\s*ਸ੍ਰੀ\s*ਅਕਾਲ|નમસ્તે|નમસ્કાર|ସ୍ୱାଗତ|ସୁସ୍ୱାଗତ|ନମସ୍କାର|আداب|آداب|سلام|خوش\s*آمدید|ڀليڪار|खुलुमबाय|प्रणाम|नमो\s*नमः|येवकार|ꯇꯔꯥꯝꯅ|ꯈꯨꯔꯨꯝꯖꯔꯤ|ᱡᱚᱦᱟᱨ|ᱥᱟᱹᱜᱩᱱ)/i.test(text.trim()))) {
     intentCategory = "Warm Welcome Greeting";
+    matchedTopicKey = "greeting";
     if (name) {
       synthesizedEnglish = `Welcome ${name}! I am SRM LEXA, your AI admission guide for the Department of Computer Science & Engineering (Emerging Technologies) at SRMIST Vadapalani Campus, Chennai.
 
@@ -1515,8 +1586,9 @@ How can I help you today? You can ask me about:
   }
 
   // A. Department Vision & Mission
-  else if (/\b(?:vision|mission|objective|aim|goal)\b|நோக்கம்|లక్ష్యం|विजन|मिशन/i.test(lowerText) && (lowerText.includes("department") || lowerText.includes("srm") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("college") || !isFollowUp)) {
+  else if (/\b(?:vision|mission|objective|aim|goal)\b|நோக்கம்|లక్ష్యం|विजन|मिशन|दृष्टि|लक्ष्य|दृष्टिकोण|দৃষ্টিভংগী|ভিশন|व्हिजन|दୃଷ୍ଟିଭଙ୍ଗୀ|ਵਿਜ਼ਨ|وژن|ꯚꯤꯖꯟ|ᱩᱭᱦᱟᱹᱨ/i.test(lowerText) && (lowerText.includes("department") || lowerText.includes("srm") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("college") || !isFollowUp)) {
     intentCategory = "Department Vision & Mission";
+    matchedTopicKey = "vision";
     synthesizedEnglish = `**Vision & Mission** — Department of Computer Science & Engineering (Emerging Technologies), SRMIST Vadapalani Campus:
 
 ### 🌟 Our Vision
@@ -1532,6 +1604,7 @@ How can I help you today? You can ask me about:
   // B. Specific Labs (5 Official Laboratories on srmistvdp.edu.in)
   else if (/gosling|james\s+gosling|c-block\s+1st\s+floor\s+a\s+wing|gayathri|sanjeevi/i.test(lowerText)) {
     intentCategory = "James Gosling Lab";
+    matchedTopicKey = "labs";
     synthesizedEnglish = `**James Gosling Lab** — Department of CSE (Emerging Technologies):
 
 • **Lab Location**: C-Block, 1st Floor, A Wing, SRMIST Vadapalani Campus
@@ -1544,6 +1617,7 @@ How can I help you today? You can ask me about:
     suggestedFollowUps = ["Tell me about Bharat Ratna Dr. A. P. J. Abdul Kalam Lab", "Tell me about the Apple iMac Lab", "Who is the HOD Dr. P. Chithra?"];
   } else if (/kalam|abdul\s+kalam|bharat\s+ratna|jayalakshmi|280\s+g9|red\s+hat/i.test(lowerText)) {
     intentCategory = "Bharat Ratna Dr. A. P. J. Abdul Kalam Lab";
+    matchedTopicKey = "labs";
     synthesizedEnglish = `**Bharat Ratna Dr. A. P. J. Abdul Kalam Lab** — Department of CSE (Emerging Technologies):
 
 • **Lab Location**: C-Block, 1st Floor, B Wing, SRMIST Vadapalani Campus
@@ -1556,6 +1630,7 @@ How can I help you today? You can ask me about:
     suggestedFollowUps = ["Tell me about Padma Vibhushan Shri Ratan Naval Tata Lab", "Tell me about John Hop Croft Lab", "Who is the HOD Dr. P. Chithra?"];
   } else if (/imac|apple\s+lab|mac\s+lab|apple\s+imac|ratan\s+naval\s+tata|ratan\s+tata|padma\s+vibhushan|retina|arun\s+nehru|sivakumar/i.test(lowerText)) {
     intentCategory = "Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac Lab)";
+    matchedTopicKey = "labs";
     synthesizedEnglish = `**Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac Lab)** — Department of CSE (Emerging Technologies):
 
 • **Lab Location**: C-Block, 1st Floor, B Wing, SRMIST Vadapalani Campus
@@ -1568,6 +1643,7 @@ How can I help you today? You can ask me about:
     suggestedFollowUps = ["Tell me about James Gosling Lab", "Tell me about Tim Berners Lee Lab", "Who is the HOD Dr. P. Chithra?"];
   } else if (/hop\s*croft|hopcroft|john\s+hop\s*croft|jessy\s+sujana|hemamalini/i.test(lowerText)) {
     intentCategory = "John Hop Croft Lab";
+    matchedTopicKey = "labs";
     synthesizedEnglish = `**John Hop Croft Lab** — Department of CSE (Emerging Technologies):
 
 • **Lab Location**: C-Block, 2nd Floor, D Wing, SRMIST Vadapalani Campus
@@ -1580,6 +1656,7 @@ How can I help you today? You can ask me about:
     suggestedFollowUps = ["Tell me about Tim Berners Lee Lab", "Tell me about the Apple iMac Lab", "What courses are offered?"];
   } else if (/berners|tim\s+berners|rajavel|jeeva/i.test(lowerText)) {
     intentCategory = "Tim Berners Lee Lab";
+    matchedTopicKey = "labs";
     synthesizedEnglish = `**Tim Berners Lee Lab** — Department of CSE (Emerging Technologies):
 
 • **Lab Location**: C-Block, 2nd Floor, D Wing, SRMIST Vadapalani Campus
@@ -1590,9 +1667,10 @@ How can I help you today? You can ask me about:
 • **Operating System & Software**: Windows 11 Pro, MS Office 2010, ClamAV 64, Adobe Reader 9, Google Chrome, Mozilla Firefox, WinRAR x64 (v6.23)
 • **Purpose**: Utilised by UG and PG students and supports Placement Cells for online aptitude tests during placement drives.`;
     suggestedFollowUps = ["Tell me about John Hop Croft Lab", "Tell me about the Apple iMac Lab", "Who are the faculty members?"];
-  } else if (/\b(?:lab|labs|laboratories|infrastructure|facility|facilities|classroom|classrooms|library|equipment|specs|workstation|workstations)\b|ஆய்வக|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला|लैब|ലാബ്|ಲ್ಯಾಬ್/i.test(lowerText) || (/\bcampus\b/i.test(lowerText) && !isLocationQuery(lowerText) && !/\b(?:admission|admissions|fee|fees|hostel|placement|placements|course|courses|hod|faculty|club|clubs)\b/i.test(lowerText))) {
+  } else if (/\b(?:lab|labs|laboratories|laboratory|infrastructure|facility|facilities|classroom|classrooms|library|equipment|specs|workstation|workstations)\b|ஆய்வக|வசதி|ల్యాబ్|सुविधाएं|प्रयोगशाला|लैब|ल्याब|लेब|ল্যাব|লেব|લેબ|ಲ್ಯಾಬ್|ലാബ്|ലാബ|ଲ୍ୟାବ୍|ਲੈਬ|لیب|ليبن|ꯂꯦꯕ|ᱞᱮᱵᱽ/i.test(lowerText) || (/\bcampus\b/i.test(lowerText) && !isLocationQuery(lowerText) && !/\b(?:admission|admissions|fee|fees|hostel|placement|placements|course|courses|hod|faculty|club|clubs)\b/i.test(lowerText))) {
     const mentionsHodToo = /hod|head\s+of\s+(?:the\s+)?department|chithra|chitra/i.test(lowerText);
     intentCategory = mentionsHodToo ? "HOD & All 5 Department Laboratories" : "All 5 Official Department Laboratories";
+    matchedTopicKey = "labs";
     const hodIntro = mentionsHodToo
       ? `**Dr. P. Chithra** is the Professor & Head of Department (HOD) of Computer Science and Engineering (Emerging Technologies) at SRMIST Vadapalani Campus.\n\n`
       : "";
@@ -1614,8 +1692,9 @@ How can I help you today? You can ask me about:
   }
 
   // C. HOD & Faculty Members
-  else if (/hod|head\s+of\s+(?:the\s+)?department|department\s+head|chithra|chitra|dr\.?\s*p\.?\s*chithra|dr\.?\s*r\.?\s*chitra|தலைவர்|ஹெச்‌ஓடி|विभाग\s+प्रमुख/i.test(lowerText)) {
+  else if (/hod|head\s+of\s+(?:the\s+)?department|department\s+head|chithra|chitra|dr\.?\s*p\.?\s*chithra|dr\.?\s*r\.?\s*chitra|தலைவர்|ஹெச்‌ஓடி|विभाग\s+प्रमुख|विभागाध्यक्ष|विभाग\s+मुखी|বিভাগীয়\s+প্রধান|বিভাগীয়\s+মুৰব্বী|बिफान\s+दैदेनगिरि|विभागना\s+वडा|ವಿಭಾಗದ\s+ಮುಖ್ಯಸ್ಥ|ശാഖാ\s+മേധാവി|വകുപ്പ്\s+മേധാവി|ବିଭାଗୀୟ\s+ମୁଖ୍ୟ|ਵਿਭਾਗ\s+ਮੁਖੀ|विभागाध्यक्षा|شعبے\s+کے\s+سربراہ|شعبُک\s+سربراہ|شعبي\s+جو\s+سربراهه|ꯗꯤꯄꯥꯔꯠꯃꯦꯟꯠꯀꯤ\s+ꯃꯀꯣꯛ|ᱵᱤᱵᱷᱟᱜᱽ\s+ᱢᱩᱠᱷᱤᱭᱟᱹ/i.test(lowerText)) {
     intentCategory = "Head of Department (HOD)";
+    matchedTopicKey = "hod";
     synthesizedEnglish = `**Dr. P. Chithra** is the Professor and Head of the Department (HOD) of Computer Science and Engineering (Emerging Technologies) at SRMIST, Vadapalani Campus, Chennai.
 
 • **Name**: Dr. P. Chithra
@@ -1626,8 +1705,9 @@ How can I help you today? You can ask me about:
 • **Official Admission Desk Contact**: 044 4396 9956 / 044 4396 9966 | Mobile & WhatsApp: +91 78239 41999 | Email: admissions.vdp@srmist.edu.in
 • **Campus Office**: University Building, C – Block, No. 1, 100 Feet Road, Jawaharlal Nehru Salai, Adjacent to SIMS Hospital, Vadapalani, Chennai – 600026`;
     suggestedFollowUps = ["Show the complete faculty directory", "Tell me about the 5 laboratories", "What courses are offered?"];
-  } else if (/faculty|teacher|professor|staff|who\s+teaches|bharathi|mahesh|dhiyanesh|ulagammai|arun\s+nehru|sanjeev|jayalakshmi|theresa|meenakshi|jessy|gayathri|dayana|lakshmi|jayanthi|rajavel|preetha|sowmiya|nivitha|vishnupriya|praba|sapna|dhivya|poornima|kavitha|boomika|sasikala|ratio|mentor|proctor|ஆசிரியர்|பேராசிரியர்|அధ్యాపకులు|फैकल्टी|शिक्षक/i.test(lowerText)) {
+  } else if (/faculty|teacher|professor|staff|who\s+teaches|bharathi|mahesh|dhiyanesh|ulagammai|arun\s+nehru|sanjeev|jayalakshmi|theresa|meenakshi|jessy|gayathri|dayana|lakshmi|jayanthi|rajavel|preetha|sowmiya|nivitha|vishnupriya|praba|sapna|dhivya|poornima|kavitha|boomika|sasikala|ratio|mentor|proctor|ஆசிரியர்|பேராசிரியர்|அధ్యాపకులు|फैकल्टी|शिक्षक|प्राध्यापक|শিক্ষক|ফ্যাকাল্টি|फोरोंगिरि|फॅकल्टी|ફેકલ્ટી|ಬೋಧಕ|ഫാക്കൽറ്റി|ꯐꯦꯀꯜꯇꯤ|ଅଧ୍ୟାପକ|ਫੈਕਲਟੀ|आचार्य|ᱢᱟᱪᱮᱛ|فيڪلٽي|فیکلٹی/i.test(lowerText)) {
     intentCategory = "Official Faculty & Technical Staff Directory";
+    matchedTopicKey = "faculty";
     synthesizedEnglish = `**Official Faculty Directory ("Know Our Faculty")** — Department of CSE (Emerging Technologies), SRMIST Vadapalani:
 
 ### 👩‍🏫 Professor & Head (HOD)
@@ -1665,8 +1745,9 @@ How can I help you today? You can ask me about:
   }
 
   // C2. Clubs, Exadata, NextGen Intelligence, WHHC, ACM Chapter, ArrowDev, Newsletter, SAP, Workshops, BoS, CAB, Rank Holders
-  else if (/club|exadata|nextgen|whhc|white\s*hat|arrowdev|acm|chapter|newsletter|impressions|sap|semester\s+abroad|rank\s+holder|sidharth|workshop|vaani|atal|bos|board\s+of\s+studies|cab|advisory/i.test(lowerText)) {
+  else if (/club|clubs|exadata|nextgen|whhc|white\s*hat|arrowdev|acm|chapter|newsletter|impressions|sap|semester\s+abroad|rank\s+holder|sidharth|workshop|vaani|atal|bos|board\s+of\s+studies|cab|advisory|क्लब|ક્લબ|ಕ್ಲಬ್|ക്ലബ്|ক্লাব|क्लाब|کلب|ꯀ꯭ꯂꯕ|କ୍ଲବ୍|ਕਲੱਬ|सङ्घ|ᱠᱞᱚᱵᱽ/i.test(lowerText)) {
     intentCategory = "Clubs, SAP, Achievements & Governance";
+    matchedTopicKey = "clubs";
     synthesizedEnglish = `**Clubs, Chapters, Achievements & Global Initiatives** — CSE (Emerging Technologies), SRMIST Vadapalani:
 
 ### 💻 Technical Clubs & Student Chapters
@@ -1688,8 +1769,9 @@ How can I help you today? You can ask me about:
   }
 
   // D. Academic Programs & Specializations
-  else if (/course|program|degree|specialization|curriculum|syllabus|b\.?tech|m\.?tech|ph\.?d|emerging\s+tech|பாடப்பிரிவு|படிப்பு|కోర్సు|पाठ्यक्रम|कोर्स|कोर्सेस|कोर्सेज|अभ्यासक्रम/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("college") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("degree") || lowerText.includes("b.tech") || lowerText.includes("m.tech") || !isFollowUp)) {
+  else if (/course|program|degree|specialization|specialisation|curriculum|syllabus|b\.?tech|m\.?tech|ph\.?d|emerging\s+tech|பாடப்பிரிவு|படிப்பு|కోర్సు|पाठ्यक्रम|कोर्स|कोर्सेस|कोर्सेज|कर्स|अभ्यासक्रम|अभ्यासक्रमा|पाठाः|পাঠ্যক্ৰম|কোর্স|કોર્સ|ಕೋರ್ಸ್|कورس|کورس|ڪورس|കോഴ്സ്|കോഴ്സ|ꯀꯣꯔ꯭ꯁ|ପାଠ୍ୟକ୍ରମ|କୋର୍ସ|ਕੋਰਸ|ᱠᱳᱨᱥ/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("college") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("degree") || lowerText.includes("b.tech") || lowerText.includes("m.tech") || !isFollowUp)) {
     intentCategory = "Featured Courses & Specializations";
+    matchedTopicKey = "courses";
     synthesizedEnglish = `**Featured Courses** — Department of CSE (Emerging Technologies), SRMIST Vadapalani Campus:
 
 ### 🎓 Undergraduate Courses (B.Tech)
@@ -1710,8 +1792,9 @@ How can I help you today? You can ask me about:
   }
 
   // E. Placements & Top Recruiters
-  else if (/placement|job|salary|package|ctc|recruiter|company|dream|super\s+dream|highest|average|வேலைவாய்ப்பு|ప్లేస్‌మెంట్|नौकरी/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("college") || !isFollowUp)) {
+  else if (/placement|job|salary|package|ctc|recruiter|company|dream|super\s+dream|highest|average|வேலைவாய்ப்பு|ప్లేస్‌మెంట్|नौकरी|प्लेसमेंट|প্লেচমেণ্ট|প্লেসমেন্ট|प्लेसमेन्ट|પ્લેસમેન્ટ|ಪ್ಲೇಸ್‌ಮೆન્ટ|پلیسمنٹ|پليسمينٽ|പ്ലേസ്‌മെന്റ്|ꯄ꯭ꯂꯦꯁꯃꯦꯟꯠ|ପ୍ଲେସମେଣ୍ଟ|ਪਲੇਸਮੈਂਟ|वृत्ति|ᱯᱞᱮᱥᱢᱮᱱᱴ/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("etech") || lowerText.includes("cse") || lowerText.includes("college") || !isFollowUp)) {
     intentCategory = "Placements & Dream Recruiters";
+    matchedTopicKey = "placements";
     synthesizedEnglish = `**Placements & Career Success** — SRMIST Vadapalani CSE (Emerging Technologies):
 
 • **Placement Consistency**: Over **95%** of eligible students successfully placed
@@ -1723,8 +1806,9 @@ How can I help you today? You can ask me about:
   }
 
   // F. Admission, Eligibility & Fees
-  else if (/admission|eligibility|apply|how\s+to\s+join|srmjeee|entrance|marks|cutoff|criteria|சேர்க்கை|ప్రవేశం|दाखिला|प्रवेश/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("college") || !isFollowUp)) {
+  else if (/admission|eligibility|apply|how\s+to\s+join|srmjeee|entrance|marks|cutoff|criteria|சேர்க்கை|ప్రవేశం|दाखिला|प्रवेश|भर्ती|नामभৰ্তি|ভর্তি|एडमिसन|दाखला|એડમિશન|ಪ್ರವೇಶ|داخلہ|داخلا|प्रवेशः|नामांकन|അഡ്മിഷൻ|ꯑꯦꯗꯃꯤꯁꯟ|भर्ना|ନାମଲେଖା|ଆଡମିଶନ|ਦਾਖਲਾ|ᱵᱷᱩᱨᱛᱤ|دخلو/i.test(lowerText) && (lowerText.includes("srm") || lowerText.includes("vadapalani") || lowerText.includes("college") || !isFollowUp)) {
     intentCategory = "Admission Process & Eligibility";
+    matchedTopicKey = "admissions";
     synthesizedEnglish = `**Admission Process & Eligibility** — SRMIST Vadapalani CSE (Emerging Technologies):
 
 • **Eligibility Criteria**: Pass in 10+2 (Higher Secondary) with Physics, Chemistry, and Mathematics (PCM) with a minimum aggregate of 50% to 60%.
@@ -1733,8 +1817,9 @@ How can I help you today? You can ask me about:
 • **Counseling & Verification**: SRMIST Vadapalani Campus, Chennai.
 • **Admission Desk Hotline**: 044 4396 9956 / 044 4396 9966 | WhatsApp: +91 78239 41999`;
     suggestedFollowUps = ["What is the fee structure?", "What specializations are offered?", "Where is the campus located?"];
-  } else if (/fee|fees|cost|tuition|scholarship|concession|கட்டணம்|ఫీజు|फीस/i.test(lowerText)) {
+  } else if (/fee|fees|cost|tuition|scholarship|concession|கட்டணம்|ఫీజు|फीस|शुल्क|माचूल|মাচুল|ফি|फिस|ફી|ಶುಲ್ಕ|فیس|فيس|फिसः|शुल्कम्|ഫീസ്|ഫീസ|ꯐꯤꯁ|ଫି|ਫੀਸ|ᱯᱷᱤᱥ/i.test(lowerText)) {
     intentCategory = "Fee Structure & Scholarships";
+    matchedTopicKey = "fees";
     synthesizedEnglish = `**Fee Structure & Scholarships** — SRMIST Vadapalani CSE (Emerging Technologies):
 
 • **Annual Tuition Fee**: Approximately ₹3,00,000 to ₹4,00,000 per academic year, depending on the counseling quota/category.
@@ -1744,8 +1829,9 @@ How can I help you today? You can ask me about:
   }
 
   // G. Hostel, Living & Campus
-  else if (/hostel|accommodation|stay|food|mess|விடுதி|హాస్టల్|छात्रावास/i.test(lowerText)) {
+  else if (/hostel|accommodation|stay|food|mess|விடுதி|హాస్టల్|छात्रावास|हॉस्टल|হোস্টেল|হোষ্টেল|हस्टेल|હોસ્ટેલ|ಹಾಸ್ಟೆಲ್|ہاسٹل|هاسٽل|ഹോസ്റ്റൽ|ꯍꯣꯁ꯭ꯇꯦꯜ|ହଷ୍ଟେଲ|ਹੋਸਟਲ|छात्रावासः|ᱦᱚᱥᱴᱮᱞ/i.test(lowerText)) {
     intentCategory = "Hostel & Living Facilities";
+    matchedTopicKey = "hostel";
     synthesizedEnglish = `**Hostel & Accommodation** — SRMIST Vadapalani:
 
 • **Hostels**: Separate, secure AC and non-AC hostel facilities for boys and girls located adjacent to the campus.
@@ -1758,6 +1844,7 @@ How can I help you today? You can ask me about:
   // H. Campus Location, Distance, Metro & Chennai Travel
   else if (isLocationQuery(effectiveQuery)) {
     intentCategory = "Campus Location, Distance & Metro Travel";
+    matchedTopicKey = "location";
     isMapResult = true;
     synthesizedEnglish = `**Campus Location, Distance & Metro Connectivity** — SRMIST Vadapalani Campus:
 
@@ -1772,8 +1859,9 @@ How can I help you today? You can ask me about:
   }
 
   // I. Contact & Admission Desk
-  else if (/contact|phone|mobile|whatsapp|email|desk|call|தொடர்பு|సంప్రదించండి|संपर्क/i.test(effectiveQuery) && (effectiveQuery.includes("srm") || effectiveQuery.includes("vadapalani") || effectiveQuery.includes("admission") || !isFollowUp)) {
+  else if (/contact|phone|mobile|whatsapp|email|desk|call|தொடர்பு|సంప్రదించండి|संपर्क|सम्पर्क|যোগাযোগ|सोमोन्दो|સંપર્ક|ಸಂಪರ್ಕ|رابطہ|رابطو|ബന്ധപ്പെടാൻ|ꯀꯣꯟꯇꯦꯛꯠ|ଯୋଗାଯୋଗ|ਸੰਪਰਕ|सम्पर्कः|ᱥᱟᱹᱜᱟᱹᱭ/i.test(effectiveQuery) && (effectiveQuery.includes("srm") || effectiveQuery.includes("vadapalani") || effectiveQuery.includes("admission") || !isFollowUp)) {
     intentCategory = "Admission Desk Contact Information";
+    matchedTopicKey = "contact";
     synthesizedEnglish = `**Official Admission Desk Contact** — SRMIST Vadapalani Campus:
 
 • **Landline Phone**: 044 4396 9956 / 044 4396 9966
@@ -1790,27 +1878,32 @@ How can I help you today? You can ask me about:
     if (isFollowUp && lastBotMsg) {
       intentCategory = "Follow-Up Continuation";
       if (lastBotMsg.includes("james gosling") || lastBotMsg.includes("apple imac") || lastBotMsg.includes("abdul kalam") || lastBotMsg.includes("hop croft") || lastBotMsg.includes("berners")) {
+        matchedTopicKey = "labs";
         synthesizedEnglish = `Here are additional details about our **CSE (Emerging Technologies) Laboratories** at SRMIST Vadapalani:
 
 • All 5 department labs (James Gosling Lab, Dr. A. P. J. Abdul Kalam Lab, Shri Ratan Naval Tata Apple iMac M3 Lab, John Hop Croft Lab, and Tim Berners Lee Lab) operate **240+ workstations** with gigabit Wi-Fi.
 • Dedicated technical staff (Programmers & Lab Assistants) guide UG/PG coursework, AI/ML model training, macOS/iOS Swift development, and placement aptitude tests.`;
       } else if (lastBotMsg.includes("dr. p. chithra") || lastBotMsg.includes("faculty")) {
+        matchedTopicKey = "faculty";
         synthesizedEnglish = `Regarding our **CSE (Emerging Technologies) Faculty Mentorship**:
 
 • Led by HOD **Dr. P. Chithra**, our department brings together seasoned Professors, Associate Professors, and Assistant Professors specializing in AI, Machine Learning, Data Science, Cloud Computing, and Cyber Security.
 • Every student receives dedicated **proctor-ward mentoring** for academic planning, research publications, and SAP/placement readiness.`;
       } else if (lastBotMsg.includes("specialisation") || lastBotMsg.includes("specialization") || lastBotMsg.includes("ai & ml") || lastBotMsg.includes("data science") || lastBotMsg.includes("cyber security") || lastBotMsg.includes("b.tech")) {
+        matchedTopicKey = "courses";
         synthesizedEnglish = `Here are further details on our **CSE (Emerging Technologies) Programs** at SRMIST Vadapalani:
 
 • **Duration & Eligibility**: 4-year B.Tech programs (10+2 PCM with 50%–60% aggregate via SRMJEEE) and 2-year M.Tech in CSE (AI & ML).
 • **Hands-On Learning**: Dedicated labs including the **Apple iMac M3 Lab** (Swift, Xcode, ML) and **Dr. A. P. J. Abdul Kalam Lab**, plus industry projects and **Semester Abroad Programme (SAP)** opportunities with MIT, CMU, UC Davis, and NUS.`;
       } else {
+        matchedTopicKey = "courses";
         synthesizedEnglish = `At **SRMIST Vadapalani Campus — CSE (Emerging Technologies)**, you benefit from AICTE-approved & NAAC-accredited programs, 5 high-tech labs (including the Apple iMac M3 Lab), active clubs (ArrowDev & ACM Student Chapter), and 95%+ placement support with packages up to ₹40+ LPA.
 
 For personalized counseling on this topic, reach our Admission Desk at **044 4396 9956 / 9966**, **+91 78239 41999**, or **admissions.vdp@srmist.edu.in**.`;
       }
       suggestedFollowUps = ["Tell me about the 5 laboratories", "Who is the HOD Dr. P. Chithra?", "How to reach campus by metro?"];
     } else {
+      matchedTopicKey = "courses";
       // Try live search scoped to SRMIST Vadapalani
       const webResult = await performWebSearch(`SRMIST Vadapalani ${text}`);
       if (webResult && webResult.summary) {
@@ -1838,6 +1931,7 @@ For verified, up-to-date details specific to **SRMIST Vadapalani Campus & CSE (E
   } else {
     // Out-of-Scope Redirect -> Contact Admission Desk
     intentCategory = "Admission Desk Guidance (Outside Campus Scope)";
+    matchedTopicKey = "outOfScope";
     synthesizedEnglish = `I am **SRM LEXA**, dedicated to assisting with **SRMIST Vadapalani Campus**, **CSE (Emerging Technologies)** (courses, HOD Dr. P. Chithra, faculty, 5 computing labs, clubs, placements, admissions), as well as **campus travel, distance, and metro directions**.
 
 For any inquiries outside this scope or for personalized institutional guidance, please contact the **SRMIST Vadapalani Admission Desk**:
@@ -1925,14 +2019,22 @@ For any inquiries outside this scope or for personalized institutional guidance,
     }
   }
 
-  const [finalReply, localizedSuggestions] = await Promise.all([
+  let [finalReply, localizedSuggestions] = await Promise.all([
     activeLangCode !== "en" && activeLangCode
       ? translateText(synthesizedEnglish, activeLangCode)
           .then((tr) => (tr && tr.text && tr.text.trim() ? tr.text.trim() : synthesizedEnglish))
           .catch(() => synthesizedEnglish)
       : Promise.resolve(synthesizedEnglish),
-    ensureSuggestionsInLang(suggestedFollowUps, activeLangCode),
+    ensureSuggestionsInLang(suggestedFollowUps, activeLangCode, matchedTopicKey),
   ]);
+
+  if (activeLangCode !== "en" && needsRegionalTranslation(finalReply, activeLangCode)) {
+    const packHit = getMultilingualFallback(activeLangCode, matchedTopicKey, name);
+    if (packHit) {
+      finalReply = packHit.reply;
+      localizedSuggestions = packHit.suggestions;
+    }
+  }
 
   const wantsMapsFallback = isMapResult || groundingMode === "maps" || (groundingMode !== "search" && isLocationQuery(text));
 
@@ -1987,8 +2089,9 @@ function cleanQueryTitle(query: string): string {
   return query.replace(/[?!.]+$/, "").trim();
 }
 
-// In-Memory Translation Cache
+// In-Memory Translation Cache & Rate-Limit Circuit Breaker
 const TRANSLATION_CACHE = new Map<string, string>();
+let externalTranslatorBlockedUntil = 0;
 
 // Multi-tiered High-Reliability Translation Engine for 23 Indian Languages
 export async function translateText(
@@ -2022,96 +2125,106 @@ export async function translateText(
   };
   const UNSUPPORTED_BY_GTX = new Set(["brx", "ks", "sat"]);
 
-  // Use fast Gemini directly for languages poorly covered by free GTX when key is live
   const ai = getAiClient();
+  const tryGeminiTranslate = async (): Promise<string | null> => {
+    if (!ai) return null;
+    for (const modelName of GEMINI_MODELS) {
+      try {
+        const prompt = `Translate accurately into ${targetObj.name} using authentic native script: "${text.slice(0, 1500)}". Output ONLY the translated text.`;
+        const res = await Promise.race([
+          ai.models.generateContent({
+            model: modelName,
+            contents: prompt,
+            config: { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
+          }),
+          new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2500)),
+        ]);
+        const out = res.text?.trim();
+        if (out && out !== text.trim()) return out;
+      } catch (_e) {}
+    }
+    return null;
+  };
+
+  // Use Gemini directly for languages poorly covered by free GTX when key is live
   if (ai && UNSUPPORTED_BY_GTX.has(normTarget)) {
-    try {
-      const prompt = `Translate accurately into ${targetObj.name} using authentic native script: "${text.slice(0, 1500)}". Output ONLY the translated text.`;
-      const res = await Promise.race([
-        ai.models.generateContent({
-          model: GEMINI_MODELS[0],
-          contents: prompt,
-          config: { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
-        }),
-        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2500)),
-      ]);
-      const out = res.text?.trim();
-      if (out) {
-        TRANSLATION_CACHE.set(cacheKey, out);
-        return { text: out, language: targetObj.name, lang_code: targetObj.code };
-      }
-    } catch (_e) {}
+    const out = await tryGeminiTranslate();
+    if (out) {
+      TRANSLATION_CACHE.set(cacheKey, out);
+      return { text: out, language: targetObj.name, lang_code: targetObj.code };
+    }
   }
 
-  // 1. Ultra-fast Google Translate GTX provider (native script, instant, zero auth)
-  const gtxPromise = (async () => {
-    try {
-      const gtxLang = GTX_CODE_MAP[normTarget] || normTarget;
-      const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(gtxLang)}&dt=t&q=${encodeURIComponent(text.slice(0, 1800))}`;
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2200);
-      const res = await fetch(url, { signal: controller.signal });
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = (await res.json()) as any;
-        if (Array.isArray(data?.[0])) {
-          const joined = data[0].map((s: any) => s?.[0] || "").join("");
-          if (joined && joined.trim()) return joined.trim();
+  let fastest: string | null = null;
+  if (Date.now() >= externalTranslatorBlockedUntil) {
+    let sawRateLimit = false;
+
+    // 1. Ultra-fast Google Translate GTX provider (native script, instant, zero auth)
+    const gtxPromise = (async () => {
+      try {
+        const gtxLang = GTX_CODE_MAP[normTarget] || normTarget;
+        const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=${encodeURIComponent(gtxLang)}&dt=t&q=${encodeURIComponent(text.slice(0, 1800))}`;
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2000);
+        const res = await fetch(url, { signal: controller.signal });
+        clearTimeout(timer);
+        if (res.status === 429) sawRateLimit = true;
+        if (res.ok) {
+          const data = (await res.json()) as any;
+          if (Array.isArray(data?.[0])) {
+            const joined = data[0].map((s: any) => s?.[0] || "").join("");
+            if (joined && joined.trim()) return joined.trim();
+          }
         }
-      }
-    } catch (_e) {}
-    return null;
-  })();
+      } catch (_e) {}
+      return null;
+    })();
 
-  // 2. High-speed MyMemory provider
-  const myMemoryPromise = (async () => {
-    try {
-      const sourceShort = detectedSource.shortCode || "en";
-      if (sourceShort === normTarget) return null;
-      const pair = `${sourceShort}|${normTarget}`;
-      const cleanText = text.slice(0, 500);
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2400);
-      const res = await fetch(
-        `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(pair)}`,
-        { signal: controller.signal }
-      );
-      clearTimeout(timer);
-      if (res.ok) {
-        const data = (await res.json()) as any;
-        const trans = data.responseData?.translatedText?.trim();
-        if (trans && !trans.includes("MYMEMORY WARNING:") && trans !== cleanText) {
-          return trans
-            .replace(/&#39;/g, "'")
-            .replace(/&quot;/g, '"')
-            .replace(/&amp;/g, "&")
-            .replace(/&lt;/g, "<")
-            .replace(/&gt;/g, ">");
+    // 2. High-speed MyMemory provider
+    const myMemoryPromise = (async () => {
+      try {
+        const sourceShort = detectedSource.shortCode || "en";
+        if (sourceShort === normTarget) return null;
+        const pair = `${sourceShort}|${normTarget}`;
+        const cleanText = text.slice(0, 500);
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), 2200);
+        const res = await fetch(
+          `https://api.mymemory.translated.net/get?q=${encodeURIComponent(cleanText)}&langpair=${encodeURIComponent(pair)}`,
+          { signal: controller.signal }
+        );
+        clearTimeout(timer);
+        if (res.status === 429) sawRateLimit = true;
+        if (res.ok) {
+          const data = (await res.json()) as any;
+          const trans = data.responseData?.translatedText?.trim();
+          if (trans?.includes("MYMEMORY WARNING:")) sawRateLimit = true;
+          if (trans && !trans.includes("MYMEMORY WARNING:") && trans !== cleanText) {
+            return trans
+              .replace(/&#39;/g, "'")
+              .replace(/&quot;/g, '"')
+              .replace(/&amp;/g, "&")
+              .replace(/&lt;/g, "<")
+              .replace(/&gt;/g, ">");
+          }
         }
-      }
-    } catch (_e) {}
-    return null;
-  })();
+      } catch (_e) {}
+      return null;
+    })();
 
-  let fastest = await Promise.race([
-    gtxPromise.then((res) => res || myMemoryPromise),
-    myMemoryPromise.then((res) => res || gtxPromise),
-  ]);
+    fastest = await Promise.race([
+      gtxPromise.then((res) => res || myMemoryPromise),
+      myMemoryPromise.then((res) => res || gtxPromise),
+    ]);
 
-  // 3. Lazy Gemini Translation fallback only if GTX & MyMemory both failed
+    if (!fastest && sawRateLimit) {
+      externalTranslatorBlockedUntil = Date.now() + 60_000;
+    }
+  }
+
+  // 3. Lazy Gemini Translation fallback if GTX & MyMemory failed or circuit-breaker is open
   if (!fastest && ai) {
-    try {
-      const prompt = `Translate this text accurately into ${targetObj.name} using authentic native script: "${text.slice(0, 1500)}". Output ONLY the translated text.`;
-      const res = await Promise.race([
-        ai.models.generateContent({
-          model: GEMINI_MODELS[0],
-          contents: prompt,
-          config: { thinkingConfig: { thinkingLevel: ThinkingLevel.LOW } },
-        }),
-        new Promise<any>((_, reject) => setTimeout(() => reject(new Error("Timeout")), 2500)),
-      ]);
-      fastest = res.text?.trim() || null;
-    } catch (_e) {}
+    fastest = await tryGeminiTranslate();
   }
 
   const finalTrans = fastest || text;
@@ -2305,7 +2418,7 @@ Return strictly a valid JSON object:
             let replyStr = sanitizeReply(parsed.reply, spokenText);
             const rawSuggestions = Array.isArray(parsed.suggestions) ? parsed.suggestions : [];
 
-            const [enforcedReply, enforcedSuggestions] = await Promise.all([
+            let [enforcedReply, enforcedSuggestions] = await Promise.all([
               finalReg.shortCode !== "en" && needsRegionalTranslation(replyStr, finalReg.shortCode)
                 ? translateText(replyStr, finalReg.shortCode).then((tr) => (tr?.text ? tr.text : replyStr)).catch(() => replyStr)
                 : finalReg.shortCode === "en" && NON_LATIN_SCRIPT_REGEX.test(replyStr)
@@ -2317,8 +2430,15 @@ Return strictly a valid JSON object:
                     "Tell me about the 5 laboratories",
                     "How do I reach Vadapalani campus by metro?",
                   ])
-                : ensureSuggestionsInLang(rawSuggestions, finalReg.shortCode),
+                : ensureSuggestionsInLang(rawSuggestions, finalReg.shortCode, inferTopicKeyFromText(spokenText)),
             ]);
+            if (finalReg.shortCode !== "en" && needsRegionalTranslation(enforcedReply, finalReg.shortCode)) {
+              const packHit = getMultilingualFallback(finalReg.shortCode, inferTopicKeyFromText(spokenText), name);
+              if (packHit) {
+                enforcedReply = packHit.reply;
+                enforcedSuggestions = packHit.suggestions;
+              }
+            }
             replyStr = enforcedReply;
 
             return {
