@@ -1,7 +1,7 @@
 {
-  "name": "voxbridge",
+  "name": "srm-lexa",
   "version": "1.0.0",
-  "description": "Talk in your language. Be understood in any. Real-time multilingual voice and text chat.",
+  "description": "SRM LEXA — Language-Enabled eXchange Assistant. Adapted from VoxBridge for SRMIST Vadapalani CSE (Emerging Technologies) admissions across English and 22 Indian regional languages.",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",

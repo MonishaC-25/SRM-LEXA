@@ -1,5 +1,5 @@
 {
   "name": "SRM LEXA",
-  "description": "SRM LEXA — AI Admission Chatbot for SRMIST VDP CSE (ETECH) Department. Ask in any of the 23 official Indian languages and get answers in the same language.",
+  "description": "SRM LEXA — Language-Enabled eXchange Assistant adapted from VoxBridge for SRMIST Vadapalani CSE (Emerging Technologies) admissions across English and 22 official Indian regional languages.",
   "capabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
 }
