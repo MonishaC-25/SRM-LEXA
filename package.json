@@ -1,7 +1,7 @@
 {
   "name": "srm-lexa",
   "version": "1.0.0",
-  "description": "SRM LEXA — Language-Enabled eXchange Assistant. Adapted from VoxBridge for SRMIST Vadapalani CSE (Emerging Technologies) admissions across English and 22 Indian regional languages.",
+  "description": "Multilingual AI voice & text admission assistant for SRMIST Vadapalani CSE (ETECH), adapted from VoxBridge across English & 22 Indian languages.",
   "type": "module",
   "scripts": {
     "dev": "tsx server.ts",
