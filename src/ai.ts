@@ -294,7 +294,7 @@ OFFICIAL FEATURED COURSES:
   • M.Tech – Computer Science and Engineering with specialisation in Artificial Intelligence and Machine Learning
 
 CLUBS, CHAPTERS, SAP, RANK HOLDERS & WORKSHOPS:
-- Clubs: ArrowDev Club (Faculty Advisors: Dr. B. Dhiyanesh, Mr. M. Rajavel); SRMVDP ACM Student Chapter (Chair Person: Dr. P. Chithra; Faculty Coordinators: Dr. Jessy Sujana G, Dr. R. Gayathri).
+- Clubs: Exadata Club (Chair: Dr. P. Chithra; Coordinators: Dr. N. Bharathi, Ms. Deepa R; hosts Exaverse Hackathon), NextGen Intelligence Club (Chair: Dr. P. Chithra; Coordinators: Dr. J. Arun Nehru, Dr. K. Meenakshi), White Hat Hackers Club [WHHC] (300+ members, Cyber Security, www.whhc.in; Coordinators: Dr. P. Jayanthi & Dr. Prabha), SRMVDP ACM Student Chapter (Chair Person: Dr. P. Chithra; Faculty Coordinators: Dr. Jessy Sujana G, Dr. R. Gayathri), and ArrowDev Club (Faculty Advisors: Dr. B. Dhiyanesh, Mr. M. Rajavel).
 - Newsletter: "Impressions" (Vol 1–4, 2024–2026) and Department Newsletters (Vol 1–22).
 - Semester Abroad Programme (SAP): Partner universities include MIT, Carnegie Mellon, UC Davis, Illinois State University, Umea University (Sweden), NUS, Taiwan University, Teesside University, Lancaster University (UK), Tamkang University, INTI International University Malaysia.
 - University Rank Holder: Sidharth K R (2021–2025, CSBS, University Rank I).
@@ -1508,22 +1508,25 @@ How can I help you today? You can ask me about:
     suggestedFollowUps = ["Who is the HOD Dr. P. Chithra?", "Tell me about the 5 laboratories", "Tell me about clubs and ACM Chapter"];
   }
 
-  // C2. Clubs, ACM Chapter, ArrowDev, Newsletter, SAP, Workshops, BoS, CAB, Rank Holders
-  else if (/club|arrowdev|acm|chapter|newsletter|impressions|sap|semester\s+abroad|rank\s+holder|sidharth|workshop|vaani|bos|board\s+of\s+studies|cab|advisory/i.test(lowerText)) {
+  // C2. Clubs, Exadata, NextGen Intelligence, WHHC, ACM Chapter, ArrowDev, Newsletter, SAP, Workshops, BoS, CAB, Rank Holders
+  else if (/club|exadata|nextgen|whhc|white\s*hat|arrowdev|acm|chapter|newsletter|impressions|sap|semester\s+abroad|rank\s+holder|sidharth|workshop|vaani|atal|bos|board\s+of\s+studies|cab|advisory/i.test(lowerText)) {
     intentCategory = "Clubs, SAP, Achievements & Governance";
     synthesizedEnglish = `**Clubs, Chapters, Achievements & Global Initiatives** — CSE (Emerging Technologies), SRMIST Vadapalani:
 
 ### 💻 Technical Clubs & Student Chapters
-• **SRMVDP ACM Student Chapter**: Chair Person: **Dr. P. Chithra** (Professor & HOD); Faculty Coordinators: **Dr. Jessy Sujana. G** & **Dr. R. Gayathri**; Student Chair (2025–2026): Sujana Mallavaram.
-• **ArrowDev Club**: Faculty Advisors: **Dr. B. Dhiyanesh** (Associate Professor) & **Mr. M. Rajavel** (Assistant Professor); hosts Demo Days & Codathons.
+• **Exadata Club**: Chair: **Dr. P. Chithra**; Coordinators: **Dr. N. Bharathi** & **Ms. Deepa R**; hosts **Exaverse Hackathon**, coding seminars & placement prep webinars.
+• **NextGen Intelligence Club**: Chair: **Dr. P. Chithra**; Coordinators: **Dr. J. Arun Nehru** & **Dr. K. Meenakshi**; focuses on AI/ML workshops, research paper talks & hackathons.
+• **White Hat Hackers Club (WHHC)**: Campus's largest cybersecurity club (300+ members, [whhc.in](https://www.whhc.in)); Coordinators: **Dr. P. Jayanthi** & **Dr. Prabha**.
+• **SRMVDP ACM Student Chapter**: Chair: **Dr. P. Chithra**; Coordinators: **Dr. Jessy Sujana. G** & **Dr. R. Gayathri**.
+• **ArrowDev Club**: Faculty Advisors: **Dr. B. Dhiyanesh** & **Mr. M. Rajavel**.
 
 ### 🌍 Semester Abroad Programme (SAP) & Rank Holders
 • **SAP Partner Universities**: Students have studied abroad at **MIT**, **Carnegie Mellon**, **UC Davis**, **Illinois State University**, **Umea University (Sweden)**, **NUS (Singapore)**, **Taiwan University / National Taipei University**, **Teesside University**, **Lancaster University (UK)**, **Tamkang University**, and **INTI International University Malaysia**.
-• **University Rank Holder**: **Sidharth K R** (2021–2025, CSBS) — University Rank I.
+• **University Rank Holders**: **Sidharth K R**, **Nithyashree V S**, **Sivashankar B**, **Jeffrey G** (2021–2025, CSBS), **Bhavya Jain**, **Akshitah R**, **Rithani Priyanka** (2020–2024).
 
 ### 📰 Newsletters, Workshops & Boards
 • **Department Newsletter**: *Impressions* (Volumes 1–4, 2024–2026) and Department Newsletters (Volumes 1–22).
-• **AICTE-VAANI Workshop**: On Cyber-Physical Systems & Smart Infrastructure (Coordinator: Dr. J. Arun Nehru; Co-Coordinator: Dr. R. Dayana).
+• **AICTE-VAANI & AICTE-ATAL Workshops**: On Cyber-Physical Systems & Next-Gen Agentic AI (Coordinator: Dr. J. Arun Nehru; Co-Coordinator: Dr. R. Dayana).
 • **Board of Studies (BoS) & Corporate Advisory Board (CAB)**: Academic experts and industry leaders from TCS, CTS, IBM, HCL, L&T Infotech, Uber India, and global universities.`;
     suggestedFollowUps = ["Who are the faculty members?", "What courses are offered?", "Tell me about the 5 laboratories"];
   }

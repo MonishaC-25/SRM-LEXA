@@ -171,8 +171,57 @@
           <div class="admission-desk-detail">✉️ <a href="mailto:admissions.vdp@srmist.edu.in">admissions.vdp@srmist.edu.in</a></div>
         </div>
 
-        <!-- History List -->
+        <!-- Scrollable Sidebar Body: Detailed Department Brochure (before Chat History) + Chat History -->
         <div class="sidebar-scrollable">
+          <!-- Detailed CSE (Emerging Technologies) Department Brochure -->
+          <div class="sidebar-brochure-section" id="sidebar-brochure-section">
+            <div class="sidebar-category-header">
+              <span class="sidebar-category-label">Department Brochure</span>
+              <button id="brochure-toggle-btn" class="sidebar-brochure-toggle" type="button" aria-expanded="true" title="Expand or collapse inline brochure">
+                <span>Hide</span>
+              </button>
+            </div>
+            <div class="sidebar-brochure-card">
+              <div class="brochure-card-head">
+                <span class="brochure-card-badge">📘 CSE (Emerging Technologies)</span>
+                <span class="brochure-card-sub">SRMIST Vadapalani Campus · AICTE &amp; NAAC</span>
+              </div>
+
+              <div id="brochure-inline-preview" class="brochure-inline-preview">
+                <div class="brochure-mini-block">
+                  <strong>🎓 Featured Courses</strong>
+                  <p>B.Tech AI · B.Tech CSE (AI &amp; ML, Big Data, Cloud Computing, Cyber Security) · M.Tech CSE (AI &amp; ML)</p>
+                </div>
+                <div class="brochure-mini-block">
+                  <strong>👩‍🏫 Leadership &amp; Faculty</strong>
+                  <p>HOD: Dr. P. Chithra &amp; 27+ PhD / Senior Faculty &amp; Lab Staff</p>
+                </div>
+                <div class="brochure-mini-block">
+                  <strong>💻 5 Computing Laboratories</strong>
+                  <p>James Gosling (61 PCs) · Dr. A.P.J. Abdul Kalam · Ratan Tata Apple iMac M3 (30 Macs) · John Hop Croft · Tim Berners Lee</p>
+                </div>
+                <div class="brochure-mini-block">
+                  <strong>🌐 Clubs, SAP &amp; Placements</strong>
+                  <p>Exadata, NextGen AI, WHHC, ACM · SAP (MIT, CMU, UC Davis, NUS) · 95%+ Placements (₹40+ LPA Highest)</p>
+                </div>
+              </div>
+
+              <div class="brochure-actions-row">
+                <button id="open-brochure-btn" class="brochure-btn-view" type="button" title="Open full detailed department brochure">
+                  <span>📖 Full Brochure</span>
+                </button>
+                <button id="download-brochure-pdf-btn" class="brochure-btn-pdf" type="button" title="Download official CSE Emerging Technologies Brochure PDF">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  <span>Download PDF</span>
+                </button>
+              </div>
+              <a class="brochure-portal-link" href="https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies" target="_blank" rel="noopener noreferrer">
+                <span>🔗 Visit Official Dept. Portal</span>
+                <span>↗</span>
+              </a>
+            </div>
+          </div>
+
           <div class="sidebar-category-header">
             <span class="sidebar-category-label">Chat History</span>
             <button id="delete-all-history-btn" class="sidebar-delete-all-btn" type="button" title="Delete all conversations in history">
@@ -843,6 +892,164 @@
       </div>
       <div class="modal-footer">
         <button id="settings-done-btn" class="nav-primary-btn" type="button">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Detailed CSE (Emerging Technologies) Department Brochure Modal -->
+  <div id="brochure-modal" class="modal-backdrop" aria-hidden="true">
+    <div class="modal-card brochure-modal-card">
+      <div class="modal-header">
+        <div class="modal-title-wrap">
+          <span class="modal-crest-icon">📘</span>
+          <div>
+            <h3>CSE (Emerging Technologies) — Department Brochure</h3>
+            <p>SRM Institute of Science &amp; Technology, Vadapalani Campus, Chennai</p>
+          </div>
+        </div>
+        <div class="brochure-header-actions">
+          <button id="brochure-modal-download-btn" class="brochure-modal-pdf-btn" type="button" title="Download PDF Brochure">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Download PDF</span>
+          </button>
+          <button id="brochure-modal-close" class="modal-close-btn" type="button" aria-label="Close Brochure">✕</button>
+        </div>
+      </div>
+
+      <div class="modal-body brochure-modal-body">
+        <div class="brochure-hero-banner">
+          <div class="brochure-hero-kicker">SRMIST VADAPALANI CAMPUS · CHENNAI – 600026</div>
+          <h4>Department of Computer Science &amp; Engineering (Emerging Technologies)</h4>
+          <p>Blending foundational computer science with AI, Machine Learning, Big Data Analytics, Cyber Security, Cloud Computing, Blockchain &amp; IoT.</p>
+          <div class="brochure-highlights-strip">
+            <span>✅ AICTE Approved</span>
+            <span>🏅 NAAC Accredited</span>
+            <span>🌍 Industry &amp; Global SAP</span>
+            <span>🎓 Scholarships</span>
+            <span>💼 100% Placement Assurance</span>
+          </div>
+        </div>
+
+        <div class="brochure-section-card">
+          <h5>🌟 Vision &amp; Mission</h5>
+          <p class="brochure-quote">“To build a globally recognized academic ambience in the advanced and emerging domains of Computer Science and Engineering by imparting comprehensive knowledge, providing distinctive learning and research experiences through active collaboration with industries and leading national, international universities, thereby contributing to advancements in technology, industry, and society, and upholding ethical values.”</p>
+          <ul class="brochure-list">
+            <li><strong>Global Excellence:</strong> Foster collaborations with industries and top-tier universities to advance research &amp; innovation.</li>
+            <li><strong>Education &amp; Research:</strong> Develop professionals with strong core foundations, entrepreneurial drive, and problem-solving skills.</li>
+            <li><strong>Ethical Professionals:</strong> Empower creativity, innovation, critical thinking, and social responsibility.</li>
+          </ul>
+        </div>
+
+        <div class="brochure-section-card">
+          <h5>🎓 Featured Academic Programs (2026–27)</h5>
+          <div class="brochure-grid-2">
+            <div class="brochure-subcard">
+              <strong>Undergraduate (B.Tech — 4 Years)</strong>
+              <ul class="brochure-list compact">
+                <li>B.Tech – Artificial Intelligence</li>
+                <li>B.Tech CSE (Artificial Intelligence &amp; Machine Learning)</li>
+                <li>B.Tech CSE (Big Data Analytics)</li>
+                <li>B.Tech CSE (Cloud Computing)</li>
+                <li>B.Tech CSE (Cyber Security)</li>
+              </ul>
+            </div>
+            <div class="brochure-subcard">
+              <strong>Postgraduate &amp; Admissions</strong>
+              <ul class="brochure-list compact">
+                <li><strong>M.Tech – CSE (AI &amp; Machine Learning)</strong></li>
+                <li><strong>Eligibility:</strong> 10+2 PCM with minimum 50%–60% aggregate</li>
+                <li><strong>Route:</strong> SRMJEEE Entrance / Merit Counseling</li>
+                <li><strong>Placement Track:</strong> 95%+ Placed · ₹40+ LPA Highest CTC</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="brochure-section-card">
+          <h5>💻 5 Official Computing Laboratories (High-Speed Wi-Fi Campus)</h5>
+          <div class="brochure-labs-list">
+            <div class="brochure-lab-item">
+              <div class="lab-title-row"><strong>1. James Gosling Lab</strong><span>C-Block, 1st Floor, A Wing · 60 + 1 Systems</span></div>
+              <p>In-charge: Dr. R. Gayathri (gayathrr11@srmist.edu.in) · HP Pro 12th Gen Intel® Core™ i7-12700, 8 GB RAM, 1 TB HDD, Windows 10, Python 3.13.3, Cisco Packet Tracer, NetBeans 17.</p>
+            </div>
+            <div class="brochure-lab-item">
+              <div class="lab-title-row"><strong>2. Bharat Ratna Dr. A. P. J. Abdul Kalam Lab</strong><span>C-Block, 1st Floor, B Wing · 30 Systems</span></div>
+              <p>In-charge: Dr. S. Jayalakshmi (jayalaks6@srmist.edu.in) · HP Pro SFF 280 G9 Intel® Core™ i7 (13th Gen), 16 GB RAM, 512 GB SSD + 1 TB HDD, 2 GB AMD GPU, Win 10 Pro &amp; RHEL 7.9, JDK 21.</p>
+            </div>
+            <div class="brochure-lab-item">
+              <div class="lab-title-row"><strong>3. Padma Vibhushan Shri Ratan Naval Tata Lab (Apple iMac Lab)</strong><span>C-Block, 1st Floor, B Wing · 30 Systems</span></div>
+              <p>In-charge: Dr. J. Arun Nehru (arunnehj@srmist.edu.in) · Apple iMac M3 (24" 4.5K Retina, 8-core CPU / 10-core GPU / 16-core Neural Engine, 16 GB RAM, 512 GB SSD), macOS Sequoia, Xcode 16, Swift 6.</p>
+            </div>
+            <div class="brochure-lab-item">
+              <div class="lab-title-row"><strong>4. John Hop Croft Lab</strong><span>C-Block, 2nd Floor, D Wing · 59 Systems</span></div>
+              <p>In-charge: Dr. G. Jessy Sujana (jessysug@srmist.edu.in) · HP Intel® Core™ i5-14500, 16 GB RAM, 1 TB HDD, Windows 11 Pro.</p>
+            </div>
+            <div class="brochure-lab-item">
+              <div class="lab-title-row"><strong>5. Tim Berners Lee Lab</strong><span>C-Block, 2nd Floor, D Wing · 60 Systems</span></div>
+              <p>In-charge: Mr. M. Rajavel (rajavelm@srmist.edu.in) · HP Intel® Core™ i5-14500, 16 GB RAM, 1 TB HDD, Windows 11 Pro.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="brochure-section-card">
+          <h5>👩‍🏫 Leadership &amp; Faculty Directory (“Know Our Faculty”)</h5>
+          <div class="brochure-hod-highlight">
+            <strong>Dr. P. Chithra</strong> — Professor &amp; Head of the Department (HOD), CSE (Emerging Technologies)
+          </div>
+          <div class="brochure-grid-2">
+            <div class="brochure-subcard">
+              <strong>Associate Professors</strong>
+              <p class="brochure-names">Dr. N. Bharathi Gopalsamy · Dr. C. Mahesh · Dr. B. Dhiyanesh · Dr. M. Ulagammai · Dr. J. Arun Nehru</p>
+              <strong style="margin-top:8px; display:block;">Technical &amp; Lab Staff</strong>
+              <p class="brochure-names">Programmers: Ms. S. Sanjeevi, Mr. L. Sivakumar · Lab Assistants: Ms. B. Boomika, Ms. S. Sasikala, Ms. K. Hemamalini, Mr. R. Jeeva</p>
+            </div>
+            <div class="brochure-subcard">
+              <strong>Assistant Professors</strong>
+              <p class="brochure-names"><strong>S.G &amp; Sr.G:</strong> Dr. Neelam Sanjeev Kumar, Dr. S. Jayalakshmi, Dr. C. F. Theresa Cenate, Dr. K. Meenakshi, Dr. M. Lakshmi, Dr. Jessy Sujana. G, Dr. R. Gayathri, Dr. R. Dayana, Dr. P. Jayanthi.<br><strong>O.G &amp; Jr.G:</strong> Mr. M. Rajavel, Dr. S. Bharathi, Dr. R. Preetha, Ms. V. Sowmiya, Ms. J. Nivitha, Ms. A. Vishnupriya, Ms. R. Praba, Ms. Sapna. S, Ms. S. Dhivya, Ms. S. Poornima, Ms. M. Kavitha, Ms. Lakshmi S V V.</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="brochure-section-card">
+          <h5>🚀 Clubs, Semester Abroad (SAP), Governance &amp; Rank Holders</h5>
+          <div class="brochure-grid-2">
+            <div class="brochure-subcard">
+              <strong>Student Technical Clubs</strong>
+              <ul class="brochure-list compact">
+                <li><strong>Exadata Club:</strong> Exaverse Hackathon, coding &amp; placement prep (Coords: Dr. N. Bharathi, Ms. Deepa R)</li>
+                <li><strong>NextGen Intelligence Club:</strong> AI/ML workshops &amp; paper talks (Coords: Dr. J. Arun Nehru, Dr. K. Meenakshi)</li>
+                <li><strong>White Hat Hackers Club (WHHC):</strong> 300+ members, Cyber Security (www.whhc.in)</li>
+                <li><strong>SRMVDP ACM Student Chapter &amp; ArrowDev Club</strong></li>
+              </ul>
+            </div>
+            <div class="brochure-subcard">
+              <strong>Global SAP, Ranks &amp; Workshops</strong>
+              <ul class="brochure-list compact">
+                <li><strong>SAP Partners:</strong> MIT, Carnegie Mellon, UC Davis, Illinois State, Umea (Sweden), NUS Singapore, Lancaster UK, National Taipei Univ.</li>
+                <li><strong>Rank Holders:</strong> Sidharth K R, Nithyashree V S, Sivashankar B, Jeffrey G, Bhavya Jain, Akshitah R</li>
+                <li><strong>Workshops:</strong> AICTE-ATAL Next-Gen AI &amp; AICTE-VAANI Cyber-Physical Systems; Newsletter <em>Impressions</em></li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="brochure-section-card brochure-contact-box">
+          <h5>📞 Official Admission Desk &amp; Department Portal</h5>
+          <p>
+            <strong>Campus:</strong> University Building, C-Block, No. 1, 100 Feet Road, Jawaharlal Nehru Salai, Adjacent to SIMS Hospital &amp; Vadapalani Metro Station, Chennai – 600026.<br>
+            <strong>Phone:</strong> <a href="tel:04443969956">044 4396 9956</a> / <a href="tel:04443969966">044 4396 9966</a> · <strong>Mobile &amp; WhatsApp:</strong> <a href="tel:+917823941999">+91 78239 41999</a> · <strong>Email:</strong> <a href="mailto:admissions.vdp@srmist.edu.in">admissions.vdp@srmist.edu.in</a>
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer brochure-modal-footer">
+        <a class="nav-ghost-btn" href="https://www.srmistvdp.edu.in/department/department-of-computer-science-engineering-emerging-technologies" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          🌐 Open Department Website ↗
+        </a>
+        <div class="brochure-footer-right">
+          <button id="brochure-modal-footer-close" class="nav-ghost-btn" type="button">Close</button>
+          <button id="brochure-modal-download-footer-btn" class="nav-primary-btn" type="button">📥 Download PDF</button>
+        </div>
       </div>
     </div>
   </div>

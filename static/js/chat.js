@@ -1937,6 +1937,75 @@
     });
   }
 
+  /* ================= DEPARTMENT BROCHURE & PDF DOWNLOAD ================= */
+  const brochureModal = document.getElementById("brochure-modal");
+  const openBrochureBtn = document.getElementById("open-brochure-btn");
+  const brochureToggleBtn = document.getElementById("brochure-toggle-btn");
+  const brochureInlinePreview = document.getElementById("brochure-inline-preview");
+  const downloadBrochurePdfBtn = document.getElementById("download-brochure-pdf-btn");
+  const brochureModalClose = document.getElementById("brochure-modal-close");
+  const brochureModalFooterClose = document.getElementById("brochure-modal-footer-close");
+  const brochureModalDownloadBtn = document.getElementById("brochure-modal-download-btn");
+  const brochureModalDownloadFooterBtn = document.getElementById("brochure-modal-download-footer-btn");
+
+  function openBrochureModal() {
+    if (!brochureModal) return;
+    brochureModal.classList.add("open");
+    brochureModal.setAttribute("aria-hidden", "false");
+    if (window.innerWidth <= 960 && chatSidebar && chatSidebar.classList.contains("mobile-open")) {
+      chatSidebar.classList.remove("mobile-open");
+      if (sidebarBackdrop) sidebarBackdrop.classList.remove("visible");
+    }
+  }
+
+  function closeBrochureModal() {
+    if (!brochureModal) return;
+    brochureModal.classList.remove("open");
+    brochureModal.setAttribute("aria-hidden", "true");
+  }
+
+  async function downloadBrochurePdf() {
+    try {
+      showToast("📥 Preparing Department Brochure PDF…");
+      const res = await fetch("/api/download-brochure-pdf");
+      if (!res.ok) throw new Error("Failed to download PDF");
+      const blob = await res.blob();
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "SRM_CSE_ETECH_Department_Brochure.pdf";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast("✅ Downloaded SRM CSE (ETECH) Department Brochure PDF");
+    } catch (err) {
+      console.error("Brochure PDF download error:", err);
+      showToast("⚠️ Could not download PDF right now. Please try again.");
+    }
+  }
+
+  if (brochureToggleBtn && brochureInlinePreview) {
+    brochureToggleBtn.addEventListener("click", () => {
+      const isCollapsed = brochureInlinePreview.classList.toggle("collapsed");
+      brochureToggleBtn.setAttribute("aria-expanded", String(!isCollapsed));
+      const labelSpan = brochureToggleBtn.querySelector("span");
+      if (labelSpan) labelSpan.textContent = isCollapsed ? "Show" : "Hide";
+    });
+  }
+
+  if (openBrochureBtn) openBrochureBtn.addEventListener("click", openBrochureModal);
+  if (brochureModalClose) brochureModalClose.addEventListener("click", closeBrochureModal);
+  if (brochureModalFooterClose) brochureModalFooterClose.addEventListener("click", closeBrochureModal);
+  if (brochureModal) {
+    brochureModal.addEventListener("click", (e) => {
+      if (e.target === brochureModal) closeBrochureModal();
+    });
+  }
+  if (downloadBrochurePdfBtn) downloadBrochurePdfBtn.addEventListener("click", downloadBrochurePdf);
+  if (brochureModalDownloadBtn) brochureModalDownloadBtn.addEventListener("click", downloadBrochurePdf);
+  if (brochureModalDownloadFooterBtn) brochureModalDownloadFooterBtn.addEventListener("click", downloadBrochurePdf);
+
   /* ================= UNIVERSAL ESCAPE KEY DISPATCHER ================= */
   window.addEventListener("keydown", (e) => {
     // Check Alt hotkeys first
@@ -1994,6 +2063,12 @@
       if (admModal && admModal.classList.contains("open")) {
         admModal.classList.remove("open");
         admModal.setAttribute("aria-hidden", "true");
+        handled = true;
+      }
+
+      // 4.6 Close Department Brochure Modal
+      if (brochureModal && brochureModal.classList.contains("open")) {
+        closeBrochureModal();
         handled = true;
       }
 

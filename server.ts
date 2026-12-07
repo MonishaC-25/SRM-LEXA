@@ -299,17 +299,20 @@ app.post("/api/voice-chat", apiRateLimiter(45, 60000), async (req: Request, res:
   }
 });
 
-// PDF Specification Download Route
-app.get(["/api/download-documentation-pdf", "/download-doc-pdf"], (_req: Request, res: Response) => {
-  try {
-    generateProjectPdf(res);
-  } catch (err) {
-    console.error("PDF generation error:", err);
-    if (!res.headersSent) {
-      res.status(500).json({ error: "Failed to generate PDF document" });
+// Official CSE (Emerging Technologies) Department Brochure PDF Route
+app.get(
+  ["/api/download-brochure-pdf", "/download-brochure-pdf", "/api/download-documentation-pdf", "/download-doc-pdf"],
+  (_req: Request, res: Response) => {
+    try {
+      generateProjectPdf(res);
+    } catch (err) {
+      console.error("PDF generation error:", err);
+      if (!res.headersSent) {
+        res.status(500).json({ error: "Failed to generate PDF brochure" });
+      }
     }
   }
-});
+);
 
 // Company CRM & Analytics Session Store
 interface CompanySessionRecord {
